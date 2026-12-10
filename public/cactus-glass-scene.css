@@ -1,0 +1,62 @@
+/* Cactus Glass materials. Backgrounds are theme-owned; no seasonal scene layer. */
+:root[data-theme=glass]{
+ --bg:#081a27;--ink:#f1f8fb;--muted:#b0c9d5;--mint:#83e5d1;--read:#a4eadd;
+ --surface:rgba(9,36,53,.81);--raised:#12394a;--field:rgba(7,29,43,.92);
+ --panel:var(--surface);--item:rgba(10,37,51,.88);--button:#123b48;--chip:#19434a;
+ --line:#426978;--stroke:#4a7985;--cl-panel-edge:#70b6c1;--cl-inner-edge:#315969;--cl-field-edge:#5792a0;
+ --cl-control-bg:#0d2b3c;--cl-control-border:#5792a0;--cl-placeholder:#9cb7c2;
+ --cl-solid:#102d3e;--frame-border:#55909f;--nav-base:#0b2637;--nav-ink:#e7f5fa;--nav-muted:#b2cad5;
+ --glass-material:linear-gradient(125deg,rgba(8,33,49,.91),rgba(12,48,68,.79) 68%,rgba(9,36,54,.88));
+ --glass-outline:#68aebc;--glass-shadow:0 12px 28px #020e1b45,inset 0 1px 0 #b0f3ff18;
+}
+:root[data-theme=glass] :is(.page>.panel,.chat-grid>.panel,.hero,.smart-panel,.smart-card,.smart-metric){
+ background:var(--glass-material);border:1px solid var(--glass-outline);box-shadow:var(--glass-shadow);
+ backdrop-filter:blur(19px) saturate(112%);-webkit-backdrop-filter:blur(19px) saturate(112%);
+}
+:root[data-theme=glass][data-graphics=hd] :is(.page>.panel,.chat-grid>.panel,.hero,.smart-panel,.smart-card,.smart-metric){
+ background:var(--glass-material);border-color:#85d4d8;box-shadow:0 0 2px #80f3e7b0,0 0 14px #4cd4d428,var(--glass-shadow);backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+:root[data-theme=glass] :is(body>header,.signed-in #desktopNav,.signed-in #mobileNav){
+ background:linear-gradient(155deg,#102f40f5,#081d2bf5);border-color:#4b8999;box-shadow:0 1px 9px #0005;
+ backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);animation:none;
+}
+:root[data-theme=glass][data-graphics=hd] :is(body>header,.signed-in #desktopNav,.signed-in #mobileNav){
+ background:linear-gradient(155deg,#102f40f5,#081d2bf5);border-color:#70bbc6;box-shadow:0 0 9px #59e4dc25;animation:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+:root[data-theme=glass] #desktopNav :is(.group-icon,.workspace-tabs>.btn>.nav-icon){color:#b6dae4}
+:root[data-theme=glass] #desktopNav :is(.group-icon,.workspace-tabs>.btn>.nav-icon):hover{color:var(--mint)}
+:root[data-theme=glass] #desktopNav .workspace-tabs .btn[aria-current=page]{background:#174653;border-color:#76c2cb;color:#ecffff}
+:root[data-theme=glass] #compactNavFlyout{background:#102d3e;border-color:#5a9caa}
+:root[data-theme=glass] .page :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea,.cl-select-trigger){background:var(--field);border-color:var(--cl-field-edge);color:var(--ink)}
+:root[data-theme=glass] .page :is(button:not(.primary),.btn:not(.primary)){border-color:var(--cl-field-edge)}
+:root[data-theme=glass] .page .workspace-crumbs{background:#0b2b3de8!important;border-color:#4b7f90;box-shadow:none}
+/* Settings share the workspace width and retain one aligned grid. */
+:root[data-theme] .page:has(>.appearance-panel)>.workspace-crumbs{position:relative;top:auto;width:fit-content;max-width:100%;margin:0 0 18px;min-height:44px}
+:root[data-theme] .page:has(>.appearance-panel)>.page-heading{margin:0 0 20px}
+:root[data-theme] .page:has(>.appearance-panel)>.panel{margin:0 0 18px;padding:24px;gap:12px;border-radius:var(--link-radius)}
+:root[data-theme] .appearance-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+:root[data-theme] .appearance-grid-single{grid-template-columns:minmax(0,1fr);max-width:560px}
+:root[data-theme] .appearance-grid>.lab{margin:0;gap:6px;min-width:0;font-size:13px;font-weight:500;color:var(--muted)}
+:root[data-theme] .appearance-grid :is(select,.cl-select-trigger){height:44px;min-height:44px;border-radius:var(--link-control-radius);font-size:14px}
+:root[data-theme] .appearance-panel .sound-setting{margin:0;min-height:24px;display:flex;align-items:center;gap:8px}
+:root[data-theme] .appearance-panel .hd-setting{margin:4px 0 0;padding:16px 0 0;min-height:56px}
+:root[data-theme] .hd-setting #graphicsHD{appearance:none;-webkit-appearance:none;position:relative;display:block;width:46px;height:26px;min-height:0;min-width:46px;padding:0;border-radius:20px;border:1px solid var(--stroke);background:var(--field);box-shadow:none;filter:none;cursor:pointer}
+:root[data-theme] .hd-setting #graphicsHD::before{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--muted);transition:transform .15s ease}
+:root[data-theme] .hd-setting #graphicsHD:checked{background:color-mix(in srgb,var(--mint) 56%,var(--field));border-color:var(--mint)}
+:root[data-theme] .hd-setting #graphicsHD:checked::before{transform:translateX(20px);background:#fff}
+:root[data-theme] #notificationSettings .notice-settings-grid{display:grid;gap:0;min-width:0}
+:root[data-theme] #notificationSettings .notice-setting-columns{display:grid;grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,1fr));gap:8px;align-items:center;min-height:34px;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+:root[data-theme] #notificationSettings .notice-setting-columns>:not(:first-child){justify-self:center;text-align:center}
+:root[data-theme] #notificationSettings .notice-setting-columns input[type=checkbox],:root[data-theme] .appearance-panel .sound-setting input[type=checkbox]{width:19px;height:19px;min-height:0;margin:0;padding:0;accent-color:var(--mint);flex:none}
+:root[data-theme] #notificationSettings [data-alert-preview]{height:44px;min-height:44px;gap:8px;border-radius:var(--link-control-radius)}
+.sound-preview-icon{color:var(--mint);font-size:13px;line-height:1}
+@media(max-width:600px){
+ :root[data-theme] .page:has(>.appearance-panel)>.panel{padding:16px;gap:12px}
+ :root[data-theme] .appearance-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ :root[data-theme] #notificationSettings .notice-setting-columns{grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,.8fr));gap:4px;font-size:12px}
+ :root[data-theme] #notificationSettings .notice-setting-columns small{font-size:10px}
+ :root[data-theme] .page:has(>.appearance-panel)>.workspace-crumbs{width:100%;margin-bottom:12px}
+}
+@media(prefers-reduced-motion:reduce){:root[data-theme] .hd-setting #graphicsHD::before{transition:none}}
+:root[data-theme=glass] .signed-in #root>.page>.panel:not(dialog){background:var(--glass-material);border-color:var(--glass-outline);box-shadow:var(--glass-shadow)}
+:root[data-theme=glass][data-graphics=hd] .signed-in #root>.page>.panel:not(dialog){background:var(--glass-material);border-color:#85d4d8;box-shadow:0 0 2px #80f3e7b0,0 0 14px #4cd4d428,var(--glass-shadow);backdrop-filter:none;-webkit-backdrop-filter:none}

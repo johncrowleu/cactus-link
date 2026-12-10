@@ -1,0 +1,339 @@
+/* CACTUS LINK 26.12.39 — shared control geometry and optical finish. Last source in build. */
+:root[data-theme] .page :is(.task-head,.task-heading-copy){min-width:0;max-width:100%;height:auto}
+:root[data-theme] .page .task-head{position:static;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:4px 0;border:0;background:transparent;box-shadow:none;overflow:visible;backdrop-filter:none}
+:root[data-theme] .page .task-heading-copy{flex:1 1 240px}
+:root[data-theme] .page .task-head .task-create{flex:0 0 auto;min-height:44px;max-width:100%;white-space:nowrap;margin:0}
+:root[data-theme] .page :is(.task-quick-filters,.task-tabs){display:flex!important;flex-wrap:wrap!important;align-items:center;gap:8px;overflow:visible;min-width:0;max-width:100%;box-sizing:border-box;padding:8px}
+:root[data-theme] .page .task-quick-filters{margin:8px -4px 0;padding:6px 4px;}
+:root[data-theme] .page :is(.task-quick-filters,.task-tabs)>:is(button,a){display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;box-sizing:border-box;min-width:0;max-width:100%;min-height:36px;height:auto;padding:7px 12px;margin:0;line-height:1.35;font-size:12px;white-space:nowrap;text-overflow:clip;overflow:visible;border:1px solid var(--line);border-radius:9px;text-decoration:none}
+:root[data-theme] .page .task-quick-filters>:is(button,a){border-radius:999px}
+:root[data-theme] .page .task-controls{overflow:visible;min-width:0}
+:root[data-theme] .page .task-control-main{grid-template-columns:minmax(0,1fr) minmax(0,250px)}
+:root[data-theme] .page .task-control-footer{flex-wrap:wrap}
+:root[data-theme] .page .task-control-footer .task-stats{white-space:normal}
+:root[data-theme] .page .task-planning-tools{flex-wrap:wrap;min-width:0;max-width:100%}
+:root[data-theme] .page .task-tabs>.task-project-settings{margin-left:auto}
+:root[data-theme] .workspace-browser-tabs{padding-block:7px; padding-inline:5px;gap:8px}
+:root[data-theme] .workspace-browser-tab{box-sizing:border-box;flex-shrink:0; border:1px solid transparent;border-radius:10px}
+:root[data-theme] .workspace-browser-tab>[data-workspace-activate]{transform:none;line-height:1.35}
+@media(max-width:600px){:root[data-theme] .page .task-control-main{grid-template-columns:minmax(0,1fr)}:root[data-theme] .page .task-tabs>button{min-height:40px;padding-inline:10px}:root[data-theme] .page .task-head .task-create{min-height:44px}:root[data-theme] .page .task-advanced .task-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 26.12.40: one optical layer. Quiet navigation; slow, theme-specific color motion. */
+:root[data-graphics=hd][data-theme=night]{--hd-neon:#45ffad;--hd-secondary:#17c8ff;--hd-core:#ccffe8;--hd-third:#20d786}
+:root[data-graphics=hd][data-theme=ocean]{--hd-neon:#55aaff;--hd-secondary:#bc8bff;--hd-core:#d4eaff;--hd-third:#3677ff}
+:root[data-graphics=hd][data-theme=dusk]{--hd-neon:#4ae8ff;--hd-secondary:#8271ff;--hd-core:#d0faff;--hd-third:#3d91ff}
+:root[data-graphics=hd][data-theme=glass]{--hd-neon:#72ffe1;--hd-secondary:#64b9ff;--hd-core:#d8fff8;--hd-third:#56ddd3}
+:root[data-graphics=hd][data-theme=mint]{--hd-neon:#19b889;--hd-secondary:#49adf4;--hd-core:#08735e;--hd-third:#68cbb8}
+:root[data-graphics=hd][data-theme]{
+ --hd-edge:color-mix(in srgb,var(--hd-neon) 36%,var(--line));
+ --hd-bloom:color-mix(in srgb,var(--hd-neon) 46%,transparent);
+ --hd-soft:color-mix(in srgb,var(--hd-neon) 12%,transparent);
+ --hd-idle:0 0 7px color-mix(in srgb,var(--hd-neon) 12%,transparent);
+ --hd-bright:0 0 10px var(--hd-bloom),0 0 23px color-mix(in srgb,var(--hd-secondary) 29%,transparent);
+ --hd-depth:0 6px 22px #0002,0 0 10px color-mix(in srgb,var(--hd-neon) 10%,transparent);
+ --hd-silk:linear-gradient(115deg,color-mix(in srgb,var(--hd-neon) 25%,transparent),color-mix(in srgb,var(--hd-third) 12%,transparent) 27%,color-mix(in srgb,var(--hd-secondary) 33%,transparent) 55%,color-mix(in srgb,var(--hd-neon) 22%,transparent) 100%);
+ --hd-active-silk:linear-gradient(115deg,color-mix(in srgb,var(--hd-neon) 34%,var(--mint)),color-mix(in srgb,var(--hd-third) 35%,var(--mint)) 30%,color-mix(in srgb,var(--hd-secondary) 38%,var(--mint)) 65%,var(--mint));
+}
+:root[data-graphics=hd][data-theme] :is(body>header,#desktopNav,#mobileNav,.workspace-crumbs,.warehouse-space-shell,.workspace-split-pane){border-color:var(--hd-edge);box-shadow:var(--hd-idle)}
+:root[data-graphics=hd][data-theme] .page :is(.panel,.hero,.smart-card,.smart-panel,.smart-metric,.smart-action,.kpi,.action-tile,.item-card){border-color:var(--hd-edge);box-shadow:var(--hd-depth)}
+:root[data-graphics=hd][data-theme] .page .task-head{box-shadow:none;border:0;background:transparent;animation:none}
+:root[data-graphics=hd][data-theme] :is(button,.btn,.cl-select-trigger):not(:disabled):not([aria-disabled=true]):not(.workspace-tab-close):not([data-workspace-activate]):not(.desktop-nav-grip):not(.ts-cell *):not(.vac-cell *):not(.vac-year-chip):not(.chat-emoji):not(.chat-reaction){border-color:var(--hd-edge);box-shadow:var(--hd-idle);transform:none}
+:root[data-graphics=hd][data-theme] :is(button.primary,.btn.primary,.task-tabs button[aria-pressed=true],.task-quick-filters button[aria-pressed=true],.vac-view-switch button[aria-pressed=true]){border-color:var(--hd-neon);box-shadow:var(--hd-bright);background-image:var(--hd-silk);background-size:260% 100%}
+:root[data-graphics=hd][data-theme] :is(button.primary,.btn.primary):not(#desktopNav *):not(#mobileNav *){background-image:var(--hd-active-silk);background-size:260% 100%}
+:root[data-graphics=hd][data-theme] :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),textarea,.cl-select-trigger){border-color:var(--hd-edge)}
+:root[data-graphics=hd][data-theme] :is(input,textarea,.cl-select-trigger):focus-visible{border-color:var(--hd-neon);box-shadow:var(--hd-bright);outline-offset:2px}
+/* No outlines around idle sidebar entries or inactive tabs. Keep the existing selected marker. */
+:root[data-theme][data-graphics=hd] #desktopNav .workspace-tabs :is(a.btn,details.compact-nav-group>summary){border-color:transparent!important;outline:none;box-shadow:none!important;background-image:none;animation:none;transform:none}
+:root[data-theme][data-graphics=hd] #desktopNav .workspace-tabs a.btn[aria-current=page]{background-color:color-mix(in srgb,var(--hd-neon) 11%,var(--ev-side,var(--surface)));background-image:var(--hd-silk);background-size:260% 100%;box-shadow:0 0 14px color-mix(in srgb,var(--hd-neon) 16%,transparent)!important}
+:root[data-theme][data-graphics=hd] .workspace-browser .workspace-browser-tab{border-color:transparent;box-shadow:none;background-image:none;animation:none}
+:root[data-theme][data-graphics=hd] .workspace-browser .workspace-browser-tab.active{border-color:var(--hd-edge);background-image:var(--hd-silk);background-size:260% 100%;box-shadow:var(--hd-bright)}
+:root[data-theme][data-graphics=hd] .workspace-browser-tab>:is([data-workspace-activate],.workspace-tab-close){box-shadow:none!important;border-color:transparent!important;background-image:none;animation:none;transform:none}
+:root[data-graphics=hd] :is(body>header,#desktopNav,.smart-hero,.smart-metric)::after{content:none!important;display:none!important;animation:none!important}
+@media(hover:hover) and (pointer:fine){
+ :root[data-theme][data-graphics=hd] :is(button,.btn,.cl-select-trigger,.task-quick-filters>a,.workspace-browser-tab,#compactNavFlyout>a,.action-tile,.smart-action,.smart-metric,.kpi,a.item-card,.cl-select-option):not(:disabled):not([aria-disabled=true]):not(.workspace-tab-close):not([data-workspace-activate]):not(.desktop-nav-grip):not(.ts-cell *):not(.vac-cell *):not(.vac-year-chip):not(.chat-emoji):not(.chat-reaction):not(#desktopNav *):hover{border-color:var(--hd-neon);box-shadow:var(--hd-bright);transform:none;background-image:var(--hd-silk);background-size:260% 100%}
+ :root[data-theme][data-graphics=hd] #desktopNav .workspace-tabs :is(a.btn,details.compact-nav-group>summary):hover{background-color:color-mix(in srgb,var(--hd-neon) 8%,transparent);background-image:var(--hd-silk);background-size:260% 100%;box-shadow:0 0 15px color-mix(in srgb,var(--hd-neon) 20%,transparent)!important;color:var(--ev-side-ink,var(--ink))}
+ :root[data-theme][data-graphics=hd] .workspace-browser-tab .workspace-tab-close:hover{color:var(--danger);text-shadow:0 0 8px currentColor}
+ :root[data-theme][data-graphics=hd] .page .task-quick-filters>a:hover{color:var(--ink)}
+}
+:root[data-theme][data-graphics=hd] #desktopNav .workspace-tabs :is(a.btn,summary):focus-visible{outline:2px solid var(--hd-neon);outline-offset:-2px}
+@keyframes hd-finish-contour{0%,100%{border-color:color-mix(in srgb,var(--hd-neon) 70%,var(--line));box-shadow:0 0 10px color-mix(in srgb,var(--hd-neon) 24%,transparent)}50%{border-color:var(--hd-secondary);box-shadow:0 0 20px color-mix(in srgb,var(--hd-secondary) 38%,transparent)}}
+@keyframes hd-finish-silk{0%,100%{background-position:0% 50%;border-color:var(--hd-neon);box-shadow:0 0 11px var(--hd-bloom),0 0 21px color-mix(in srgb,var(--hd-neon) 17%,transparent)}50%{background-position:100% 50%;border-color:var(--hd-secondary);box-shadow:0 0 17px color-mix(in srgb,var(--hd-secondary) 55%,transparent),0 0 29px color-mix(in srgb,var(--hd-secondary) 22%,transparent)}}
+@keyframes hd-finish-nav{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes hd-existing-line{0%,100%{background-color:var(--hd-neon);opacity:.85}50%{background-color:var(--hd-secondary);opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ :root[data-theme][data-graphics=hd][data-motion=on] :is(body>header,#desktopNav,#mobileNav){animation:hd-finish-contour 18s ease-in-out infinite}
+ :root[data-theme][data-graphics=hd][data-motion=on] :is(.workspace-browser .workspace-browser-tab.active,.task-tabs button[aria-pressed=true],.task-quick-filters button[aria-pressed=true],.vac-view-switch button[aria-pressed=true],.page .task-create,.page .smart-create,.page>.panel>.row>.primary,.page>.panel>form>button.primary,body>header button.primary):not(:disabled){animation:hd-finish-silk 14s ease-in-out infinite}
+ :root[data-theme][data-graphics=hd][data-motion=on] #desktopNav .workspace-tabs a.btn[aria-current=page]{animation:hd-finish-nav 16s ease-in-out infinite}
+ :root[data-theme][data-graphics=hd][data-motion=on] #desktopNav [aria-current=page]::before{animation:hd-existing-line 16s ease-in-out infinite}
+ :root[data-theme][data-graphics=hd][data-motion=on] :is(.brand,.auth-logo,.hero-logo,.loader-mark) svg{animation-duration:12s}
+ @media(hover:hover) and (pointer:fine){
+ :root[data-theme][data-graphics=hd][data-motion=on] :is(button,.btn,.cl-select-trigger,.task-quick-filters>a,.workspace-browser-tab,#compactNavFlyout>a,.action-tile,.smart-action,.smart-metric,.kpi,a.item-card):not(:disabled):not([aria-disabled=true]):not(.workspace-tab-close):not([data-workspace-activate]):not(.desktop-nav-grip):not(.ts-cell *):not(.vac-cell *):not(.vac-year-chip):not(.chat-emoji):not(.chat-reaction):not(#desktopNav *):hover{animation:hd-finish-silk 12s ease-in-out infinite;transform:none}
+ :root[data-theme][data-graphics=hd][data-motion=on] #desktopNav .workspace-tabs :is(a.btn,details.compact-nav-group>summary):hover{animation:hd-finish-nav 12s ease-in-out infinite}
+ }
+}
+:root[data-hd-page-active=false][data-graphics=hd] *, :root[data-hd-page-active=false][data-graphics=hd] *::before,:root[data-hd-page-active=false][data-graphics=hd] *::after{animation-play-state:paused!important}
+/* Vacation controls: semantic colors, not decorative HD on calendar cells. */
+.vac-status-editor{display:flex;align-items:flex-end;gap:8px;flex:1 1 260px;flex-wrap:wrap;min-width:0}.vac-status-editor .lab{flex:1 1 170px;min-width:0;margin:0}.vac-status-editor #vacStatusApply{flex:0 0 auto;min-height:44px;margin:0}.vac-status-editor .cl-select-trigger{min-height:44px}
+.vacation-legend .declined{background:color-mix(in srgb,#f06e78 28%,var(--surface));border:1px solid #f06e78}.vacation-legend .cancelled{background:transparent;border:1px dashed var(--muted)}
+:root[data-theme] .vac-year-table .vac-year-chip.declined{color:var(--ink);background:color-mix(in srgb,#f06e78 20%,var(--surface));border:1px solid #f06e78;opacity:1}
+:root[data-theme] .vac-year-table .vac-year-chip.cancelled{color:var(--muted);background:transparent;border:1px dashed var(--muted);opacity:1}
+:root[data-theme] .vacation-grid .vac-cell.declined{background:color-mix(in srgb,#f06e78 16%,var(--surface));box-shadow:inset 0 0 0 1px #f06e78}
+:root[data-theme] .vacation-grid .vac-cell.cancelled{background:transparent;border:1px dashed var(--muted)}
+:root[data-theme] .vacation-status.declined{border-color:#f06e78;color:var(--danger-fg,var(--ink))}.vacation-status.cancelled{border-style:dashed;color:var(--muted)}
+:root[data-graphics=hd][data-theme] .vac-year-table button.vac-year-chip{box-shadow:none;animation:none;background-image:none;transform:none}
+
+/* 26.12.45 — dashboard: shared row baselines, real shortcuts, clean card geometry. */
+:root[data-theme] .page .smart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch;grid-auto-flow:row dense}
+:root[data-theme] .page .smart-grid>.smart-main,:root[data-theme] .page .smart-grid>.smart-side{display:contents}
+:root[data-theme] .page .smart-main>.smart-panel{grid-column:1}
+:root[data-theme] .page .smart-side>.smart-panel{grid-column:2}
+:root[data-theme] .page .smart-grid .smart-panel{margin:0;display:grid;grid-template-rows:auto 1fr;align-content:start;align-items:start;gap:12px;padding:20px;min-width:0}
+:root[data-theme] .page .smart-panel-head{min-height:32px;padding:0 0 10px;margin:0;align-items:center;gap:10px}
+:root[data-theme] .page .smart-panel-head h2{font-size:16px!important;font-weight:700;line-height:1.35;margin:0!important}
+:root[data-theme] .page .smart-panel-head>a{font-size:12px;line-height:1.4;min-height:28px;white-space:nowrap}
+:root[data-theme] .page .smart-empty{font-size:13px;line-height:1.5;margin:0}
+:root[data-theme] .page .smart-facts{grid-template-columns:repeat(auto-fit,minmax(min(100%,108px),1fr));gap:8px;align-items:stretch}
+:root[data-theme] .page .smart-facts>a{padding:10px 12px;border:1px solid var(--line);border-radius:10px;display:grid;gap:4px;align-content:start;min-width:0;margin:0}
+:root[data-theme] .page .smart-facts strong{font-size:23px;line-height:1.15}
+:root[data-theme] .page .smart-line{min-height:48px;padding:10px 0;margin:0;gap:8px}
+:root[data-theme] .page .smart-line-main strong{font-size:13px;line-height:1.4}
+:root[data-theme] .page .smart-line-main small{font-size:12px;line-height:1.4}
+:root[data-theme] .page .smart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+:root[data-theme] .page .smart-actions>a.smart-action{display:grid;grid-template-columns:20px minmax(0,1fr) 12px;gap:8px;align-items:center;min-height:48px;height:auto;margin:0;padding:9px 10px;border:1px solid var(--line);border-radius:10px;line-height:1.35;box-sizing:border-box;box-shadow:none;background:var(--field);transform:none;grid-column:auto}
+:root[data-theme] .page .smart-actions>a.smart-action>span:nth-child(2){font-size:13px;overflow-wrap:normal;word-break:normal;white-space:normal;min-width:0}
+:root[data-theme] .page .smart-actions>a.smart-action>span:last-child{text-align:center;color:var(--muted)}
+:root[data-theme][data-graphics=hd] .page .smart-actions>a.smart-action:hover{border-color:var(--hd-neon);box-shadow:var(--hd-bright);background-image:var(--hd-silk);background-size:260% 100%}
+:root[data-theme] .page .smart-actions>a.smart-create{background-color:var(--cl-selected,var(--field))}
+@media(max-width:850px){:root[data-theme] .page .smart-grid{grid-template-columns:minmax(0,1fr);grid-auto-flow:row}:root[data-theme] .page :is(.smart-main,.smart-side)>.smart-panel{grid-column:1}:root[data-theme] .page .smart-grid .smart-panel{padding:16px}}
+@media(max-width:480px){:root[data-theme] .page .smart-actions{grid-template-columns:1fr}:root[data-theme] .page .smart-grid .smart-panel{padding:12px}}
+/* Quiz editor: individual controls rather than indexes and newline parsing. */
+:root[data-theme] .question-editor{display:grid;gap:12px;min-width:0;margin:0 0 12px;padding:16px}
+:root[data-theme] .question-editor .question-meta{display:grid;grid-template-columns:minmax(0,1fr) minmax(84px,130px);gap:10px;align-items:end}
+:root[data-theme] .question-editor .lab{margin:0;min-width:0}
+.quiz-options,.quiz-options [data-options-list]{display:grid;gap:8px;min-width:0}.quiz-options-heading{display:grid;gap:3px}.quiz-options-heading small,.quiz-assignment-note{font-size:12px;color:var(--muted)}
+:root[data-theme] .quiz-option-row{display:grid;grid-template-columns:24px 22px minmax(0,1fr) 36px;gap:8px;align-items:center;min-width:0}
+:root[data-theme] .quiz-option-row>[data-answer-number]{text-align:center;color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px}
+:root[data-theme] .quiz-option-row>[data-answer-correct]{appearance:auto;width:18px!important;height:18px!important;min-height:0!important;min-width:0!important;margin:0;accent-color:var(--mint);box-shadow:none;padding:0}
+:root[data-theme] .quiz-option-row>[data-answer-text]{width:100%;margin:0;min-width:0;min-height:40px}
+:root[data-theme] .quiz-option-row>[data-option-remove]{width:36px;height:36px;min-height:36px;margin:0;padding:0;display:grid;place-items:center;line-height:1;font-size:20px}
+:root[data-theme] .question-editor:is([data-answer-type=order],[data-answer-type=text],[data-answer-type=number]) .quiz-option-row{grid-template-columns:24px minmax(0,1fr) 36px}
+:root[data-theme] .question-editor[data-answer-type=number] .quiz-option-row{grid-template-columns:24px minmax(0,1fr)}
+:root[data-theme] .question-editor[data-answer-type=boolean] .quiz-option-row{grid-template-columns:24px 22px minmax(0,1fr)}
+:root[data-theme] .question-editor :is([data-answer-correct],[data-option-remove],[data-option-add])[hidden]{display:none!important}
+.quiz-options>[data-option-add]{justify-self:start;margin:0}.quiz-question-footer{display:flex;justify-content:flex-end}.quiz-question-footer button{margin:0}
+.quiz-assignment-note{grid-column:1/-1}.quiz-assignment-note:empty{display:none}
+@media(max-width:480px){:root[data-theme] .question-editor{padding:10px}:root[data-theme] .quiz-option-row{gap:5px;grid-template-columns:18px 20px minmax(0,1fr) 32px}:root[data-theme] .quiz-option-row>[data-option-remove]{width:32px;height:34px;min-height:34px}}
+/* Daily actions sit above the paired dashboard rows, avoiding oversized empty neighbours. */
+:root[data-theme] .page .smart-home>.smart-actions-panel{margin:0;padding:16px 20px;gap:12px;min-width:0}
+:root[data-theme] .page .smart-home>.smart-actions-panel .smart-actions{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+:root[data-theme] .page .smart-home>.smart-actions-panel .smart-action{min-height:44px}
+:root[data-theme] .page .smart-grid{grid-auto-rows:auto}
+:root[data-theme] .page .smart-grid .smart-panel{grid-template-rows:none;grid-auto-rows:min-content;align-content:start}
+.smart-home{container-type:inline-size;container-name:smart-dashboard}
+@container smart-dashboard (max-width:760px){:root[data-theme] .page .smart-grid{grid-template-columns:minmax(0,1fr);grid-auto-flow:row}:root[data-theme] .page :is(.smart-main,.smart-side)>.smart-panel{grid-column:1}:root[data-theme] .page .smart-home>.smart-actions-panel{padding:14px}}
+@container smart-dashboard (max-width:440px){:root[data-theme] .page .smart-home>.smart-actions-panel .smart-actions{grid-template-columns:1fr}}
+:root[data-theme] .page .smart-home>.smart-actions-panel .smart-actions{display:flex;flex-wrap:wrap;gap:8px}
+:root[data-theme] .page .smart-home>.smart-actions-panel .smart-action{flex:1 1 max(190px,calc((100% - 24px)/4));min-width:0}
+@container smart-dashboard (max-width:440px){:root[data-theme] .page .smart-home>.smart-actions-panel .smart-action{flex-basis:100%}}
+
+/* 26.12.45 — Mini-games, private gift assignment. */
+.santa-hero h1{margin:0 0 6px}.santa-hero p{margin:0}.santa-people{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px;max-height:360px;overflow:auto;padding:5px;margin:10px 0}.santa-person{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);cursor:pointer}.santa-person[hidden],#santaBuilder[hidden],.santa-private[hidden]{display:none!important}.santa-person:has(input:checked){border-color:var(--mint);background:color-mix(in srgb,var(--mint) 12%,var(--field))}.santa-person input[type=checkbox]{flex:none;width:19px;height:19px;min-height:0;margin:0;accent-color:var(--mint)}.santa-person span{min-width:0;overflow-wrap:anywhere}.santa-person small{display:block;color:var(--muted);margin-top:3px}.santa-game{margin-top:12px}.santa-game .actions{flex-wrap:wrap;gap:8px}.santa-private{font-size:clamp(16px,2vw,22px);font-weight:700;color:var(--ink);border:1px solid var(--mint);background:color-mix(in srgb,var(--mint) 10%,var(--surface));border-radius:12px;padding:18px;margin:12px 0;overflow-wrap:anywhere}.santa-game details{margin:8px 0}.santa-game .flag{white-space:normal}.santa-hero .row{flex-wrap:wrap}
+/* 26.12.45 — common toolbar geometry and CACTUS PLAY. */
+:root[data-theme] .workspace-browser-tools :is(.workspace-tab-new,.workspace-tab-split){box-sizing:border-box;display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;min-height:36px;padding:0;margin:0;border:1px solid var(--line);border-radius:10px;background:var(--field);line-height:1;font-size:19px;box-shadow:none;animation:none}
+:root[data-theme] .workspace-browser-tools :is(.workspace-tab-new,.workspace-tab-split):hover{border-color:var(--mint);color:var(--mint)}
+@media(max-width:1099px){:root[data-theme] .workspace-browser-tools .workspace-tab-split{display:none!important}.workspace-browser:has(.workspace-browser-tab.secondary) .workspace-browser-tools .workspace-tab-split{display:grid!important}}
+.play-catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin-top:16px}.play-tile{min-width:0;display:flex;align-items:center;text-align:left;gap:12px;min-height:76px;padding:12px}.play-tile span:last-child{min-width:0}.play-tile strong,.play-tile small,.play-people small{display:block;white-space:normal;overflow-wrap:anywhere}.play-tile small,.play-people small{font-size:11px;color:var(--muted);margin-top:4px}.play-icon{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:9px;font-size:23px;background:var(--chip);color:var(--mint)}.play-match,.play-line{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;width:100%;margin:5px 0;padding:10px;text-align:left;white-space:normal}.play-match span{flex:1;min-width:100px;overflow-wrap:anywhere}.play-match small,.play-line small{color:var(--muted)}.play-line{border-bottom:1px solid var(--line)}.play-people{display:grid;gap:5px;max-height:300px;overflow:auto;margin:10px 0}.play-people label{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:8px}.play-people input{width:18px;height:18px;min-height:0;flex:none}.play-board{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:2px;max-width:440px;margin:12px 0;width:100%;padding:5px;border:1px solid var(--line);border-radius:10px;background:var(--field)}.play-board button{aspect-ratio:1;min-width:0;min-height:0;padding:0!important;margin:0!important;border-radius:3px;line-height:1;display:grid;place-items:center;box-shadow:none!important;animation:none!important;font-size:clamp(12px,3vw,23px)}.play-board button:disabled{opacity:1;cursor:default}.play-board.tic{max-width:300px}.play-board.tic button{font-size:clamp(25px,6vw,50px)}.play-board.chess{gap:0;max-width:420px}.play-board.chess button{border:1px solid transparent;border-radius:0;color:#101722;font-size:clamp(19px,5vw,36px);text-shadow:0 1px 1px #fff6}.play-board.chess .light{background:#dce4df}.play-board.chess .dark{background:#6e9a98}.play-board.chess .chosen{outline:3px solid #ffc03a;outline-offset:-3px;z-index:1}.play-board.sea button{font-size:clamp(9px,2.1vw,18px);background:#173c60;color:#f0f9ff}.play-board.sea .ship{background:#438caf}.play-board.sea .shot{color:#fff;background:#45667f}.play-board.sea .ship.shot{background:#a84255}.play-sea{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;max-width:920px}.play-board.mines{max-width:360px}.play-board.mines .open{background:var(--surface);color:var(--mint)}.play-board.tetris{max-width:240px;gap:1px}.play-board.tetris i{aspect-ratio:1;display:block;border-radius:1px;background:var(--surface)}.play-board.tetris .p1{background:#22c9de}.play-board.tetris .p2{background:#e8c244}.play-board.tetris .p3{background:#a96de9}.play-board.tetris .p4{background:#487ce7}.play-board.tetris .p5{background:#df963e}.play-board.tetris .p6{background:#5acb79}.play-board.tetris .p7{background:#e2607d}.play-tetris-wrap{display:flex;align-items:start;gap:16px;flex-wrap:wrap}.play-answers{display:grid;gap:8px;max-width:600px}.play-answers button{text-align:left;white-space:normal}.play-result{font-size:clamp(18px,3vw,28px);font-weight:700;color:var(--mint);margin:18px 0;overflow-wrap:anywhere}.play-phrase{font-size:17px;line-height:1.6}.play-chat{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}.play-chat-log{max-height:180px;overflow:auto;overflow-wrap:anywhere}.play-chat input{flex:1;min-width:100px}.play-promotion{max-width:220px;margin:10px 0}#playArea[hidden],.play-people [hidden]{display:none!important}@media(max-width:580px){.play-sea{grid-template-columns:1fr}.play-catalog{grid-template-columns:repeat(2,minmax(0,1fr))}.play-tile{padding:7px;gap:6px;flex-direction:column;align-items:start}.play-match{display:grid;grid-template-columns:1fr}.play-board.chess button{font-size:clamp(20px,7vw,35px)}}
+
+/* CACTUS PLAY: catalogue groups and company preferences. */
+.play-group-title{margin:18px 0 8px;font-size:13px;font-weight:650;color:var(--muted)}
+.play-settings{margin:12px 0;border:1px solid var(--line);border-radius:10px;padding:8px 12px}.play-settings summary{cursor:pointer}.play-settings .row{margin-top:10px;gap:12px;flex-wrap:wrap}.play-settings label,#playArea label:has([data-discard]){display:inline-flex;align-items:center;gap:6px}.play-settings input,#playArea [data-discard]{width:18px;height:18px;min-height:0;accent-color:var(--mint)}
+
+.play-casino-toolbar,.play-casino-choices{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.play-casino-panel{display:grid;gap:12px;max-width:760px}.play-casino-wheel{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.play-casino-token{display:grid;justify-items:center;gap:4px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--field)}.play-casino-token strong{font-size:28px;line-height:1}.play-casino-token small{color:var(--muted)}.play-tetris-side{display:grid;gap:12px;align-content:start}.play-tetris-pad{display:grid;gap:10px;justify-items:start}.play-tetris-pad>.row{display:flex;gap:10px}.play-tetris-pad button{min-width:54px}
+/* CACTUS PLAY: separate game pages and sound controls */
+.play-game-head,.play-game-stage{min-width:0}.play-game-stage{min-height: min(60vh,520px)}.play-sound-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}.play-sound-controls label{display:flex;align-items:center;gap:8px;margin:0;font-size:12px}.play-sound-controls input[type=checkbox]{width:17px;height:17px;min-height:0;margin:0;accent-color:var(--mint)}.play-sound-controls input[type=range]{width:110px;min-height:0;margin:0;accent-color:var(--mint)}.play-sound-controls button{min-height:32px;font-size:12px}.play-casino-token.landed{border-color:var(--mint);box-shadow:0 0 16px color-mix(in srgb,var(--mint) 45%,transparent);color:var(--mint);background:var(--chip)}.play-casino-token strong{color:var(--mint)}.play-casino-panel .play-result svg{display:inline-block;vertical-align:middle;color:var(--mint)}.play-board.tetris{max-width:min(300px,100%)}.play-tetris-wrap{justify-content:center;align-items:center;gap:clamp(16px,5vw,56px)}.play-sea{margin-inline:auto}.play-board.sea button:not(:disabled):hover{outline:2px solid var(--mint);outline-offset:-2px;filter:brightness(1.25)}.play-board.sea button:disabled{opacity:1}.play-casino-panel{margin-inline:auto}.play-casino-toolbar{justify-content:center}.play-game-stage:focus{outline:none}
+/* 26.12.45: casino presentation. Motion is local to the game, not the workspace. */
+#casinoTable{width:100%;max-width:1000px;margin:12px auto 0;min-width:0}
+#playArea .play-casino-toolbar{justify-content:center;gap:8px;flex-wrap:wrap}
+.casino-stage,.casino-machine,.casino-felt{border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,32px);background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--mint) 12%,var(--surface)),var(--field) 75%);box-shadow:inset 0 0 35px #0002;min-width:0}
+.casino-stage{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:clamp(18px,4vw,48px)}
+.casino-wheel-shell{position:relative;width:min(100%,390px);aspect-ratio:1;margin:12px auto;isolation:isolate;border-radius:50%;box-shadow:0 12px 30px #0004,0 0 22px color-mix(in srgb,var(--mint) 18%,transparent)}
+.casino-disc{display:block;width:100%;height:100%;transform-origin:50% 50%;color:var(--ink)}.casino-rim{fill:var(--raised);stroke:var(--mint);stroke-width:2}.casino-sector>path{fill:var(--field);stroke:var(--line);stroke-width:1.5}.casino-sector.sector-1>path{fill:color-mix(in srgb,var(--mint) 19%,var(--surface))}.casino-sector.landed>path{stroke:var(--mint);stroke-width:4}.casino-hub{fill:var(--surface);stroke:var(--mint);stroke-width:2}.casino-pointer{position:absolute;z-index:2;left:50%;top:-10px;transform:translateX(-50%);width:22px;height:29px;background:var(--mint);clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 2px 3px #0006)}
+.casino-console,.casino-machine,.casino-felt{display:grid;gap:14px;align-content:center}.casino-console h3,.casino-machine h3,.casino-felt h3{margin:0;font-size:clamp(22px,3vw,32px);letter-spacing:-.025em}.casino-console p{margin:0}.casino-kicker{font-size:11px;letter-spacing:.18em;font-weight:700;color:var(--mint)}.casino-symbols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.casino-symbols button{display:grid;justify-items:center;gap:6px;min-width:0;white-space:normal;line-height:1.2;padding:10px 4px;margin:0;font-size:12px}.casino-symbols svg{width:25px;height:25px}.casino-symbols button[aria-pressed=true]{border-color:var(--mint);background:color-mix(in srgb,var(--mint) 18%,var(--field));color:var(--ink)}.casino-readout{display:grid;place-items:center;min-height:54px;padding:10px;text-align:center;border:1px solid var(--line);border-radius:10px;color:var(--ink);font-weight:650;font-size:15px;background:var(--field);overflow-wrap:anywhere}.casino-start{width:100%;min-height:44px;margin:0}.casino-machine{max-width:620px;margin:auto;text-align:center}.casino-reels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}.casino-reel{height:clamp(90px,18vw,140px);overflow:hidden;position:relative;border:1px solid var(--line);border-radius:10px;background:var(--field);box-shadow:inset 0 8px 18px #0003}.casino-reel-strip{width:100%;will-change:transform}.casino-reel-symbol{height:clamp(90px,18vw,140px);display:grid;align-content:center;justify-items:center;gap:6px;color:var(--mint);font-size:12px}.casino-reel-symbol svg{width:clamp(32px,6vw,58px);height:clamp(32px,6vw,58px)}.casino-reel-symbol span{color:var(--ink)}.casino-felt{max-width:720px;margin:auto;text-align:center}.casino-hand-label{display:flex;justify-content:center;align-items:center;gap:12px;font-size:13px;color:var(--muted)}.casino-hand-label b{color:var(--ink);font-size:16px}.casino-hand{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;min-height:100px}.casino-card{width:clamp(52px,9vw,86px);aspect-ratio: .68;border-radius:8px;background:#f3f5ef;color:#172c29;box-shadow:0 5px 12px #0003;display:flex;flex-direction:column;justify-content:space-between;text-align:left;padding:7px;font-size:13px;font-weight:700;animation:casino-deal .24s ease-out both;box-sizing:border-box}.casino-card:nth-child(2){animation-delay:.06s}.casino-card strong{align-self:center;font-size:clamp(23px,4vw,40px);line-height:1}.casino-card span:last-child{align-self:flex-end;transform:rotate(180deg)}.casino-card.red{color:#b72f46}.casino-card.back{justify-content:center;align-items:center;background:repeating-linear-gradient(45deg,transparent 0 6px,color-mix(in srgb,var(--mint) 14%,transparent) 6px 8px),var(--surface);border:1px solid var(--mint);color:var(--mint)}.casino-card.back svg{width:50%;height:50%}.casino-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.casino-actions button{margin:0}@keyframes casino-deal{from{opacity:0;transform:translate(12px,-12px) rotate(5deg)}to{opacity:1;transform:none}}
+@media(max-width:700px){.casino-stage{grid-template-columns:minmax(0,1fr);gap:14px}.casino-wheel-shell{max-width:300px}.casino-machine,.casino-felt{padding:14px}.casino-reels{gap:5px;padding:6px}.casino-symbols{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.casino-card{animation:none!important}}:root[data-motion=off] .casino-card{animation:none!important}
+
+
+/* 26.12.46 casino and game catalog refinements */
+:root[data-theme] .play-catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+:root[data-theme] .play-tile{min-height:90px;align-items:center;gap:14px;border-radius:16px;padding:16px;background:linear-gradient(180deg,color-mix(in srgb,var(--card) 82%,transparent),color-mix(in srgb,var(--card) 94%,transparent));text-align:left}
+:root[data-theme] .play-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 12%,transparent),transparent);font-size:24px;font-weight:800;box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 10%,transparent) inset}
+:root[data-theme] .play-tile small{margin-top:4px;display:block}
+:root[data-theme] .casino-stage,.casino-machine,.casino-felt{display:grid;gap:18px;max-width:980px;margin:auto;padding:24px;border:1px solid var(--line);border-radius:28px;background:radial-gradient(circle at 50% 10%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 30%),linear-gradient(180deg,color-mix(in srgb,var(--card) 78%,transparent),color-mix(in srgb,var(--card) 96%,transparent))}
+:root[data-theme] .casino-stage{grid-template-columns:minmax(320px,420px) minmax(280px,1fr);align-items:center}
+:root[data-theme] .casino-wheel-shell{position:relative;display:grid;place-items:center;padding:22px;border-radius:999px;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 14%,transparent),transparent 60%)}
+:root[data-theme] .casino-disc{width:min(100%,360px);filter:drop-shadow(0 16px 28px rgba(0,0,0,.35));transition:transform .2s linear}
+:root[data-theme] .casino-rim{fill:color-mix(in srgb,var(--surface) 88%,#04131d);stroke:color-mix(in srgb,var(--accent) 60%,#d7fff8);stroke-width:6}
+:root[data-theme] .casino-hub{fill:color-mix(in srgb,var(--surface) 94%,#07141a);stroke:color-mix(in srgb,var(--accent) 45%,#d7fff8);stroke-width:2}
+:root[data-theme] .casino-sector{color:#dffdf6}.casino-sector path{stroke:rgba(255,255,255,.14);stroke-width:1}
+:root[data-theme] .casino-sector.c1 path{fill:#1a4259}.casino-sector.c2 path{fill:#2b365b}.casino-sector.c3 path{fill:#1f5b55}.casino-sector.c4 path{fill:#5b3d22}.casino-sector.c5 path{fill:#59334f}.casino-sector.c6 path{fill:#284b34}.casino-sector.c7 path{fill:#45501f}.casino-sector.c8 path{fill:#3f2f68}
+:root[data-theme] .casino-wheel-text{font-size:10px;font-weight:700;fill:#effffc;letter-spacing:.2px}
+:root[data-theme] .casino-pointer{position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:0;border-bottom:28px solid color-mix(in srgb,var(--accent) 92%,#fff);filter:drop-shadow(0 0 14px color-mix(in srgb,var(--accent) 45%,transparent))}
+:root[data-theme] .casino-console textarea{width:100%;min-height:150px}
+:root[data-theme] .casino-console .row{gap:10px;flex-wrap:wrap}
+:root[data-theme] .casino-screen{padding:18px;border-radius:24px;background:linear-gradient(180deg,#07111a,#081826);border:1px solid color-mix(in srgb,var(--accent) 24%,var(--line));box-shadow:inset 0 0 0 1px rgba(255,255,255,.03),0 10px 25px rgba(0,0,0,.25)}
+:root[data-theme] .casino-reels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+:root[data-theme] .casino-reel{height:132px;overflow:hidden;border-radius:18px;background:linear-gradient(180deg,#02080d,#071521);border:1px solid color-mix(in srgb,var(--accent) 24%,var(--line));display:grid;place-items:center}
+:root[data-theme] .casino-reel-strip{display:grid;justify-items:center;gap:0;will-change:transform}
+:root[data-theme] .casino-reel-symbol{width:100%;height:132px;display:grid;place-items:center;border-radius:18px;background:radial-gradient(circle at 50% 18%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 48%),linear-gradient(180deg,#07111a,#06111a)}
+:root[data-theme] .casino-reel-symbol svg{width:60px;height:60px;stroke-width:1.55;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--accent) 22%,transparent))}
+:root[data-theme] .casino-reel-symbol[data-kind="0"]{color:#7af4c2}.casino-reel-symbol[data-kind="1"]{color:#9ee9ff}.casino-reel-symbol[data-kind="2"]{color:#ffe26d}.casino-reel-symbol[data-kind="3"]{color:#b7b2ff}.casino-reel-symbol[data-kind="4"]{color:#ffb88a}
+:root[data-theme] .casino-readout{display:grid;place-items:center;min-height:64px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,#06111a,#091a28);font-weight:800;text-align:center;padding:12px}
+:root[data-theme] .casino-start{min-height:54px;font-size:16px}
+:root[data-theme] .casino-hand{display:flex;gap:12px;flex-wrap:wrap}.casino-card{width:86px;height:124px;border-radius:16px;padding:10px;background:#fff;color:#102235;display:grid;grid-template-rows:auto 1fr auto;box-shadow:0 12px 24px rgba(0,0,0,.24)}.casino-card.red{color:#a21b3c}.casino-card.back{background:linear-gradient(135deg,#0c2431,#123e56);color:#dffdf6;border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}.casino-card span:last-child{transform:rotate(180deg);text-align:right}.casino-card strong{font-size:36px;place-self:center}.casino-actions{display:flex;gap:10px;flex-wrap:wrap}
+@media (max-width:900px){:root[data-theme] .casino-stage{grid-template-columns:1fr}.casino-wheel-shell{order:-1}}
+
+
+
+/* 26.12.47 casino cleanup and grid slots */
+:root[data-theme] .play-casino-toolbar{justify-content:center}
+:root[data-theme] .casino-machine-grid{display:grid;gap:18px;max-width:1120px;margin:auto;padding:18px;border:1px solid var(--line);border-radius:28px;background:radial-gradient(circle at 50% 8%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 30%),linear-gradient(180deg,color-mix(in srgb,var(--card) 78%,transparent),color-mix(in srgb,var(--card) 96%,transparent))}
+:root[data-theme] .casino-slot-controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+:root[data-theme] .casino-stepper{display:flex;align-items:center;gap:10px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--card) 80%,transparent)}
+:root[data-theme] .casino-stepper button{min-width:40px;height:40px;border-radius:12px;padding:0;font-size:18px;font-weight:800}
+:root[data-theme] .casino-stepper span{min-width:28px;text-align:center;font-weight:800;font-size:18px}
+:root[data-theme] .casino-slot-board{display:grid;grid-template-columns:repeat(var(--cols),minmax(90px,1fr));gap:12px}
+:root[data-theme] .casino-slot-cell{min-height:98px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(180deg,#06111a,#091927);border:1px solid color-mix(in srgb,var(--accent) 22%,var(--line));box-shadow:inset 0 0 0 1px rgba(255,255,255,.03);transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease}
+:root[data-theme] .casino-slot-cell svg{width:54px;height:54px;stroke-width:1.65;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--accent) 16%,transparent))}
+:root[data-theme] .casino-slot-cell[data-kind="0"]{color:#7af4c2}.casino-slot-cell[data-kind="1"]{color:#9ee9ff}.casino-slot-cell[data-kind="2"]{color:#ffe26d}.casino-slot-cell[data-kind="3"]{color:#b7b2ff}.casino-slot-cell[data-kind="4"]{color:#ffb88a}
+:root[data-theme] .casino-slot-cell.is-cactus{box-shadow:inset 0 0 0 1px rgba(255,255,255,.03),0 0 0 1px color-mix(in srgb,#7af4c2 30%,transparent)}
+:root[data-theme] .casino-slot-cell.is-win{border-color:color-mix(in srgb,#7af4c2 70%,var(--accent));box-shadow:0 0 18px color-mix(in srgb,#7af4c2 24%,transparent), inset 0 0 0 1px color-mix(in srgb,#7af4c2 36%,transparent);transform:translateY(-1px)}
+:root[data-theme] .casino-readout:empty{display:none}
+:root[data-theme] .casino-stage textarea{margin-top:10px}
+@media (max-width:860px){:root[data-theme] .casino-slot-board{grid-template-columns:repeat(var(--cols),minmax(70px,1fr));gap:8px}:root[data-theme] .casino-slot-cell{min-height:76px}.casino-slot-cell svg{width:42px;height:42px}}
+
+/* 26.12.48 — opponents and typing arena. */
+.play-bot-bar{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--field)}.play-bot-bar label{display:grid;gap:5px;flex:0 1 200px;min-width:120px}.play-bot-bar button{min-height:42px}.play-board.bot-board .bot-target{outline:2px solid var(--mint);outline-offset:-3px;box-shadow:inset 0 0 0 3px #23be9333!important}.play-board.bot-board button:disabled{opacity:1}.typing-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}.typing-metrics>div{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--field);display:grid;gap:5px}.typing-metrics strong{font-size:clamp(20px,4vw,32px);color:var(--mint);font-variant-numeric:tabular-nums}.typing-metrics small{color:var(--muted)}.typing-lanes{display:grid;gap:10px;margin:18px 0}.typing-lane{display:grid;grid-template-columns:minmax(90px,1fr) minmax(100px,3fr) minmax(90px,1fr);align-items:center;gap:10px}.typing-lane span{overflow-wrap:anywhere}.typing-lane progress{width:100%;height:12px;accent-color:var(--mint)}.typing-lane small{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}.typing-prompt{border:1px solid var(--line);border-radius:14px;padding:20px;line-height:1.9;font-size:clamp(17px,2.1vw,22px);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--field);color:var(--muted);margin:12px 0}.typing-prompt .correct{color:var(--mint)}.typing-prompt .wrong{background:#a9284955;color:#ff93a5;text-decoration:underline}.typing-prompt .cursor{border-bottom:2px solid var(--mint);color:var(--text)}[data-typing-input]{width:100%;font-size:17px;line-height:1.6;resize:vertical}[data-typing-status]{min-height:1.5em}@media(max-width:600px){.typing-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.typing-lane{grid-template-columns:1fr 1fr}.typing-lane progress{grid-row:2;grid-column:1/-1}.typing-prompt{padding:12px}}
+
+/* 26.12.52: preserve the original external HD glow; fade only the scroll viewport edges. */
+:root[data-theme][data-graphics=hd] .workspace-browser .workspace-browser-tabs{
+ padding:12px 13px;
+ mask-image:linear-gradient(to bottom,transparent 0,#000 11px,#000 calc(100% - 11px),transparent 100%),linear-gradient(to right,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%);
+ mask-composite:intersect;
+}
+:root[data-theme][data-graphics=hd] .workspace-browser .workspace-browser-tab:is(.active,:hover,:focus-within){border-color:var(--hd-neon);box-shadow:var(--hd-bright);background-image:var(--hd-silk);background-size:260% 100%}
+:root[data-theme][data-graphics=hd] .workspace-browser .workspace-browser-tab.secondary:not(.active):not(:hover){border-color:var(--hd-edge)}
+@media(prefers-reduced-motion:no-preference){
+ :root[data-theme][data-graphics=hd][data-motion=on] .workspace-browser .workspace-browser-tab:is(.active,:hover,:focus-within){animation:hd-finish-silk 14s ease-in-out infinite}
+}
+
+/* Tetris: compact, centred arrow keys, one geometry on desktop and phone. */
+:root[data-theme] .tetris49{align-items:flex-start;justify-content:center;gap:clamp(16px,4vw,36px);margin-top:12px;flex-wrap:wrap}
+:root[data-theme] .tetris49 .tetris{flex:0 1 270px;max-width:270px;min-width:0;margin:0;padding:5px;gap:2px;box-sizing:border-box}
+:root[data-theme] .tetris49 .tetris .piece{min-width:0;aspect-ratio:1;border-radius:2px;box-sizing:border-box}
+:root[data-theme] .tetris49 .tetris .p0{background:color-mix(in srgb,var(--line) 26%,var(--field))}
+:root[data-theme] .tetris49 .tetris .ghost{border:1px dashed var(--mint);background:color-mix(in srgb,var(--mint) 12%,var(--field))}
+:root[data-theme] .tetris49 .play-tetris-side{width:min(100%,222px);gap:12px;align-content:start;min-width:0}
+.tetris-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tetris-stat-grid>div,.tetris-next{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--field)}.tetris-stat-grid small,.tetris-next small{display:block;color:var(--muted);font-size:11px}.tetris-stat-grid strong{display:block;font-size:19px;font-variant-numeric:tabular-nums;line-height:1.3;overflow-wrap:anywhere}.tetris-next{display:grid;justify-items:center;gap:6px}.tetris-next-grid{display:grid;grid-template-columns:repeat(4,17px);grid-template-rows:repeat(4,17px);gap:2px}.tetris-next-grid .piece{display:block;border-radius:2px}.tetris-next-grid .p1{background:#22c9de}.tetris-next-grid .p2{background:#e8c244}.tetris-next-grid .p3{background:#a96de9}.tetris-next-grid .p4{background:#487ce7}.tetris-next-grid .p5{background:#df963e}.tetris-next-grid .p6{background:#5acb79}.tetris-next-grid .p7{background:#e2607d}
+:root[data-theme] .tetris49 .play-tetris-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;justify-items:stretch;width:100%;margin:0}
+:root[data-theme] .tetris49 .play-tetris-pad button{box-sizing:border-box;min-width:0;width:100%;height:44px;min-height:44px;padding:0;margin:0;display:grid;place-items:center;line-height:1;font-size:22px;border-radius:10px;touch-action:manipulation}
+.tetris49 [data-t=rotate]{grid-area:1/2}.tetris49 [data-t=left]{grid-area:2/1}.tetris49 [data-t=down]{grid-area:2/2}.tetris49 [data-t=right]{grid-area:2/3}.tetris49 [data-t=hard]{grid-area:3/1}.tetris49 [data-t=pause]{grid-area:3/2/4/4}.tetris-status:empty{display:none}.tetris-status{text-align:center;color:var(--mint);font-weight:600}.tetris49 details p{font-size:12px}
+@media(max-width:600px){:root[data-theme] .tetris49{gap:12px}:root[data-theme] .tetris49 .tetris{flex-basis:min(230px,100%);max-width:230px}:root[data-theme] .tetris49 .play-tetris-side{width:min(100%,230px)}}
+
+/* 26.12.52 — CACTUS PLAY: self-contained casino surfaces, no global theme changes. */
+#playArea .play-casino-toolbar{display:flex;justify-content:center;gap:8px;margin:12px auto 22px}
+#playArea .play-casino-toolbar button{min-width:min(128px,28%);padding:10px 16px;border-radius:12px}
+#playArea .casino-stage,#playArea .casino-machine-grid,#playArea .casino-felt{--casino-gold:#e7c889;--casino-muted:#a8c9bf;--casino-green:#5fe4b0;color:#e8f7ef;min-width:0;max-width:1000px;width:100%;box-sizing:border-box;margin:0 auto;padding:clamp(12px,2.4vw,28px);border:1px solid #56746c;border-radius:24px;background:radial-gradient(ellipse at 50% 0%,#284b40 0%,#102921 43%,#0b1c19 100%);box-shadow:inset 0 0 0 3px #101e1c,inset 0 0 0 4px #c5a36d30,0 16px 38px #0003;gap:18px;position:relative}
+#playArea .casino-stage{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center}
+#playArea .casino-wheel-shell{width:min(100%,390px);max-width:390px;padding:12px;background:radial-gradient(circle,#9c8145 0%,#201f17 60%,#c9ac75 68%,#24251e 69%,#121e19 72%);box-shadow:0 12px 30px #0008,0 0 22px #b69a5830;box-sizing:border-box}
+#playArea .casino-disc{width:100%;height:auto;transition:none;filter:none}
+#playArea .casino-rim{fill:#162b25;stroke:#d9bd7a;stroke-width:6}
+#playArea .casino-hub{fill:#172e25;stroke:#d9bd7a;stroke-width:3}
+#playArea .casino-wheel-logo{fill:#f4d99e;font-size:30px}
+#playArea .casino-sector :is(path,circle){stroke:#e6c88880;stroke-width:1.2}
+#playArea .casino-sector.c1 :is(path,circle){fill:#246b50}#playArea .casino-sector.c2 :is(path,circle){fill:#702d3f}#playArea .casino-sector.c3 :is(path,circle){fill:#294f68}#playArea .casino-sector.c4 :is(path,circle){fill:#82602e}#playArea .casino-sector.c5 :is(path,circle){fill:#53426f}#playArea .casino-sector.c6 :is(path,circle){fill:#385c36}#playArea .casino-sector.c7 :is(path,circle){fill:#7b4938}#playArea .casino-sector.c8 :is(path,circle){fill:#326368}
+#playArea .casino-sector.landed :is(path,circle){stroke:#fff0b4;stroke-width:4;filter:brightness(1.3)}
+#playArea .casino-wheel-text{font-size:11px;font-weight:650;fill:#fff6e2}
+#playArea .casino-pointer{top:0;width:24px;height:30px;border:0;background:linear-gradient(90deg,#9a7842,#ffedb9,#a9894e);clip-path:polygon(0 0,100% 0,50% 100%);z-index:3;filter:drop-shadow(0 3px 4px #0008)}
+#playArea .casino-console textarea{background:#0b1b19;color:#e7f2eb;border-color:#58736b;resize:vertical;min-height:130px;box-sizing:border-box}
+#playArea .casino-console .row{display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
+#playArea .casino-readout{color:#f0d79f;background:#0b1c19;border:1px solid #ac92594d;border-radius:12px;min-height:44px;box-sizing:border-box;font-variant-numeric:tabular-nums}
+#playArea .casino-readout:empty{display:none}
+#playArea .casino-machine-grid{max-width:1040px}
+#playArea .casino-slot-controls{gap:12px}
+#playArea .casino-stepper{background:#122c25;border:1px solid #5b7766;border-radius:12px;padding:4px;gap:5px;color:#e8f7ef}
+#playArea .casino-stepper span{min-width:44px;font-size:15px;white-space:nowrap}
+#playArea .casino-stepper button{min-width:34px;width:34px;height:34px;min-height:34px;border-radius:8px;background:#1a3b31;color:#f0dfb0;border:1px solid #56786a}
+#playArea .casino-slot-board{--reel-height:clamp(42px,8vw,95px);display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:clamp(3px,.7vw,10px);padding:clamp(4px,1vw,12px);border:1px solid #a48a56;border-radius:16px;background:linear-gradient(180deg,#071511,#0c211a);box-shadow:inset 0 0 16px #000a,0 0 20px #cfb57319;min-width:0}
+#playArea .casino-slot-reel{height:calc(var(--rows)*var(--reel-height));position:relative;overflow:hidden;min-width:0;border-radius:8px;background:#0a1a16;outline:1px solid #436456;isolation:isolate}
+#playArea .casino-slot-reel:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(180deg,#0005,transparent 11%,transparent 89%,#0005)}
+#playArea .casino-slot-strip{display:block;width:100%;transform:translateY(0)}
+#playArea .casino-slot-cell{display:grid;place-items:center;min-height:0;height:var(--reel-height);box-sizing:border-box;margin:0;border-radius:0;border:0;border-bottom:1px solid #4f78613d;background:radial-gradient(ellipse at 50% 32%,#26483b,#0d241e 85%);box-shadow:none;transform:none;transition:none;overflow:hidden}
+#playArea .casino-slot-cell svg{width:min(54%,52px);height:auto;aspect-ratio:1;stroke-width:1.5;filter:drop-shadow(0 0 8px currentColor)}
+#playArea .casino-slot-cell.is-win{background:radial-gradient(ellipse at 50% 50%,#387b52,#143b2a);box-shadow:inset 0 0 0 1px #7af4c2,inset 0 0 18px #76e9b33d;transform:none}
+#playArea .casino-start{max-width:460px;margin:0 auto;width:100%;min-height:48px}
+#playArea .casino-console .casino-start{max-width:none}
+#playArea .casino-felt{max-width:920px;text-align:center;background:radial-gradient(ellipse at 50% 40%,#285d45,#153d2d 50%,#0c241c 100%);padding:clamp(14px,3vw,32px);border:1px solid #a48a56;box-shadow:inset 0 0 0 4px #172f25,inset 0 0 0 5px #b9a16d55,0 14px 32px #0005}
+#playArea .casino-player{display:grid;gap:10px;justify-items:center;min-width:0}
+#playArea .casino-hand-label{color:#b4d2bf;font-weight:600;letter-spacing:.04em;justify-content:center;gap:12px}
+#playArea .casino-hand-label b{color:#f2d89c;background:#0f2c21;padding:4px 10px;border:1px solid #8e9b6b66;border-radius:8px;font-variant-numeric:tabular-nums}
+#playArea .casino-hand{display:flex;justify-content:center;gap:clamp(4px,1vw,12px);flex-wrap:wrap;min-height:0;width:100%;align-items:center}
+#playArea .casino-card{width:clamp(48px,8vw,86px);height:auto;aspect-ratio:.69;border-radius:9px;padding:6px;display:grid;grid-template-rows:auto 1fr auto;box-sizing:border-box;color:#15241f;background:linear-gradient(145deg,#fffefa,#e4e6db);box-shadow:0 6px 12px #0006,inset 0 0 0 1px #fff;animation:none;flex:none;position:relative;line-height:1;text-align:left;font-size:clamp(12px,1.6vw,18px);font-weight:750;border:1px solid #d9e3dc}
+#playArea .casino-card.red{color:#a72944}
+#playArea .casino-card>span{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:max-content}
+#playArea .casino-card>span small{font-size:.82em;color:inherit}
+#playArea .casino-card>span:last-child{justify-self:end;transform:rotate(180deg)}
+#playArea .casino-card>strong{justify-self:center;align-self:center;font-size:clamp(22px,3.8vw,41px);color:inherit}
+#playArea .casino-card.back{display:grid;place-items:center;padding:5px;color:#e8ce91;border:1px solid #bca570;background:repeating-linear-gradient(45deg,#274d3f 0 4px,#1c3c31 4px 8px);box-shadow:inset 0 0 0 4px #18352b, inset 0 0 0 5px #c3ad7855,0 6px 12px #0006}
+#playArea .casino-card.back span:last-child{transform:none;font-size:1.7em}
+#playArea .casino-card.fresh{animation:casino51-deal .32s cubic-bezier(.15,.75,.3,1) both}
+#playArea .casino-card.fresh:nth-child(2){animation-delay:.045s}
+#playArea .casino-table-mark{color:#c4aa723d;font-size:22px;letter-spacing:.18em;border-block:1px solid #a9c5a52b;padding:8px}
+#playArea .casino-table-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;color:#e9d39f;font-size:14px;font-weight:650;padding-bottom:8px;border-bottom:1px solid #a9c5a52b}
+#playArea .casino-opponents{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}
+#playArea .casino-seat{display:grid;gap:8px;min-width:0;padding:10px;border:1px solid #668c6e66;border-radius:12px;background:#102e24b3;text-align:center;color:#e4efe5;overflow-wrap:anywhere}
+#playArea .casino-seat.winner{border-color:#e8cc8d;box-shadow:0 0 12px #e8cc8d33}
+#playArea .casino-mini-hand{display:flex;justify-content:center;gap:2px;min-width:0}
+#playArea .casino-mini-hand .casino-card{width:clamp(19px,3.3vw,36px);padding:2px;border-radius:4px;font-size:9px}
+#playArea .casino-mini-hand .casino-card strong{font-size:15px}
+#playArea .casino-poker-hand{flex-wrap:nowrap;gap:clamp(3px,.7vw,9px)}
+#playArea .casino-poker-hand .casino-card{width:100%;max-width:86px}
+#playArea .casino-poker-hand>.casino-card,#playArea .casino-card-select{flex:0 1 86px;min-width:0;max-width:86px}
+#playArea .casino-card-select{position:relative;display:block;cursor:pointer;margin:0;transition:transform .16s ease;align-self:center}
+#playArea .casino-card-select input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;z-index:2;margin:0}
+#playArea .casino-card-select:has(input:checked){transform:translateY(-7px)}
+#playArea .casino-card-select:has(input:checked) .casino-card{outline:2px solid #ebce88;box-shadow:0 0 14px #ebce8870}
+#playArea .casino-card-select:has(input:focus-visible) .casino-card{outline:2px solid #7af4c2;outline-offset:3px}
+#playArea .casino-card-select:has(input:disabled){opacity:.6;cursor:default}
+#playArea .casino-card-select:has(input:disabled) input{cursor:default}
+#playArea .casino-card-select:has(input:checked):after{content:'↻';position:absolute;top:-7px;right:-4px;z-index:3;background:#e8cc8d;color:#233b2e;border-radius:50%;width:18px;height:18px;display:grid;place-items:center;pointer-events:none;font-weight:bold}
+#playArea .casino-actions{align-items:center;gap:8px;justify-content:center}
+#playArea .casino-actions span{font-variant-numeric:tabular-nums;color:#e8cc8d}
+#playArea .casino-dice-tray{display:flex;gap:clamp(16px,5vw,45px);align-items:center;justify-content:center;padding:32px 10px;min-height:155px;border-radius:50% / 25%;border:1px solid #aa956352;background:radial-gradient(ellipse,#163f2e,#102e24);perspective:500px;overflow:hidden}
+#playArea .casino-die{width:clamp(68px,12vw,108px);aspect-ratio:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:10%;padding:13%;padding:clamp(9px,1.7vw,16px);box-sizing:border-box;border-radius:18%;background:linear-gradient(145deg,#fffff5,#dadacc);border:1px solid #faf9ed;box-shadow:inset 3px 3px 5px #fff,inset -4px -4px 6px #9ca398,0 7px 0 #9aa79b,0 12px 13px #0007;transform:rotate(-8deg)}
+#playArea .casino-die:nth-child(2){transform:rotate(9deg)}
+#playArea .casino-die i{width:100%;aspect-ratio:1;border-radius:50%}
+#playArea .casino-die i.pip{background:#20352c;box-shadow:inset 1px 2px 3px #0009,0 1px 1px #fff}
+#playArea .casino-die.rolling{animation:casino51-roll .48s ease-in-out infinite alternate}
+#playArea .casino-die.rolling:nth-child(2){animation-delay:-.22s;animation-direction:alternate-reverse}
+#playArea .casino-scoreboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:8px}
+@keyframes casino51-roll{0%{transform:translate(-9px,4px) rotate(-35deg) rotateY(-30deg)}55%{transform:translate(6px,-18px) rotate(24deg) rotateY(55deg)}100%{transform:translate(12px,2px) rotate(45deg) rotateY(-15deg)}}
+@keyframes casino51-deal{from{opacity:0;transform:translate(20px,-16px) rotate(7deg)}to{opacity:1;transform:none}}
+@media(max-width:750px){#playArea .casino-stage{grid-template-columns:minmax(0,1fr)}#playArea .casino-wheel-shell{max-width:310px}#playArea .casino-slot-board{--reel-height:clamp(37px,11vw,72px)}#playArea .casino-machine-grid{gap:12px}#playArea .casino-card{padding:4px}#playArea .casino-mini-hand .casino-card{padding:2px}#playArea .casino-poker-hand .casino-card{font-size:12px}#playArea .casino-poker-hand .casino-card strong{font-size:24px}}
+@media(prefers-reduced-motion:reduce){#playArea .casino-card.fresh,#playArea .casino-die.rolling{animation:none!important}#playArea .casino-card-select{transition:none!important}}
+:root[data-motion=off] #playArea :is(.casino-card.fresh,.casino-die.rolling){animation:none!important}
+/* Keep every opponent's five mini cards inside its own seat even with six players. */
+#playArea .casino-mini-hand .casino-card{flex:1 1 0;min-width:0;width:auto;max-width:36px;font-size:clamp(7px,.65vw,9px);overflow:hidden}
+#playArea .casino-mini-hand .casino-card strong{font-size:clamp(10px,1vw,15px)}
+#playArea .casino-wheel-editor{display:grid;gap:8px;min-width:0;align-content:start}
+#playArea .casino-wheel-rows{display:grid;gap:6px;max-height:300px;overflow:auto;scrollbar-gutter:stable;padding:2px}
+#playArea .casino-wheel-fields{display:grid;grid-template-columns:minmax(0,1fr) 65px 63px 30px;gap:6px;align-items:center;min-width:0;color:#c3d6c6;text-align:center;font-size:12px}
+#playArea .casino-wheel-fields>span:first-child{text-align:left;padding-left:9px}
+#playArea .casino-wheel-fields input{width:100%;min-width:0;box-sizing:border-box;padding:8px;min-height:36px;font-size:13px;border:1px solid #5b7766;background:#0d231c;color:#f1f7ee;border-radius:8px}
+#playArea .casino-wheel-fields input[type=number]{text-align:center;appearance:textfield;-moz-appearance:textfield}
+#playArea .casino-wheel-fields input::-webkit-inner-spin-button,#playArea .casino-wheel-fields input::-webkit-outer-spin-button{appearance:none}
+#playArea .casino-wheel-fields output{color:#e7c889;font-variant-numeric:tabular-nums;font-weight:650}
+#playArea .casino-wheel-fields button{width:30px;min-width:0;padding:0;min-height:34px;background:#1a3b31;color:#f0dfb0;border:1px solid #56786a;border-radius:8px;margin:0}
+#playArea [data-add-sector]{margin:0;min-height:36px;color:#e5d19c;border:1px dashed #a48a56;background:#142b22}
+@media(max-width:420px){#playArea .casino-wheel-fields{grid-template-columns:minmax(0,1fr) 49px 49px 26px;gap:4px}#playArea .casino-wheel-fields input{padding:5px;font-size:12px}#playArea .casino-wheel-fields button{width:26px}}
+
+/* AI administration */
+.ai-settings-page{max-width:1180px;margin-inline:auto;display:grid;gap:14px}.ai-settings-page form{display:grid;gap:14px}.ai-settings-page .panel{min-width:0}.ai-settings-page textarea{width:100%;resize:vertical;min-height:90px;line-height:1.55}.ai-quota-head{display:flex;justify-content:space-between;align-items:end;gap:18px;flex-wrap:wrap}.ai-quota-number{display:block;font-size:clamp(38px,6vw,64px);line-height:1.1;letter-spacing:-.055em;font-variant-numeric:tabular-nums}.ai-estimate{font-size:18px;font-weight:600;margin-top:8px}.ai-quota-side{display:grid;gap:3px;text-align:right}.ai-quota-side small,.ai-metrics small{display:block;opacity:.8}.ai-quota-track{height:12px;border-radius:20px;overflow:hidden;background:rgba(127,127,127,.16);margin:18px 0}.ai-quota-track>div{height:100%;border-radius:inherit;background:linear-gradient(90deg,#168d78,#48cbb1);transition:width .5s ease}.ai-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}.ai-metrics>div{padding:12px;border:1px solid rgba(127,127,127,.25);border-radius:12px;min-width:0}.ai-metrics b{display:block;font-size:20px;margin-bottom:4px;overflow-wrap:anywhere}.ai-doc{border:1px solid rgba(127,127,127,.25);border-radius:12px;padding:12px;margin:10px 0}.ai-doc summary{cursor:pointer;font-weight:600}.ai-log{overflow-x:auto}.ai-settings-page .lab{margin:12px 0}.ai-settings-page .row{flex-wrap:wrap}@media(max-width:600px){.ai-quota-side{text-align:left}.ai-metrics{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}}

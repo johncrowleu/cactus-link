@@ -1,0 +1,14 @@
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import base64,re
+root=Path(__file__).resolve().parents[1]
+materials='data:text/javascript;base64,'+base64.b64encode((root/'public/views/ai-materials.mjs').read_bytes()).decode()
+source=re.sub(r'\./ai-materials\.mjs\?v=[0-9.]+',materials,(root/'public/views/ai-chat.mjs').read_text())
+module='data:text/javascript;base64,'+base64.b64encode(source.encode()).decode()
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);page=b.new_page(viewport={'width':1366,'height':900});page.set_content('<html data-theme="dusk" data-graphics="hd" data-motion="on"><body><div class="page" id="root" style="padding:16px;max-width:1180px;margin:auto"></div></body></html>');page.add_style_tag(content=(root/'public/cactus-bundle.css').read_text())
+ page.evaluate('''async module=>{const {aiPersonalView}=await import(module);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));window.profile={name:'CACTUS AI',tone:'natural',detail:'normal',reasoning:'quick',instructions:'',memory:'',memoryEnabled:true,revision:0};window.render=()=>aiPersonalView({api:async(path,d)=>{if(d)profile={...d,revision:d.revision+1};return {profile:structuredClone(profile)}},layout:h=>document.getElementById('root').innerHTML=h,esc,alive:()=>true});await render();}''',module)
+ page.locator('[name=name]').fill('Мой помощник');page.locator('[name=tone]').select_option('direct');page.locator('[name=reasoning]').select_option('deep');page.locator('[name=memory]').fill('Личное наставление');page.locator('[name=memoryEnabled]').uncheck();page.locator('[type=submit]').click();page.get_by_text('Настройки сохранены.').wait_for();assert page.evaluate('profile.revision===1&&profile.reasoning==="deep"&&!profile.memoryEnabled');page.evaluate('render()');assert page.locator('[name=name]').input_value()=='Мой помощник'
+ page.mouse.move(10,10);page.wait_for_timeout(600);btn=page.locator('[type=submit]');r=btn.bounding_box();cdp=page.context.new_cdp_session(page);cdp.send('DOM.enable');cdp.send('CSS.enable');doc=cdp.send('DOM.getDocument')['root']['nodeId'];node=cdp.send('DOM.querySelector',{'nodeId':doc,'selector':'#aiPersonalForm button[type=submit]'})['nodeId'];cdp.send('CSS.forcePseudoState',{'nodeId':node,'forcedPseudoClasses':['hover']});page.wait_for_timeout(300);r2=btn.bounding_box();assert all(abs(r[k]-r2[k])<.25 for k in r),(r,r2);assert btn.evaluate('(e)=>getComputedStyle(e).animationName')=='none';cdp.send('CSS.forcePseudoState',{'nodeId':node,'forcedPseudoClasses':[]})
+ page.screenshot(path='/mnt/data/CACTUS_LINK_26.12.59_AI_personal.png',full_page=True);page.set_viewport_size({'width':390,'height':844});assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1');b.close()
+print('Personal settings save and restore, forced hover geometry, mobile width: OK (mock API)')

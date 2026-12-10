@@ -1,0 +1,15 @@
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import base64,json
+root=Path(__file__).resolve().parents[1]
+module='data:text/javascript;base64,'+base64.b64encode((root/'public/views/ai-settings.mjs').read_bytes()).decode()
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);page=b.new_page(viewport={'width':1366,'height':900});errors=[];page.on('pageerror',lambda e: errors.append(str(e)))
+ page.set_content('<html data-theme="night"><body><div id="root"></div></body></html>');page.add_style_tag(content=(root/'public/cactus-bundle.css').read_text())
+ page.evaluate('''async module=>{if(!crypto.randomUUID)crypto.randomUUID=()=> 'doc-'+Math.random().toString(36).slice(2);const {aiSettingsView}=await import(module);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));window.data={available:true,profile:{company:'CACTUS TOBACCO',about:'Оптовый дистрибьютор',values:'Высокий сервис',standards:'Сегодня заказ — завтра отгрузка',instructions:'Не выдумывать факты',enabled:true,documents:[],revision:0},quota:{percent:80,remaining:8000,limit:10000,used:2000,requests:40,reset:'2026-12-05T00:00:00Z',success:10,errors:0,average:200,samples:10,unknown:0},usage:[]};let api=async(path,d)=>{if(d){window.saved=d;data.profile={...d,revision:d.revision+1};return {profile:data.profile}}return structuredClone(data);};await aiSettingsView({api,esc,layout:html=>document.getElementById('root').innerHTML=html,alive:()=>true});}''',module)
+ assert page.get_by_text('80%',exact=True).count()==1
+ assert page.get_by_text('Примерно 40 запросов',exact=True).count()==1
+ page.locator('#aiAddDoc').click();page.locator('[data-title]').fill('Регламент');page.locator('[data-text]').fill('Стандарт склада');page.locator('[data-approved]').check();page.locator('[name=company]').fill('Тестовая компания');page.locator('#aiContextForm button[type=submit]').click();page.wait_for_function('window.saved?.documents?.length===1');assert page.evaluate('saved.documents[0].approved');assert page.evaluate('saved.company')=='Тестовая компания'
+ page.locator('[name=company]').fill('Несохранённое изменение');page.evaluate('Object.assign(data.quota,{percent:70,remaining:7000,used:3000,requests:35,success:15,samples:15});data.usage=[{day:"2026-12-04",task:"courses",model:"text",status:"ok",count:2}]');page.locator('#aiRefresh').click();page.get_by_text('Примерно 35 запросов',exact=True).wait_for();assert page.locator('[name=company]').input_value()=='Несохранённое изменение';assert page.locator('#aiLogRows tr td').count()==5
+ page.locator('[name=company]').fill('CACTUS TOBACCO');page.screenshot(path='/mnt/data/ai-settings57-desktop.png',full_page=True);page.set_viewport_size({'width':390,'height':844});assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1');page.screenshot(path='/mnt/data/ai-settings57-mobile.png',full_page=True);assert not errors,errors;b.close()
+print('Chromium: save context, add approved document, refresh quota/log without losing edits, mobile geometry OK (mock API)')

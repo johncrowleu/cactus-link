@@ -1,0 +1,9 @@
+/* One shared desktop canvas, matching the messenger in 26.12.10.
+   Applies to signed-in pages only. Local forms, dialogs, tables and mobile layouts keep their sizing. */
+@media screen and (min-width:1000px){
+ :root[data-theme]{--link-workspace-max:1660px;--link-workspace-gutter:clamp(28px,3.2vw,64px);--cl-page:var(--link-workspace-max);--ev-content:var(--link-workspace-max)}
+ :root[data-theme] body.signed-in main.container{padding-inline:var(--link-workspace-gutter)}
+ :root[data-theme] body.signed-in #root{width:100%;max-width:var(--link-workspace-max);min-width:0;margin-inline:auto}
+ :root[data-theme] body.signed-in #root>.page{width:100%;max-width:100%;min-width:0;margin-inline:auto}
+ :root[data-theme] body.signed-in #root>.page .transport-page{width:100%;max-width:100%;margin-inline:auto}
+}

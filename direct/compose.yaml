@@ -1,0 +1,39 @@
+name: cactus-link-direct
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: direct/Dockerfile
+    restart: unless-stopped
+    environment:
+      PUBLIC_ORIGIN: https://${ORIGIN_HOST:?}
+      CACTUS_DATA_DIR: /data
+      DIRECT_HOST: 0.0.0.0
+      DIRECT_PORT: 8791
+    volumes:
+      - cactus_data:/data
+    ports:
+      - "127.0.0.1:8791:8791"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD","node","-e","require('https').get('https://127.0.0.1:8791/api/health',{rejectUnauthorized:false},r=>{r.resume();process.exit(r.statusCode===200?0:1)}).on('error',()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks:
+      - internal
+volumes:
+  cactus_data:
+networks:
+  internal:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.31.77.0/24

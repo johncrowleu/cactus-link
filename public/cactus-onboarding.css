@@ -1,0 +1,34 @@
+/* Onboarding uses the shared v0.2.4 controls and theme tokens. */
+:root[data-theme] .guide-welcome {display:flex;align-items:center;justify-content:space-between;gap:16px;margin-block:12px;padding:20px}
+.guide-welcome h2,.guide-welcome p,.guide-help-card h2,.guide-help-card p {margin:0}
+.guide-welcome p,.guide-help-card p,.guide-copy p,.guide-link p {color:var(--muted);overflow-wrap:anywhere}
+.guide-welcome button {flex-shrink:0}
+:root[data-theme] .guide-dialog {width:min(560px,calc(100% - 24px));padding:24px;display:none}
+:root[data-theme] .guide-dialog[open] {display:block}
+.guide-top {display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.guide-mark {width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--cl-selected);color:var(--mint)}
+.guide-mark .nav-icon {width:24px;height:24px}
+.guide-dismiss {margin-left:auto}
+.guide-progress {display:block;width:100%;height:6px;accent-color:var(--mint);margin:0 0 24px}
+.guide-copy {display:grid;gap:12px;min-width:0}
+.guide-copy h2 {margin:0;line-height:1.25;font-size:clamp(22px,4vw,28px)}
+.guide-copy p {margin:0;line-height:1.5}
+.guide-copy h2:focus {outline:none}
+.guide-tip,.guide-link {padding:12px 0;border-top:1px solid var(--line);display:grid;gap:4px;min-width:0}
+.guide-link:has(a) {grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
+.guide-link p,.guide-tip p {font-size:14px;line-height:1.5;margin:0}
+.guide-footer {display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;flex-wrap:wrap}
+.guide-next {display:flex;gap:8px;margin-left:auto}
+.guide-help-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px;margin-block:16px}
+.guide-help-card {display:grid;align-content:start;gap:12px;padding:20px;min-width:0}
+.guide-help-card h2 {display:flex;align-items:center;gap:10px;line-height:1.3;font-size:20px}
+.guide-help-card h2 svg {flex-shrink:0}
+.guide-save-status {margin-block:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+@media(max-width:540px){
+ :root[data-theme] .guide-dialog {padding:16px}
+ :root[data-theme] .guide-welcome {align-items:stretch;flex-direction:column;padding:16px}
+ .guide-footer {gap:8px}
+ .guide-footer button {padding-inline:10px}
+ .guide-next {gap:6px}
+ .guide-help-card {padding:16px}
+}

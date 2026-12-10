@@ -1,0 +1,19 @@
+{
+	auto_https disable_redirects
+	default_sni {$ORIGIN_HOST}
+}
+https://{$ORIGIN_HOST}:{$HTTPS_PORT} {
+	tls internal
+	encode zstd gzip
+	reverse_proxy https://app:8791 {
+		transport http {
+			tls_insecure_skip_verify
+		}
+		header_up Host {http.request.hostport}
+		header_up CF-Connecting-IP {remote_host}
+		header_up X-Forwarded-Proto https
+	}
+	header {
+		-Server
+	}
+}

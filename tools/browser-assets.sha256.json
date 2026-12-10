@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "files": {
+    "src/inventory-import.mjs": "a3c0d01d2f22f468970eb7da1d56e514fe830e1440654573e95ced831a6f0201",
+    "package-lock.json": "1d942d3cdc21b8db2747fbf43c6351adc8ef6e298c47beb3f53cfd869522eb90",
+    "package.json": "1980219a53bf4221ec000719a39fec07ba698787004fa48132c982167f7f67e5",
+    "public/inventory-import.mjs": "1e142776149ab6c674806dd68f8d4177d86990d1a829d7af03f575f3c506f16b",
+    "public/licenses/SheetJS.txt": "4d2a38ac35cda06a555c84074a819d413339cd3691b822cae50f8f322fe01f64"
+  }
+}

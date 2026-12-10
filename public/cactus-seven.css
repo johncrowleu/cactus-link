@@ -1,0 +1,35 @@
+/* Individual limits and payroll rules: grouped, compact and responsive. */
+.acl-editor{margin-block:1.4rem;display:grid;gap:14px;min-width:0}
+.acl-editor h3,.acl-editor p{margin:0}
+.acl-group{min-width:0;margin:0;padding:12px 16px 15px;border:1px solid var(--line,rgba(140,190,190,.26));border-radius:14px;display:grid;gap:12px}
+.acl-group legend{font-weight:800;padding:0 8px;font-size:14px}
+.acl-row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(190px,.85fr);align-items:center;gap:8px 16px;padding:4px 0;min-width:0}
+.acl-row .permission-choice{display:flex;align-items:center;gap:9px;line-height:1.45;margin:0;min-width:0}
+.acl-row select{width:100%;min-width:0;margin:0}
+.acl-row select:disabled{opacity:.5}
+.acl-departments{grid-column:1/-1;border-left:2px solid var(--accent,#8ae0c3);padding:9px 12px;display:grid;gap:8px}
+.acl-departments[hidden]{display:none!important}
+.acl-departments .permission-grid{max-height:240px;overflow:auto;gap:8px}
+.acl-departments small,.metric-fact small{opacity:.8;line-height:1.45;overflow-wrap:anywhere}
+.metric-row{display:grid;gap:12px;margin:14px 0;padding:16px;min-width:0}
+.metric-main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:10px 14px;align-items:end}
+.metric-range .metric-main{grid-template-columns:repeat(2,minmax(0,1fr))}
+.metric-main .lab{margin:0;min-width:0}
+.metric-main input,.tier-row input{width:100%;min-width:0;margin:0}
+.metric-heading strong{font-size:15px}
+.metric-heading .metric-remove{padding:7px 12px;min-height:34px}
+.tier-list{display:grid;gap:8px}
+.tier-head,.tier-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 42px;gap:10px;align-items:center}
+.tier-head{font-size:12px;font-weight:700;opacity:.85}
+.tier-row button{min-width:0;padding-inline:0;min-height:40px}
+.tier-add{justify-self:start}
+.tier-mobile-label{display:none}
+.metric-fact{display:grid;gap:2px;min-width:0;align-content:start}
+.metric-fact .lab{margin-bottom:0}
+#motivationForm>.plus-grid{margin-bottom:16px}
+#payResult .plus-table .summary-table td:nth-child(2){white-space:normal;min-width:190px;max-width:400px}
+@media(max-width:640px){.acl-row{grid-template-columns:1fr;gap:6px}.acl-departments{grid-column:auto}.acl-group{padding:10px}.metric-main,.metric-range .metric-main{grid-template-columns:1fr}.tier-head{display:none}.tier-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border-bottom:1px solid var(--line,rgba(140,190,190,.25));padding-bottom:10px}.tier-mobile-label{display:block;font-size:12px;margin-bottom:4px}.tier-row button{align-self:end}.tier-row label{min-width:0}.metric-row{padding:12px}.metric-heading{flex-wrap:wrap}.acl-departments .permission-grid{grid-template-columns:1fr}}
+
+.metric-unit_tier_all .metric-main,.metric-unit_tier_progressive .metric-main{grid-template-columns:repeat(2,minmax(0,1fr))}
+.metric-unit_tier_all :is(.tier-head,.tier-row),.metric-unit_tier_progressive :is(.tier-head,.tier-row){grid-template-columns:repeat(2,minmax(0,1fr)) 42px}
+@media(max-width:640px){.metric-unit_tier_all .metric-main,.metric-unit_tier_progressive .metric-main{grid-template-columns:1fr}.metric-unit_tier_all .tier-row,.metric-unit_tier_progressive .tier-row{grid-template-columns:repeat(2,minmax(0,1fr))}.metric-unit_tier_all .tier-row button,.metric-unit_tier_progressive .tier-row button{grid-column:2;justify-self:end;width:42px}}

@@ -1,0 +1,63 @@
+/* Consistent finance controls across themes; no fixed page widths. */
+.payment-splits input, #gridRows input, #salaryCalc input {
+  font-variant-numeric: tabular-nums;
+}
+.payment-splits input[aria-invalid="true"] {
+  outline: 2px solid #e48383;
+  outline-offset: 1px;
+}
+.payment-row output {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+.payment-row .form-buttons {
+  align-items: center;
+}
+@media (max-width: 700px) {
+  .payment-row > .row:last-child {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .payment-row .form-buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 8px;
+  }
+  .payment-row .form-buttons button {
+    min-height: 44px;
+    white-space: normal;
+  }
+  .payment-row .form-buttons .primary {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Payroll: state and calculation sheets, consistent with current theme. */
+.time-grid th.calendar-off { color: var(--muted); text-decoration: underline dotted; }
+.time-grid th.calendar-short { color: #d39b51; }
+.payroll-detail th { text-align: start; white-space: normal; }
+.payroll-detail td { text-align: end; font-variant-numeric: tabular-nums; }
+[data-pay-statement] [data-record-body], [data-pay-history] [data-record-body] { padding-top: 12px; }
+/* Let wide financial tables scroll inside their own card, never expand the page. */
+:root[data-theme] .page:has(#payEditor) { grid-template-columns: minmax(0,1fr); min-width: 0; }
+:root[data-theme] :is(#payEditor,#payCalculation,#payResult,#payMotivation,[data-pay-statement],[data-pay-history],[data-record-body]) { min-width: 0; max-width: 100%; }
+:root[data-theme] :is(#payEditor,#hrSalary) .summary-scroll { max-width: 100%; min-width: 0; overflow-x: auto; }
+:root[data-theme] :is(#payEditor,#hrSalary) summary { overflow-wrap: anywhere; white-space: normal; }
+@media(max-width:760px) {
+  #payEditor .form-buttons { flex-wrap: wrap; }
+  #payEditor .form-buttons > button { min-height: 44px; white-space: normal; }
+  #payEditor .stat-band strong { overflow-wrap: anywhere; }
+}
+:root[data-theme] #payEditor > .panel { grid-template-columns: minmax(0,1fr); }
+:root[data-theme] .payroll-detail { min-width: 0; width: 100%; table-layout: fixed; }
+:root[data-theme] .payroll-detail :is(th,td) { overflow-wrap: anywhere; white-space: normal; }
+/* Revision input and conflict resolution */
+.rv-count-progress{position:sticky;bottom:0;z-index:2;padding:10px 14px;margin:12px 0;border-radius:10px;background:var(--panel, #23463e);color:var(--text, #fff);border:1px solid var(--border, #558777);font-weight:700;font-variant-numeric:tabular-nums;}
+.rv-draft-dialog{width:min(680px,calc(100vw - 28px));max-height:85dvh;overflow:auto;box-sizing:border-box;}
+.rv-draft-dialog .rv-draft-diff{max-height:42dvh;overflow:auto;overflow-wrap:anywhere;}
+.rv-draft-dialog .row.actions{flex-wrap:wrap;gap:8px;}
+.rv-draft-dialog select{width:100%;min-width:0;}
+.rv-count .extras-row input{min-width:0;}
+@media(max-width:600px){.rv-draft-dialog .row.actions button{width:100%;white-space:normal;}.rv-count-progress{position:static;}}

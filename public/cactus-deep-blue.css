@@ -1,0 +1,53 @@
+/* Deep Blue (formerly Night Sky). Appearance only; the saved theme ID stays dusk.
+   The final in-cascade layer deliberately affects no other theme. */
+:root[data-theme=dusk] {
+  color-scheme: dark;
+  --bg:#090e17; --ink:#edf3ff; --muted:#a1b3cf;
+  --line:#26354d; --stroke:#26354d;
+  --chrome:#0e1421; --surface:#101725; --raised:#151e2e;
+  --field:#0c1422; --chip:#18263b; --item:#101725; --button:#182337;
+  --backdrop:#090e17; --wash:#090e17; --panel:#101725;
+  --mint:#22d3ee; --accent-ink:#06222b; --accent-hover:#67e8f9;
+  --read:#5ee3b0; --control-fg:#ffcf70; --arb-fg:#ffb4ae;
+  --danger-bg:#301c29; --danger-fg:#ffb7ba; --danger-line:#95606b;
+  --v23-scene:#090e17; --v23-card:#101725; --v23-side:#0e1421;
+  --v23-nav:#192a40; --v23-navtext:#e5edfa; --v23-shadow:none;
+  --v23-hero:#101725; --v23-stars:0;
+  --cl-glass:#101725; --cl-solid:#101725; --cl-control-bg:#0c1422;
+  --cl-control-border:#455873; --cl-placeholder:#91a5c1;
+  --cl-selected:#19354a; --cl-focus:#22d3ee;
+  --cl-halo:transparent; --motion-glow:transparent; --motion-ring:#4a708b;
+  --cl-pop-shadow:0 12px 32px #0006; --cl-warning:#ffcf70;
+  --cl-radius-panel:16px; --cl-radius-card:12px; --cl-control-radius:10px;
+  --round:16px; --shade:#050810c7;
+}
+:root[data-theme=dusk] body { background:var(--bg); }:root[data-theme=dusk] :is(.panel,.item-card,.hero,.kpi,.action-tile) {
+  background:var(--surface); border-color:var(--line); box-shadow:none;
+  backdrop-filter:none; -webkit-backdrop-filter:none;
+}
+:root[data-theme=dusk] :is(body>header,#desktopNav,.signed-in #mobileNav) {
+  background:var(--chrome); box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none;
+}
+:root[data-theme=dusk] :is(.panel,.hero) { border-radius:var(--cl-radius-panel); }
+:root[data-theme=dusk] .item-card { border-radius:var(--cl-radius-card); }
+:root[data-theme=dusk] :is(h1,h2,h3) { color:var(--ink); font-weight:750; }
+:root[data-theme=dusk] :is(.kpi-number,.smart-metric strong,.payroll-people strong) { font-variant-numeric:tabular-nums; font-weight:750; }
+:root[data-theme=dusk] :is(.nav-group-title,.kpi-caption) { color:var(--muted); }
+:root[data-theme=dusk] :is(input:not([type=checkbox],[type=radio],[type=hidden],[type=range],[type=color]),textarea,select,.cl-select-trigger) {
+  box-shadow:none;
+}
+:root[data-theme=dusk] :is(.btn,button) { box-shadow:none; }
+:root[data-theme=dusk] :is(.btn,button).primary { background:var(--mint); color:var(--accent-ink); border-color:transparent; }
+:root[data-theme=dusk] :is(.btn,button).primary:not(:disabled):hover { background:var(--accent-hover); color:var(--accent-ink); }
+:root[data-theme=dusk] :is(.flag,.badge) { box-shadow:none; }
+:root[data-theme=dusk] :is(.kpi-icon,.row-icon,.action-icon) { background:var(--chip); color:var(--mint); }
+:root[data-theme=dusk] :is(.action-tile,.kpi,a.item-card,.permission-choice)::before { background:none; }
+:root[data-theme=dusk] .payroll-people button[aria-pressed=true] { box-shadow:inset 3px 0 var(--mint); }
+:root[data-theme=dusk] #payEditor details.metric-row[open] { background:var(--raised); }
+:root[data-theme=dusk] :is(.cl-select-options,.top-popover,.global-search-pop,dialog.panel,#calcModal) {
+  background:var(--surface); box-shadow:var(--cl-pop-shadow); border-color:var(--line);
+}
+@media(hover:hover) and (pointer:fine){
+  :root[data-theme=dusk] :is(.action-tile,.kpi,.item-card):hover { border-color:var(--motion-ring); box-shadow:none; }
+  :root[data-theme=dusk] :is(button,.btn,.cl-select-trigger):not(:disabled):hover { box-shadow:none; }
+}

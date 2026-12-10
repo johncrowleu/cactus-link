@@ -1,0 +1,9 @@
+import {RequestError} from './core/http.mjs';
+const q=(db,s,...v)=>db.prepare(s).bind(...v);
+// The label is canonicalized from the current, authorized participant list. IDs never grant access.
+export const mentionPattern=()=>/@\[([^\]\r\n]{1,160})\]\(([-\w]{1,128})\)/g;
+export function mentionIds(text){return [...new Set([...String(text||'').matchAll(mentionPattern())].map(x=>x[2]))];}
+export function normalizeMentions(text,people,actor){const names=new Map(people.filter(p=>p.id!==actor).map(p=>[p.id,String(p.name).replace(/[\]\[\r\n]/g,' ').slice(0,160)]));return String(text||'').replace(mentionPattern(),(_,label,id)=>{if(!names.has(id))throw new RequestError(422,'Упомянуть можно только доступного участника обсуждения.');return `@[${names.get(id)}](${id})`;});}
+export async function taskPeople(db,id){return (await q(db,`SELECT u.id,u.name,v.updated AS avatarVersion FROM users u LEFT JOIN employee_avatars v ON v.employee_id=u.id WHERE u.active=1 AND u.can_tasks=1 AND u.id IN (SELECT creator_id FROM company_tasks WHERE id=? UNION SELECT assignee_id FROM company_tasks WHERE id=? UNION SELECT employee_id FROM task_members WHERE task_id=? UNION SELECT m.employee_id FROM task_project_members m JOIN company_tasks t ON t.project_id=m.project_id WHERE t.id=?) ORDER BY u.name,u.id`,id,id,id,id).all()).results;}
+export async function groupPeople(db,id){return (await q(db,`SELECT u.id,u.name FROM chat_group_members m JOIN users u ON u.id=m.employee_id WHERE m.group_id=? AND u.active=1 AND u.can_chat=1`,id).all()).results;}
+export function mentionStatements(db,kind,message,text,people,actor){const allowed=new Set(people.map(p=>p.id));return mentionIds(text).filter(id=>id!==actor&&allowed.has(id)).map(id=>q(db,'INSERT OR IGNORE INTO discussion_mentions(kind,message_id,employee_id) VALUES(?,?,?)',kind,message,id));}

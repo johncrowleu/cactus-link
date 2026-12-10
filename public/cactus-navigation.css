@@ -1,0 +1,119 @@
+/* 26.11.08 — consistent navigation, compact workspace; preserve all theme tokens. */
+.workspace-identity {grid-column:1;grid-row:1;display:flex;align-items:center;gap:8px;min-width:0;justify-self:start}
+.workspace-identity .brand {min-width:0;white-space:nowrap}
+:root[data-theme] #workspaceBack {flex:0 0 38px;width:38px;min-height:38px;padding:0;display:grid;place-items:center}
+#workspaceBack[hidden] {display:none!important}
+#workspaceBack svg,.workspace-back svg {width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;flex:none}
+:root[data-theme] #accountToggle .account-chevron {display:block;width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;align-self:center;margin:0;transform:none}
+:root[data-theme] #accountToggle[aria-expanded=true] .account-chevron {transform:rotate(180deg)}
+.workspace-crumbs {display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:0 0 10px;border-bottom:1px solid var(--line);min-width:0}
+:root[data-theme] .workspace-back {display:flex;align-items:center;gap:5px;min-height:36px;padding:6px 10px;flex:none;font-size:13px}
+.workspace-path {display:flex;flex-wrap:wrap;align-items:center;gap:6px 9px;min-width:0;font-size:12px;color:var(--muted)}
+.workspace-path a {color:var(--muted);text-decoration:none}
+.workspace-path a:hover {color:var(--mint);text-decoration:underline}
+.workspace-path [aria-current] {font-weight:700;color:var(--ink)}
+.workspace-tabs-inline {display:flex;align-items:center;gap:6px;overflow-x:auto;padding:4px 0 8px;margin:0 0 12px;scrollbar-width:thin;max-width:100%;overscroll-behavior-x:contain}
+:root[data-theme] .workspace-tabs-inline .btn {flex:none;white-space:nowrap;padding:8px 13px;min-height:38px;font-size:13px;background:transparent;border-color:transparent}
+:root[data-theme] .workspace-tabs-inline .btn[aria-current=page] {color:var(--ink);border-color:var(--line);background:var(--cl-selected)}
+:root[data-theme] .workspace-file-preview {display:block;width:100%;max-width:100%;height:min(68vh,780px);min-height:260px;border:1px solid var(--line);border-radius:10px;background:var(--cl-solid);object-fit:contain;flex:1 0 100%}
+:root[data-theme] img.workspace-file-preview {height:auto;max-height:70vh;object-fit:contain}
+.signed-in .page .page-heading {margin-bottom:16px}
+@media(min-width:1000px){.signed-in main.container {padding-top:20px}}
+@media(max-width:999px){:root[data-theme] #workspaceBack {width:34px;flex-basis:34px;min-height:38px}.workspace-identity{gap:5px}.workspace-crumbs{gap:8px;margin-bottom:10px}.workspace-path{font-size:11px}.workspace-tabs-inline .btn{min-height:44px}.workspace-identity:has(#workspaceBack:not([hidden])) .brand{font-size:11px}}
+@media(max-width:600px){:root[data-theme] #workspaceBack {width:40px;flex-basis:40px;min-height:44px}.workspace-identity:has(#workspaceBack:not([hidden])) .brand>span{display:none}.workspace-crumbs .workspace-back{min-height:44px}.workspace-path{row-gap:3px}.workspace-crumbs{padding-bottom:7px}.workspace-tabs-inline .btn{min-height:44px!important}}
+/* Do not squeeze a keyboard-open conversation with a second navigation bar. */
+:root[data-mobile-keyboard] .page:has(.chat-grid.chat-open) .workspace-crumbs {display:none}
+@media print {.workspace-crumbs,.workspace-tabs-inline,#workspaceBack {display:none!important}}
+/* Compact, content-appropriate controls. Keep searchable names/text flexible. */
+:root[data-theme] .page .lab:has(>input[type=month]),:root[data-theme] .page .lab:has(>input[type=date]){max-width:18rem;width:100%;justify-self:start}
+:root[data-theme] .page .lab:has(>input[type=number]),:root[data-theme] .page .lab:has(>input[data-arithmetic]){max-width:15rem;width:100%;justify-self:start}
+:root[data-theme] .page .lab:has(>input[type=search]){max-width:32rem;width:100%;justify-self:start}
+:root[data-theme] .page .payment-splits input{max-width:15rem;width:100%}
+:root[data-theme] .page .rv-count input[data-count]{width:100%;max-width:120px;justify-self:end}
+:root[data-theme] .page .rv-count .items label{grid-template-columns:minmax(0,1fr) minmax(80px,120px);gap:12px}
+:root[data-theme] .rv-roster-tools{grid-template-columns:minmax(0,32rem) auto auto;justify-content:start}
+@media(min-width:701px){:root[data-theme] .page .plus-grid:has(> .lab > input[type=month]){grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),max-content));justify-content:start;align-items:end}:root[data-theme] .page .plus-grid:has(> .lab > input[type=month])>.lab:has(>select){min-width:12rem;max-width:25rem}}
+@media(max-width:700px){:root[data-theme] .rv-roster-tools{grid-template-columns:1fr 1fr;justify-content:stretch}:root[data-theme] .rv-roster-tools input{grid-column:1/-1}:root[data-theme] .page .lab:has(>input[type=search]){max-width:100%}:root[data-theme] .page .rv-count .items label{grid-template-columns:minmax(0,1fr) 88px;gap:8px}}
+
+/* 26.11.09 — keep the path available when reading long pages. */
+:root[data-theme] .workspace-crumbs {
+  position:sticky;top:var(--workspace-header-height,64px);z-index:20;
+  background:var(--cl-solid);border:1px solid var(--line);border-radius:12px;
+  padding:8px 12px;margin-bottom:14px;
+}
+@media(max-width:600px){:root[data-theme] .workspace-crumbs{padding:5px 8px;gap:8px}}
+@media print {:root[data-theme] .workspace-crumbs{display:none!important}}
+/* The theme inherits overflow-wrap:anywhere. In a wide auto-layout table this
+   makes the first column's intrinsic minimum a single letter. Preserve words
+   and make the table wider than its scroll container instead. */
+:root[data-theme] .page .result-table .summary-table {table-layout:auto;width:max-content;min-width:100%}
+:root[data-theme] .page .result-table .summary-table :is(th,td) {overflow-wrap:normal;word-break:normal;line-height:1.4;padding:9px 12px;vertical-align:middle}
+:root[data-theme] .page .result-table .summary-table :is(th,td):first-child {width:12rem;min-width:12rem;max-width:16rem;white-space:normal;overflow-wrap:break-word}
+:root[data-theme] .page .rv-staff-table .summary-table :is(th,td):nth-child(n+3) {text-align:right;font-variant-numeric:tabular-nums}
+:root[data-theme] .page .rv-staff-table .summary-table th:nth-child(n+3) {white-space:normal;min-width:5rem;max-width:8rem}
+@media(max-width:600px){:root[data-theme] .page .result-table .summary-table :is(th,td):first-child{width:9rem;min-width:9rem;max-width:12rem}:root[data-theme] .page .result-table .summary-table :is(th,td){padding:8px 10px}}
+
+/* Compact staff metrics: no letter-by-letter names, no oversized rows. */
+:root[data-theme] .page .rv-staff-table .summary-table {min-width:100%;width:max-content;table-layout:auto}
+:root[data-theme] .page .rv-staff-table .summary-table :is(th,td) {padding:7px 10px;font-size:12px;line-height:1.3;height:auto}
+:root[data-theme] .page .rv-staff-table .summary-table :is(th,td):first-child {position:static;min-width:11rem;width:11rem;max-width:15rem;white-space:normal;overflow-wrap:normal;word-break:normal;background:transparent;text-align:left}
+:root[data-theme] .page .rv-staff-table .summary-table :is(th,td):nth-child(2) {white-space:nowrap;min-width:6rem}
+:root[data-theme] .page .rv-staff-table .summary-table th:nth-child(n+3) {min-width:3.5rem;max-width:6.25rem;white-space:normal;overflow-wrap:normal}
+:root[data-theme] .page .rv-staff-table .summary-table td:nth-child(n+3) {white-space:nowrap}
+:root[data-theme] .page .rv-staff-table .summary-table thead th {vertical-align:bottom}
+/* Automatic days off are deliberately quieter than explicit attendance. */
+[data-time-tone=weekend]{--time-color:#8e9db4}
+[data-time-tone=calendar-weekend]{--time-color:#82959a}
+:root[data-theme] .time-grid td[data-time-tone=calendar-weekend]{background:color-mix(in srgb,var(--muted) 10%,transparent);box-shadow:none;color:var(--muted)}
+:root[data-theme] .time-grid td[data-time-tone=calendar-weekend] input::placeholder{color:var(--muted);opacity:1}
+:root[data-theme] .hr-calendar .workday[data-day-off=true]{background:color-mix(in srgb,var(--muted) 14%,var(--field));color:var(--muted)}
+/* Clear, persistent selection for the attendance toolbar. */
+:root[data-theme] .time-grid td[data-time-selected=true]{outline:2px solid var(--mint);outline-offset:-2px;position:relative}
+:root[data-theme] .time-grid-tools #gridSelected{font-size:12px;min-width:0;color:var(--muted)}
+:root[data-theme] .time-grid-tools button{min-height:36px;padding:6px 10px;font-size:12px}
+
+/* 26.11.10: clearly identify calendar days, without masking actual attendance. */
+:root[data-theme] {--time-weekend:#e78195;--time-holiday:#49cfe4}
+:root[data-theme=mint] {--time-weekend:#a52d4a;--time-holiday:#08788c}
+:root[data-theme] [data-calendar-kind=weekend]{--calendar-accent:var(--time-weekend)}
+:root[data-theme] [data-calendar-kind=holiday]{--calendar-accent:var(--time-holiday)}
+:root[data-theme] .time-grid th[data-calendar-kind]:not([data-calendar-kind=work],[data-calendar-kind=short]) {
+  background:color-mix(in srgb,var(--calendar-accent) 28%,var(--cl-solid));color:var(--ink);
+  box-shadow:inset 0 -3px var(--calendar-accent);text-decoration:none;
+}
+:root[data-theme] .time-grid th[data-calendar-kind] small{display:block;font-size:10px;font-weight:600;line-height:1.15;margin:2px 0 0;color:inherit}
+:root[data-theme] .time-grid td[data-calendar-kind]:not([data-calendar-kind=work],[data-calendar-kind=short]){border-inline:1px solid color-mix(in srgb,var(--calendar-accent) 42%,transparent)}
+:root[data-theme] .time-grid td[data-time-tone=calendar-weekend]{background:color-mix(in srgb,var(--calendar-accent) 23%,var(--cl-solid));color:var(--ink)}
+:root[data-theme] .time-grid td[data-time-tone=calendar-weekend] input::placeholder{color:var(--ink);opacity:1;font-weight:700}
+:root[data-theme] .time-grid td[data-time-tone=weekend],:root[data-theme] .time-grid-tools button[data-time-tone=weekend]{--time-color:var(--time-weekend)}
+.time-calendar-legend{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:8px 0}
+.time-calendar-legend [data-calendar-kind]{border-inline-start:4px solid var(--calendar-accent);padding-inline-start:6px}
+:root[data-theme] .time-cell-menu:popover-open{position:fixed;inset:auto;margin:0;padding:10px;width:min(230px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;display:grid;gap:6px;color:var(--ink);background:var(--cl-solid);border:1px solid var(--line);border-radius:12px;box-shadow:var(--cl-pop-shadow)}
+:root[data-theme] .time-cell-menu button{min-height:36px;text-align:left;padding:6px 10px;font-size:13px}
+:root[data-theme] .time-cell-menu button[data-time-tone]:not([data-time-tone='']){background-color:color-mix(in srgb,var(--time-color) 21%,var(--cl-solid));border-inline-start:3px solid var(--time-color)}
+:root[data-theme] .time-cell-menu button[data-time-tone=weekend]{--time-color:var(--time-weekend)}
+@media(max-width:600px){.time-shortcuts{display:none}}
+
+/* 26.11.16: progressive disclosure, same underlying routes and actions. */
+#desktopNav details.compact-nav-group{display:block;padding:0;margin:0;border:0;background:transparent}
+#desktopNav details.compact-nav-group>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;min-height:40px;font-size:13px;color:var(--muted);border-radius:9px}
+#desktopNav details.compact-nav-group>summary::-webkit-details-marker{display:none}
+#desktopNav details.compact-nav-group>summary::after{content:'›';font-size:18px;line-height:1;transform:rotate(90deg)}
+#desktopNav details.compact-nav-group[open]>summary::after{transform:rotate(-90deg)}
+#desktopNav .compact-nav-links{display:grid;gap:3px;padding-left:9px}
+.compact-actions{position:relative;align-self:center;margin:0;max-width:100%;padding:0;border:0;background:transparent}
+.compact-actions>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;font-weight:600;min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--cl-control-bg)}
+.compact-actions>summary::-webkit-details-marker{display:none}.compact-actions>summary::after{content:'⋯';margin-left:auto}
+.compact-actions>div{display:grid;gap:5px;padding:6px;margin-top:4px;border:1px solid var(--line);border-radius:10px;background:var(--cl-solid);min-width:170px}
+.compact-actions>div>:is(a,button){justify-content:flex-start;white-space:normal;text-align:left}
+.staff-onboarding{width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:20px}
+.staff-onboarding h2{margin:0;font-size:20px}.staff-onboarding form{display:grid;gap:10px}.staff-onboarding form[hidden]{display:none}
+.staff-setup-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}.staff-setup-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.staff-setup-grid>.lab{min-width:0;margin:0}.staff-setup-grid:not(.two)>.lab:nth-child(5){grid-column:span 2}
+.staff-missing{padding:12px;border:1px solid var(--mint);border-radius:12px;background:var(--cl-control-bg)}.staff-missing[hidden]{display:none}
+.staff-onboarding output{display:block;font-size:13px;color:var(--muted);overflow-wrap:anywhere}.staff-onboarding output:empty{display:none}
+.staff-setup-footer{justify-content:flex-end}.staff-extra{margin:8px 0;padding:8px 12px;border:1px solid var(--line);border-radius:10px}.staff-extra>summary,.compact-upload>summary{cursor:pointer;font-weight:650;padding:6px 0}.staff-extra[open]>summary,.compact-upload[open]>summary{margin-bottom:10px}
+@media(max-width:600px){.staff-onboarding{padding:14px}.staff-setup-grid,.staff-setup-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.staff-setup-grid:not(.two)>.lab:nth-child(5){grid-column:span 2}.staff-setup-footer>button{width:100%}.compact-actions>summary{min-height:44px}}
+@media(max-width:360px){.staff-setup-grid,.staff-setup-grid.two{grid-template-columns:1fr}.staff-setup-grid:not(.two)>.lab:nth-child(5){grid-column:auto}}
+.guided-field{margin:6px 0 12px;padding:12px;border:1px solid var(--mint);border-radius:10px;background:var(--cl-control-bg)}.guided-field[hidden]{display:none}.guided-field output{display:block;color:var(--muted);margin:5px 0}.guided-field output:empty{display:none}
+.account-tabs #accountOther{width:auto;min-width:155px;max-width:100%;flex:0 0 auto;min-height:40px;margin:0}.account-tabs #accountOther[aria-current=page]{border-color:var(--mint);font-weight:650}.task-tabs>.task-catalog-menu{flex:1 1 150px;min-width:0}.task-tabs>.task-catalog-menu>div>button{width:100%;flex:auto}

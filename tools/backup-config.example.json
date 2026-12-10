@@ -1,0 +1,7 @@
+{
+  "vault": "../backups/vault",
+  "keyFile": "backup-recovery.key",
+  "r2Bucket": null,
+  "b2KeyId": "",
+  "b2ApplicationKey": ""
+}

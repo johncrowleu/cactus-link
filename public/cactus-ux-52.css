@@ -1,0 +1,439 @@
+/* 26.11.52 — compact reporting and a restrained, theme-aware luminous accent.
+   No layout changes to worksheets, forms, scanner, payroll or other editors. */
+:root[data-theme] {
+  --cl-neon: color-mix(in srgb,var(--mint) 25%,transparent);
+  --cl-neon-soft: color-mix(in srgb,var(--mint) 10%,transparent);
+  --cl-neon-edge: color-mix(in srgb,var(--mint) 43%,var(--line));
+}
+:root[data-theme=mint] {
+  --cl-neon: color-mix(in srgb,var(--mint) 14%,transparent);
+  --cl-neon-soft: color-mix(in srgb,var(--mint) 6%,transparent);
+}
+/* Accent only actionable controls, not text, ordinary panels, or table rows. */
+:root[data-theme] .signed-in :is(button,.btn).primary:not(:disabled):not([aria-disabled=true]) {
+  box-shadow:0 2px 10px var(--cl-neon),inset 0 1px 0 #ffffff19;
+}
+:root[data-theme] .signed-in :is(button,.btn).primary:not(:disabled):not([aria-disabled=true]):is(:hover,:focus-visible) {
+  box-shadow:0 2px 15px var(--cl-neon),0 0 0 1px var(--cl-neon-edge);
+}
+:root[data-theme] .signed-in :is(input:not([type=checkbox],[type=radio],[type=hidden],[type=range],[type=color]),textarea,select,.cl-select-trigger):focus-visible {
+  box-shadow:0 0 12px var(--cl-neon-soft);
+}
+:root[data-theme] .signed-in :is(#desktopNav,#mobileNav,.workspace-tabs-inline) .btn[aria-current=page] {
+  box-shadow:inset 0 0 0 1px var(--cl-neon-soft),0 0 8px var(--cl-neon-soft);
+}
+:root[data-theme] #desktopNav .workspace-tabs .btn[aria-current=page]::before {
+  box-shadow:0 0 8px var(--mint);
+}
+/* Desktop: a single vertical alignment grid for pinned and grouped links. */
+@media(min-width:1000px) {
+  :root[data-desktop-nav-mode=full] #desktopNav .workspace-tabs {gap:3px;}
+  :root[data-desktop-nav-mode=full] #desktopNav .workspace-tabs .btn {
+    display:flex;align-items:center;justify-content:flex-start;gap:9px;
+    min-height:38px;padding:8px 11px;font-size:13px;line-height:1.35;
+    font-weight:570;letter-spacing:0;white-space:normal;text-align:left;
+  }
+  :root[data-desktop-nav-mode=full] #desktopNav .workspace-tabs .btn[aria-current=page] {font-weight:700;}
+  :root[data-desktop-nav-mode=full] #desktopNav .workspace-tabs .nav-icon {width:18px;height:18px;flex:0 0 18px;margin:0;stroke-width:1.7;}
+  :root[data-desktop-nav-mode=full] #desktopNav .workspace-tabs .btn>span:not(.chat-nav-badge):not(.nav-icon) {min-width:0;overflow-wrap:normal;word-break:normal;}
+  :root[data-desktop-nav-mode=full] #desktopNav details.compact-nav-group {margin:3px 0 0;padding:0;border:0;}
+  :root[data-desktop-nav-mode=full] #desktopNav details.compact-nav-group>summary {min-height:32px;padding:7px 11px;font-size:11px;letter-spacing:.085em;font-weight:700;line-height:1.35;}
+  :root[data-desktop-nav-mode=full] #desktopNav details.compact-nav-group>summary::after {font-size:15px;flex:none;}
+  :root[data-desktop-nav-mode=full] #desktopNav .compact-nav-links {padding-left:8px;gap:2px;}
+  :root[data-desktop-nav-mode=full] #desktopNav .compact-nav-group:not([open])>.compact-nav-links {display:none;}
+}
+/* Reports only. Use normal document flow and retain horizontal table scrolling. */
+:root[data-theme] :is(.ra-report-header.panel.section,#raContent .ra-panel.panel.section) {
+  padding:14px 16px;border-radius:13px;min-width:0;margin:0 0 9px;display:flex;flex-direction:column;gap:0;
+}
+:root[data-theme] .ra-report-header .ra-heading {gap:7px 12px;align-items:center;}
+:root[data-theme] .ra-report-header .ra-heading h1 {font-size:clamp(21px,2vw,28px);line-height:1.2;margin:2px 0 3px;letter-spacing:-.025em;}
+:root[data-theme] .ra-report-header .ra-heading small {font-size:10px;letter-spacing:.09em;}
+:root[data-theme] .ra-report-header .ra-heading p {margin:0;font-size:12px;line-height:1.4;}
+:root[data-theme] .ra-report-header .ra-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 10px;}
+:root[data-theme] .ra-report-header .ra-tabs>button {min-width:0;min-height:34px;padding:6px 9px;font-size:12px;line-height:1.35;white-space:normal;overflow-wrap:normal;}
+:root[data-theme] .ra-report-header .ra-filters {display:grid;grid-template-columns:minmax(105px,.85fr) repeat(2,minmax(142px,1fr)) minmax(115px,1.05fr) minmax(130px,1.3fr) auto;gap:7px 8px;align-items:end;margin:9px 0;}
+:root[data-theme] .ra-report-header .ra-filters .lab {display:grid;gap:4px;min-width:0;width:100%;max-width:none;font-size:11px;font-weight:620;line-height:1.3;margin:0;}
+:root[data-theme] .ra-report-header .ra-filters :is(.cl-select-wrap,.cl-date-wrap) {min-width:0;width:100%;max-width:none;margin:0;}
+:root[data-theme] .ra-report-header .ra-filters :is(select,input[type=date],.cl-select-trigger) {width:100%;min-width:0;max-width:none;height:34px;min-height:34px;padding-block:5px;font-size:12px!important;margin:0;}
+:root[data-theme] .ra-report-header .ra-filters .cl-date-wrap {grid-template-columns:minmax(0,1fr) 32px;gap:4px;}
+:root[data-theme] .ra-report-header .ra-filters .cl-date-toggle {width:32px;min-height:34px;height:34px;}
+:root[data-theme] .ra-report-header .ra-filters .cl-date-toggle svg {width:16px;height:16px;}
+:root[data-theme] .ra-report-header :is(#raExport,#raLoad) {min-height:34px;padding:6px 12px;font-size:12px;white-space:nowrap;}
+:root[data-theme] .ra-report-header .ra-types {display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:12px;line-height:1.4;}
+.ra-report-header .ra-types:empty {display:none;}
+:root[data-theme] .ra-report-header .ra-type-row {margin:0;gap:5px;flex:1 1 220px;}
+:root[data-theme] .ra-report-header .ra-type-row label {padding:4px 8px;min-height:28px;border-radius:7px;gap:5px;font-size:12px;}
+:root[data-theme] .ra-report-header .ra-type-row label:has(input:checked) {border-color:var(--cl-neon-edge);background:var(--cl-neon-soft);}
+:root[data-theme] .ra-report-header #raStatus {margin:6px 0 0;font-size:11px;line-height:1.4;}
+#raContent {min-width:0;}
+:root[data-theme] #raContent .ra-cards {gap:8px;margin:0 0 9px;grid-template-columns:repeat(4,minmax(0,1fr));}
+:root[data-theme] #raContent .ra-metric {padding:10px 13px;border-radius:11px;box-shadow:none;}
+:root[data-theme] #raContent .ra-metric small {font-size:12px;margin-bottom:3px;}
+:root[data-theme] #raContent .ra-metric strong {font-size:clamp(19px,1.8vw,25px);line-height:1.23;letter-spacing:-.02em;}
+:root[data-theme] #raContent .ra-positive {border-color:color-mix(in srgb,var(--ra-plus) 22%,var(--line));background:linear-gradient(120deg,color-mix(in srgb,var(--ra-plus) 6%,transparent),transparent 70%),var(--surface);}
+:root[data-theme] #raContent .ra-negative {border-color:color-mix(in srgb,var(--ra-minus) 22%,var(--line));background:linear-gradient(120deg,color-mix(in srgb,var(--ra-minus) 5%,transparent),transparent 70%),var(--surface);}
+:root[data-theme] #raContent .ra-panel h2 {font-size:17px;line-height:1.35;margin:0 0 5px;letter-spacing:-.018em;}
+:root[data-theme] #raContent .ra-heading {gap:6px 10px;}
+:root[data-theme] #raContent .ra-heading>.lab {margin:0;font-size:11px;gap:4px;}
+:root[data-theme] #raContent .ra-heading>.lab :is(select,.cl-select-trigger) {min-height:34px;font-size:12px!important;}
+:root[data-theme] #raContent .ra-scroll {margin:7px 0;border-radius:9px;}
+:root[data-theme] #raContent .ra-table {font-size:12px;min-width:640px;}
+:root[data-theme] #raContent .ra-table :is(th,td) {padding:7px 10px;line-height:1.4;}
+:root[data-theme] #raContent .ra-table th {font-size:11px;font-weight:650;}
+:root[data-theme] #raContent .ra-table td:first-child {min-width:110px;}
+:root[data-theme] #raContent .ra-panel>p {margin:5px 0;font-size:12px;line-height:1.4;}
+:root[data-theme] #raContent .ra-empty {padding:12px 8px;margin:0;font-size:12px;line-height:1.4;}
+:root[data-theme] #raContent .ra-scroll:has(tbody:empty) .ra-table {min-width:0;}
+:root[data-theme] #raContent .ra-chart {margin:7px 0 0;padding:8px 10px 5px;border-radius:12px;box-shadow:inset 0 0 20px var(--cl-neon-soft);}
+:root[data-theme] #raContent .ra-chart svg {max-height:310px;min-height:0;}
+:root[data-theme] #raContent .ra-legend {gap:8px;margin:0;min-height:30px;}
+:root[data-theme] #raContent .ra-legend button {min-height:30px;padding:3px 7px;}
+:root[data-theme] #raContent .ra-chart-tooltip {min-height:18px;line-height:1.4;}
+:root[data-theme] #raContent .ra-bars {margin:7px 0;gap:3px;}
+:root[data-theme] #raContent .ra-bar-row {min-height:34px;padding-block:4px;}
+:root[data-theme] #raContent .ra-panel>.actions {margin:6px 0 0;gap:7px;font-size:12px;}
+:root[data-theme] #raContent .ra-pagination[data-empty=true] {display:none;}
+:root[data-theme] #raContent .ra-panel>.actions button {min-height:30px;padding:4px 9px;font-size:12px;}
+@media(max-width:1250px) {
+  :root[data-theme] .ra-report-header .ra-filters {grid-template-columns:repeat(3,minmax(0,1fr));}
+  :root[data-theme] .ra-report-header #raLoad {justify-self:start;}
+}
+@media(max-width:700px) {
+  :root[data-theme] :is(.ra-report-header.panel.section,#raContent .ra-panel.panel.section) {padding:12px;margin-bottom:8px;}
+  :root[data-theme] .ra-report-header .ra-tabs {grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;}
+  :root[data-theme] .ra-report-header .ra-tabs>button {min-height:48px;padding:5px 4px;font-size:12px;}
+  :root[data-theme] .ra-report-header .ra-filters {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  :root[data-theme] .ra-report-header .ra-filters :is(select,input[type=date],.cl-select-trigger) {min-height:44px;height:44px;font-size:14px!important;}
+  :root[data-theme] .ra-report-header .ra-filters input[type=date] {font-size:12px!important;padding-inline:4px;}
+  :root[data-theme] .ra-report-header .ra-filters .cl-date-wrap {grid-template-columns:minmax(0,1fr) 44px;}
+  :root[data-theme] .ra-report-header .ra-filters .cl-date-toggle {width:44px;min-height:44px;height:44px;}
+  :root[data-theme] .ra-report-header :is(#raExport,#raLoad) {min-height:44px;}
+  :root[data-theme] .ra-report-header .ra-type-row label {min-height:40px;}
+  :root[data-theme] #raContent .ra-cards {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+  :root[data-theme] #raContent .ra-metric {padding:9px 10px;}
+  :root[data-theme] #raContent .ra-heading>.lab :is(select,.cl-select-trigger),:root[data-theme] #raContent .ra-panel>.actions button,:root[data-theme] #raContent .ra-legend button,:root[data-theme] #raContent .ra-bar-row {min-height:44px;}
+  :root[data-theme] #raContent .ra-chart {padding:5px;}
+  :root[data-theme] #raContent .ra-chart svg {min-height:130px;}
+}
+@media(max-width:350px) {
+  :root[data-theme] .ra-report-header .ra-filters>.lab:has(input[type=date]) {grid-column:1/-1;}
+}
+@media(prefers-reduced-motion:reduce) {
+  :root[data-theme] .signed-in :is(button,.btn).primary {transition:none;}
+}
+@media print {
+  :root[data-theme] .signed-in :is(button,.btn).primary,:root[data-theme] #raContent .ra-chart {box-shadow:none;}
+}
+
+/* 26.11.58 · CACTUS AI / revision cabinet */
+/* Compact document import, no separate AI dialog. */
+:root[data-theme] .pay-ai-upload{margin:8px 0 12px;display:grid;gap:5px}
+:root[data-theme] .pay-ai-upload-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+:root[data-theme] .pay-ai-upload [data-ai-file][hidden],:root[data-theme] .pay-ai-spinner[hidden],:root[data-theme] .pay-ai-inline-review[hidden]{display:none!important}
+:root[data-theme] .pay-ai-upload [data-ai-status]{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+:root[data-theme] .pay-ai-upload[aria-busy=true] [data-ai-status]{color:var(--mint)}
+:root[data-theme] .pay-ai-spinner{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--mint);border-radius:50%;flex:none;animation:clAiSpin .8s linear infinite}
+@keyframes clAiSpin{to{transform:rotate(360deg)}}
+:root[data-theme] .pay-ai-inline-review{margin:0 0 12px;font-size:13px;display:grid;gap:6px}
+:root[data-theme] .pay-ai-review-note{margin:0;color:var(--mint)}
+:root[data-theme] .pay-ai-warnings{border:1px solid #c38b49;border-radius:8px;padding:10px}:root[data-theme] .pay-ai-warnings strong{color:#c38b49}
+:root[data-theme] .pay-ai-inline-review p{margin:4px 0}
+:root[data-theme] .pay-ai-inline-review pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;font:inherit;font-size:12px}
+:root[data-theme] .pay-ai-inline-review blockquote{margin:5px 0 12px;padding-left:10px;border-left:2px solid var(--mint);white-space:pre-wrap;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){:root[data-theme] .pay-ai-spinner{animation:none}}
+@media(max-width:600px){:root[data-theme] .pay-ai-upload [data-ai-open]{min-height:44px}}
+
+/* 26.11.65 · progressive disclosure: normal-flow tools, not overlaid menus */
+:root[data-theme] #payMotivation .payroll-preset-bar{grid-template-columns:minmax(0,1fr);max-width:none}
+:root[data-theme] #payPresetNote:empty{display:none}
+:root[data-theme] #payMotivation .payroll-secondary{margin:10px 0 0;padding:0;background:none;border:0;border-top:1px solid var(--line);border-radius:0;min-width:0}
+:root[data-theme] .payroll-secondary>summary,:root[data-theme] .pay-ai-information>summary{padding:10px 0;color:var(--muted);font-size:13px;cursor:pointer}
+:root[data-theme] .payroll-template-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;padding:0 0 10px}
+:root[data-theme] .payroll-template-tools .lab{margin:0;min-width:0}
+:root[data-theme] #payTemplateStatus{grid-column:1/-1;margin:0}
+:root[data-theme] [data-ai-information]:empty{display:none}
+:root[data-theme] .pay-ai-information{font-size:13px;border-top:1px solid var(--line);margin:0;padding:0}
+:root[data-theme] .pay-ai-information pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;font:inherit;font-size:12px}
+:root[data-theme] .pay-ai-information blockquote{margin:5px 0 12px;padding-left:10px;border-left:2px solid var(--mint);white-space:pre-wrap;overflow-wrap:anywhere}
+:root[data-theme] #error.cl-error-floating:not(:empty){position:fixed;z-index:1001;inset:auto 16px max(18px,env(safe-area-inset-bottom)) auto;width:min(420px,calc(100vw - 32px));padding:12px 46px 12px 14px;margin:0;max-height:40dvh;overflow:auto;box-shadow:0 8px 28px #0005}
+:root[data-theme] .cl-error-dismiss{position:absolute;top:4px;right:4px;min-height:36px;min-width:36px;padding:0;font-size:20px}
+@media(max-width:600px){:root[data-theme] .payroll-template-tools{grid-template-columns:1fr}:root[data-theme] .payroll-secondary>summary,:root[data-theme] .pay-ai-information>summary{min-height:44px}:root[data-theme] #error.cl-error-floating:not(:empty){bottom:calc(76px + env(safe-area-inset-bottom));}}
+
+:root[data-theme] :is(.doc-secondary-tools,.grid-help,.report-custom-fields){margin:8px 0 0;min-width:0}
+:root[data-theme] :is(.doc-secondary-tools,.grid-help,.report-custom-fields)>summary{color:var(--muted);font-size:13px;padding:8px 0;cursor:pointer}
+
+/* Compact interface: optional operational explanations live behind a disclosure. */
+.cl-context-info{margin:6px 0;color:var(--muted);font-size:.85rem}
+.cl-context-info>summary{cursor:pointer;width:fit-content;font-size:inherit;color:var(--muted)}
+.cl-context-info>p{margin:8px 0 0;line-height:1.5}
+.guide-help-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+.guide-copy{max-height:min(55vh,540px);overflow-y:auto;overscroll-behavior:contain}
+
+/* Accounting workspace: intrinsic layout, no overflowing action strips. */
+:root[data-theme] .pay-readiness{margin:10px 0 16px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--field);min-width:0}
+:root[data-theme] .pay-readiness-head{padding:12px 0;flex-wrap:wrap}
+:root[data-theme] .pay-readiness-item{display:grid;grid-template-columns:minmax(145px, .7fr) minmax(0, 2fr);align-items:start;justify-content:normal;gap:8px 16px;padding:12px 0;min-height:0;height:auto}
+:root[data-theme] .pay-readiness-item>div{min-width:0;max-width:100%;overflow-wrap:anywhere}
+:root[data-theme] .pay-readiness-item>.pay-readiness-actions{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:6px;min-width:0}
+:root[data-theme] .pay-readiness-actions :is(button,a.btn){flex:0 1 auto;min-width:0;max-width:100%;margin:0;overflow-wrap:anywhere;line-height:1.35;text-align:left;font-size:12px;padding:7px 10px;min-height:34px;white-space:normal}
+:root[data-theme] .pay-readiness-actions>small{flex-basis:100%}
+:root[data-theme] .pay-readiness-item[data-tone=error]>div:first-child>strong{color:var(--ink)}
+:root[data-theme] .pay-summary-tabs:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,440px);max-width:100%;overflow:visible;gap:4px;margin:8px 0 12px}
+:root[data-theme] .pay-summary-tabs button{width:100%;min-width:0!important;min-height:38px;padding:6px 9px;overflow-wrap:normal;word-break:normal;font-size:12px;white-space:normal}
+:root[data-theme] .pay-summary-tabs button[aria-pressed=true]{background:color-mix(in srgb,var(--mint) 12%,var(--surface));color:var(--mint);border-color:color-mix(in srgb,var(--mint) 35%,var(--line))}
+:root[data-theme] .payroll-context-compact{padding:14px 16px}
+:root[data-theme] .payroll-context-compact>.plus-grid{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+:root[data-theme] .payroll-context-compact>.plus-grid>.lab:not([hidden]){flex:0 1 220px;min-width:0;max-width:100%}
+:root[data-theme] .payroll-context-foot{margin-top:10px;padding-top:10px}
+:root[data-theme] .payroll-section-head{align-items:center;gap:12px;margin-bottom:12px;padding-bottom:10px;min-height:0}
+:root[data-theme] .payroll-section-head h2,:root[data-theme] .payroll-entry-panel .pay-facts-toolbar h2{font-size:20px;line-height:1.25;margin:0}
+:root[data-theme] .payroll-entry-panel .pay-facts-toolbar{align-items:center;padding-bottom:10px;gap:12px}
+:root[data-theme] .pay-facts-help{margin:6px 0 0;font-size:12px}
+:root[data-theme] .pay-fact-dept{margin-top:14px;padding-top:12px}
+:root[data-theme] .pay-operation-section{margin:12px 0 0}
+:root[data-theme] .pay-operation-section h4{margin:0 0 7px;font-size:14px;font-weight:650;color:var(--ink)}
+:root[data-theme] .pay-fact-table-scroll{border-radius:9px}
+:root[data-theme] .pay-fact-table :is(th,td){padding:8px 10px}
+:root[data-theme] .pay-fact-table thead th{font-size:12px;line-height:1.35;background:var(--field)}
+:root[data-theme] .pay-fact-table tbody th{font-size:13px;line-height:1.4}
+:root[data-theme] .pay-fact-table input[data-ind-value]{font-size:15px;min-height:38px;background:var(--field)}
+:root[data-theme] .pay-fact-table input[data-ind-comment]{min-height:28px;font-size:12px}
+:root[data-theme] .pay-fact-table td.pay-fact-empty:not(.pay-fact-invalid) [data-fact-state]{display:none}
+:root[data-theme] .pay-fact-table td:not(.pay-fact-empty):not(.pay-fact-invalid):not(.pay-fact-zero):not(.pay-fact-shared):not(.pay-fact-closed) [data-fact-state]{color:var(--muted)}
+:root[data-theme] .pay-summary-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px;margin:12px 0 18px}
+:root[data-theme] .pay-summary-cards>div{background:var(--field);padding:12px;gap:6px;min-height:70px;align-content:center;border-radius:10px}
+:root[data-theme] .pay-summary-cards strong{font-size:clamp(16px,1.6vw,23px);line-height:1.2}
+:root[data-theme] .pay-staff-row{gap:12px;padding:12px 8px;min-height:64px}
+:root[data-theme] .pay-staff-row .pay-staff-rules{min-width:0;overflow-wrap:anywhere}
+:root[data-theme] #payRows .payment-row{padding:14px 16px;gap:10px 16px;border-radius:12px}
+:root[data-theme] #payRows .payment-splits{gap:10px}
+:root[data-theme] #payRows .payment-splits fieldset{border-radius:9px;padding:10px 12px}
+:root[data-theme] #payRows .payment-row>.row:last-child{padding-top:10px;gap:8px;flex-wrap:wrap}
+:root[data-theme] #payRows .payment-row>.row:last-child>.form-buttons{gap:6px;flex-wrap:wrap}
+:root[data-theme] #payRows .payment-row>.row:last-child>.form-buttons>button{min-height:38px}
+@media(max-width:800px){
+ :root[data-theme] .pay-readiness-item{grid-template-columns:minmax(0,1fr);gap:7px}
+ :root[data-theme] .pay-summary-tabs button{min-width:0!important;min-height:44px}
+ :root[data-theme] .payroll-context-compact>.plus-grid>.lab:not([hidden]){flex:1 1 140px}
+ :root[data-theme] .pay-readiness-actions :is(button,a.btn){min-height:44px}
+ :root[data-theme] .payroll-section-head{align-items:stretch}
+ :root[data-theme] .pay-fact-table input[data-ind-value]{min-height:44px;font-size:16px}
+ :root[data-theme] .pay-fact-table input[data-ind-comment]{min-height:36px}
+ :root[data-theme] .pay-staff-row{gap:8px}
+ :root[data-theme] #payRows .payment-row>.row:last-child>.form-buttons>button{min-height:44px}
+}
+:root[data-theme] .pay-readiness-details{margin:0;min-width:0;max-width:100%;flex:1 1 180px}
+:root[data-theme] .pay-readiness-details>summary{cursor:pointer;min-height:34px;align-content:center;padding:5px 8px;font-size:12px;color:var(--muted)}
+:root[data-theme] .pay-readiness-details>div{display:flex;flex-wrap:wrap;gap:5px;padding:4px 0;min-width:0}
+:root[data-theme] .pay-readiness-details[open]{flex-basis:100%}
+:root[data-theme] .pay-readiness-details>div>small{flex-basis:100%}
+:root[data-theme] .pay-summary-totals{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border:0;margin:12px 0 18px}
+:root[data-theme] .pay-summary-totals>div{border:1px solid var(--line);min-height:76px;align-content:center}
+:root[data-theme] .pay-summary-totals small{min-height:0;font-size:12px}
+:root[data-theme] .pay-summary-totals strong{white-space:normal;font-size:18px;margin-top:2px}
+:root[data-theme] #payPeoplePanel{container-type:inline-size}
+@container (min-width:1050px){:root[data-theme] .pay-summary-totals{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@container (max-width:480px){:root[data-theme] .pay-summary-totals{grid-template-columns:repeat(2,minmax(0,1fr))}:root[data-theme] .pay-summary-totals>div:last-child{grid-column:auto}}
+:root[data-theme] .page:is([data-route="payroll"],[data-route="payroll-summary"],[data-route="payroll-staff"],[data-route="payments"],[data-route="salary"],[data-route="accountable"],[data-route="timesheet"],[data-route="month-closing"]) .account-tabs.account-switch{margin-bottom:14px}
+:root[data-theme] .page:is([data-route="payments"],[data-route="salary"],[data-route="accountable"]) .panel.section{padding:16px;margin-bottom:12px}
+:root[data-theme] .page:is([data-route="payments"],[data-route="accountable"]) .stat-band{gap:6px;padding:0;border:0;background:transparent}
+:root[data-theme] .page:is([data-route="payments"],[data-route="accountable"]) .stat-band>span{border:1px solid var(--line);border-radius:10px;background:var(--field);padding:12px;min-width:0;overflow-wrap:anywhere}
+:root[data-theme] .page[data-route="payments"] .stat-band{grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
+:root[data-theme] .page[data-route="accountable"] #accountForm{display:grid;gap:10px;margin-top:12px}
+:root[data-theme] .page[data-route="accountable"] #accountForm .plus-grid{margin:0;gap:10px}
+:root[data-theme] .page[data-route="accountable"] #accountForm>.lab{margin:0}
+:root[data-theme] .page[data-route="accountable"] #accountForm>button{justify-self:start}
+:root[data-theme] .page[data-route="accountable"] .account-ledger th{color:var(--muted);font-size:12px;background:var(--field)}
+:root[data-theme] .page[data-route="accountable"] .account-ledger :is(td,th){padding:10px 12px}
+@media(max-width:800px){:root[data-theme] .pay-readiness-details>summary{min-height:44px}:root[data-theme] .page:is([data-route="payments"],[data-route="salary"],[data-route="accountable"]) .panel.section{padding:12px}}
+/* Keep the amount columns readable without losing the row actions. */
+:root[data-theme] #payPeoplePanel .payroll-money-table{min-width:850px}
+:root[data-theme] #payPeoplePanel .payroll-money-table :is(th,td){padding:9px 8px}
+:root[data-theme] #payPeoplePanel .payroll-money-table .pay-money-row td:first-child{min-width:140px;max-width:240px;white-space:normal;overflow-wrap:anywhere}
+:root[data-theme] #payPeoplePanel .payroll-money-table .pay-money-status{min-width:108px}
+:root[data-theme] #payPeoplePanel .pay-breakdown-toggle{padding:5px 6px}
+:root[data-theme] #payPeoplePanel .payroll-section-head{margin-bottom:4px}
+:root[data-theme] #payPeoplePanel #payReadiness,:root[data-theme] #payPeoplePanel #payPeople{margin:0;padding:0;min-height:0}
+:root[data-theme] #payPeoplePanel .pay-dept-list{margin-top:16px}
+:root[data-theme] .page[data-route="salary"] #hrSalary>p{color:var(--muted);margin:8px 0 0}
+@media(max-width:640px){
+ :root[data-theme] #payPeoplePanel .monthly-pay-scroll{border:0;overflow:visible;contain:none}
+ :root[data-theme] #payPeoplePanel .payroll-money-table{display:block;min-width:0;width:100%;white-space:normal;background:transparent}
+ :root[data-theme] #payPeoplePanel .payroll-money-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ :root[data-theme] #payPeoplePanel .payroll-money-table tbody{display:grid;gap:8px}
+ :root[data-theme] #payPeoplePanel .pay-money-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:10px;background:var(--field);overflow:hidden}
+ :root[data-theme] #payPeoplePanel .pay-money-row td{display:block;text-align:left;white-space:normal;min-width:0;border:0;padding:8px 10px;overflow-wrap:anywhere}
+ :root[data-theme] #payPeoplePanel .pay-money-row td:first-child{position:static;grid-column:1/-1;min-width:0;max-width:none;box-shadow:none;border-bottom:1px solid var(--line);background:transparent}
+ :root[data-theme] #payPeoplePanel .pay-money-row td[data-label]::before{content:attr(data-label);display:block;color:var(--muted);font-size:11px;margin-bottom:3px}
+ :root[data-theme] #payPeoplePanel .pay-money-row td:nth-child(2){grid-column:1/-1}
+ :root[data-theme] #payPeoplePanel .pay-money-row td:nth-child(7),:root[data-theme] #payPeoplePanel .pay-money-row td:nth-child(8){border-top:1px solid var(--line)}
+ :root[data-theme] #payPeoplePanel .pay-money-row td:nth-child(8){text-align:right}
+ :root[data-theme] #payPeoplePanel .pay-money-row td:nth-child(8)>button{min-height:44px}
+ :root[data-theme] #payPeoplePanel .pay-breakdown-row:not([hidden]),:root[data-theme] #payPeoplePanel .pay-breakdown-row:not([hidden])>td{display:block;min-width:0;width:100%}
+ :root[data-theme] #payPeoplePanel .pay-breakdown{grid-template-columns:minmax(0,1fr);padding:10px;gap:8px}
+ :root[data-theme] #payPeoplePanel .pay-breakdown ul{grid-template-columns:minmax(0,1fr)}
+ :root[data-theme] #payPeoplePanel .pay-breakdown>button{white-space:normal}
+}
+
+/* Passwordless sign-in: touch-sized actions and a compact fallback. */
+.passkey-entry{display:grid;gap:10px;margin:16px 0}.passkey-entry button{width:100%;min-height:48px;white-space:normal}.passkey-entry button[hidden],#passkeyEnroll[hidden],.login form[hidden]{display:none!important}.passkey-item{flex-wrap:wrap;padding:8px 0}.passkey-item span{overflow-wrap:anywhere}.login input,#passkeyEnroll input{font-size:16px}
+
+/* 26.11.70: mobile messenger uses the available width; the conversation owns its viewport. */
+@media(max-width:999px){
+ :root[data-theme] .page:has(>.chat-grid)>.workspace-crumbs{display:none!important}
+ :root[data-theme] .page:has(>.chat-grid){padding:0;gap:8px;min-width:0}
+ :root[data-theme] .page:has(>.chat-grid) .messenger-title{margin:0 0 8px;gap:8px;align-items:center;flex-wrap:nowrap}
+ :root[data-theme] .messenger-title h1{font-size:24px;line-height:1.2;margin:0}
+ :root[data-theme] .messenger-title>button{font-size:12px;min-height:40px;padding:6px 10px;white-space:nowrap;margin:0}
+ :root[data-theme] .chat-grid{min-height:0;gap:0;max-width:100%;min-width:0}
+ :root[data-theme] .chat-grid.chat-index>.contacts{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;margin:0;gap:6px;min-height:0;max-height:none}
+ :root[data-theme] .chat-grid .chat-filter-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:0 0 8px;align-items:center}
+ :root[data-theme] .chat-grid .chat-filter-tools input{height:44px;min-height:44px;font-size:16px!important;margin:0}
+ :root[data-theme] .chat-grid .chat-filter-tools button{min-height:44px;font-size:12px;white-space:nowrap;padding:6px 10px;margin:0}
+ :root[data-theme] .chat-grid .chat-contact-rows{gap:0;padding:0;align-content:start;overflow:visible}
+ :root[data-theme] .chat-grid .contacts h3{padding:10px 4px 5px;margin:0;font-size:11px;letter-spacing:.035em}
+ :root[data-theme] .chat-grid .contacts .chat-contact{min-height:64px;gap:10px;padding:8px 4px;border-radius:10px;border-bottom:1px solid var(--line);margin:0;box-shadow:none}
+ :root[data-theme] .chat-grid .chat-contact-main strong{font-size:14px;line-height:1.3}
+ :root[data-theme] .chat-grid .chat-contact-main small{font-size:12px;line-height:1.3}
+ :root[data-theme] .chat-grid.chat-open .chat-conversation{margin:0;overflow:hidden;gap:0;max-width:100%}
+ :root[data-theme] .chat-grid .chat-conversation-head{padding:7px 8px;gap:6px}
+ :root[data-theme] .chat-grid .chat-head-name h2{font-size:14px}
+ :root[data-theme] .chat-grid .chat-form{margin:0 6px 6px;padding:6px}
+ :root[data-theme] .chat-grid .chat-form textarea{min-width:0;font-size:16px!important}
+}
+
+/* CACTUS CONTROL: responsive system dashboard, theme tokens only. */
+.control-dashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;min-width:0}
+.control-dashboard>.control-head{grid-column:1/-1}
+.control-dashboard>.panel{min-width:0;margin:0;overflow:hidden}
+.control-title,.control-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;flex-wrap:wrap}
+.control-title{margin-bottom:12px}.control-title strong{font-size:18px}
+.control-title small,.control-row small,.control-error small,.control-stat small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.control-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0 14px}
+.control-section .control-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.control-stat{border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.control-stat>span{display:block;color:var(--muted);font-size:12px}.control-stat>strong{display:block;font-size:clamp(18px,2.3vw,28px);line-height:1.25;overflow-wrap:anywhere;margin-top:5px;font-variant-numeric:tabular-nums}
+.control-row{padding:10px 0;border-bottom:1px solid var(--line)}.control-row>div{min-width:0;flex:1}.control-row strong{font-size:14px}
+.control-state{font-size:12px;font-weight:650;border-radius:8px;padding:4px 7px;white-space:normal;overflow-wrap:anywhere}.control-ok{color:#2e986b;background:rgba(46,152,107,.12)}.control-warn{color:#b98232;background:rgba(185,130,50,.12)}.control-error.control-state{color:#d65454;background:rgba(214,84,84,.12)}.control-neutral{color:var(--muted)}
+.control-actions,.control-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.control-actions>*{min-height:40px;max-width:100%;white-space:normal}.control-links>a{flex:1 1 140px;min-width:0}
+.control-error:not(.control-state){border-bottom:1px solid var(--line);padding:10px 0;display:grid;gap:6px}.control-error code{overflow-wrap:anywhere;font-size:11px}.control-error>div:first-child{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.control-section>details{margin-top:10px}.control-section h2{margin-bottom:8px}.control-dashboard output textarea{width:100%;min-height:140px}
+@media(max-width:850px){.control-dashboard{grid-template-columns:minmax(0,1fr)}.control-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.control-dashboard{gap:9px}.control-stat{padding:9px}.control-actions>*{flex:1 1 100%;text-align:center}.control-row{gap:6px}.control-row>span:not(.control-state){font-size:12px}}
+
+/* Transport: single-column mobile workflow, three compact photo links per day. */
+.transport-page{display:grid;gap:12px;max-width:920px;margin-inline:auto;min-width:0}.transport-page h1,.transport-page h2{margin:0 0 8px}.transport-page .tr-panel{min-width:0;display:grid;gap:10px;padding:clamp(12px,2vw,20px)}.transport-page form{display:grid;gap:10px;min-width:0}.transport-page form label{display:grid;gap:5px;min-width:0}.transport-page input,.transport-page select{max-width:100%;min-width:0;width:100%;box-sizing:border-box}.transport-page .tr-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}.transport-page .tr-stats div{display:grid;gap:3px;min-width:0}.transport-page .tr-stats span,.transport-page .tr-readings{font-size:.86rem;opacity:.8}.transport-page .tr-stats strong{font-size:1.25rem;overflow-wrap:anywhere}.transport-page .tr-warning{color:#f09b42}.transport-page .tr-head,.transport-page .tr-day-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.transport-page .tr-head label{max-width:180px}.transport-page .tr-day{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--border,rgba(128,128,128,.25))}.transport-page .tr-day:last-child{border-bottom:0}.transport-page .tr-day-head span{flex:1;min-width:100px;overflow-wrap:anywhere}.transport-page .tr-photos{display:flex;gap:6px;flex-wrap:wrap}.transport-page .tr-photos a{padding:7px 10px;min-height:34px;flex:0 1 auto}.transport-page details>summary{cursor:pointer;padding:8px 0}.transport-page .tr-file input{font-size:.85rem}.transport-page .tr-panel form button[type=submit]{min-height:44px}.transport-page details form{padding-top:10px}@media(max-width:480px){.transport-page .tr-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.transport-page .tr-day-head span{order:3;flex-basis:100%}.transport-page .tr-photos a{flex:1;text-align:center}.transport-page .tr-head{align-items:start}}
+
+.tr-photo-dialog{width:min(92vw,850px);max-height:92dvh;overflow:auto;box-sizing:border-box}.tr-photo-dialog img{display:block;max-width:100%;max-height:75dvh;object-fit:contain;margin:8px auto}.tr-photo-dialog::backdrop{background:rgba(0,0,0,.7)}
+
+.transport-page [hidden]{display:none!important}
+
+.tr-directory-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-block:10px}.tr-directory-filters label{min-width:0}.tr-directory-car{padding:12px 0;display:grid;gap:6px;border-bottom:1px solid var(--border);overflow-wrap:anywhere}.tr-directory-car:last-child{border-bottom:0}.tr-directory-title,.tr-directory-specs{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between}.tr-directory-specs span{display:grid;gap:3px;font-size:.9em}.tr-plate{font-weight:600;letter-spacing:.03em}.tr-directory-car[hidden]{display:none!important}@media(max-width:480px){.tr-directory-filters{grid-template-columns:minmax(0,1fr)}}
+
+/* 26.11.74 — conversation rhythm and floating message controls, in every theme. */
+:root[data-theme] .chat-grid .chatlog{gap:7px;padding:12px 38px 14px 46px;min-width:0}
+:root[data-theme] .chat-grid .chatlog>.chat-date-label{align-self:center;flex:none;max-width:100%;margin:12px 0 5px;padding:4px 12px;border:0;background:var(--item);color:var(--muted);font-size:11px;line-height:1.35;border-radius:999px;white-space:nowrap}
+:root[data-theme] .chat-grid .bubble{flex:none;max-width:min(82%,620px);padding:8px 12px 5px;border-radius:12px;min-width:64px;overflow:visible}
+:root[data-theme] .chat-grid .bubble:not(.mine){border-bottom-left-radius:4px}
+:root[data-theme] .chat-grid .bubble.mine{border-bottom-right-radius:4px}
+:root[data-theme] .chat-grid .bubble:has(.chat-bubble-avatar){padding-left:12px}
+:root[data-theme] .chat-grid .chat-bubble-avatar{position:absolute;left:-36px;bottom:0;width:28px;height:28px}
+:root[data-theme] .chat-grid .bubble.chat-grouped{margin-top:-4px}
+:root[data-theme] .chat-grid .bubble.chat-grouped .chat-bubble-avatar,:root[data-theme] .chat-grid .bubble.chat-grouped .chat-sender{display:none}
+:root[data-theme] .chat-grid .bubble footer{min-height:14px;margin-top:2px;line-height:1.25;gap:4px}
+:root[data-theme] .chat-grid .bubble footer span[aria-label^="Прочитано"]{color:var(--mint)}
+:root[data-theme] .chat-grid .bubble.has-sticker{max-width:220px;padding:2px 4px;background:transparent;border-color:transparent;box-shadow:none}
+:root[data-theme] .chat-grid .chat-message-more{position:absolute;top:0;right:-30px;display:grid;place-items:center;width:26px;height:28px;min-width:0;min-height:0;padding:0;margin:0;border:0;border-radius:8px;color:var(--muted);background:var(--item);box-shadow:none;opacity:0;transition:opacity .12s;font-size:18px;line-height:1}
+:root[data-theme] .chat-grid .mine .chat-message-more{left:-30px;right:auto}
+:root[data-theme] .chat-grid .bubble:hover .chat-message-more,:root[data-theme] .chat-grid .bubble:focus-within .chat-message-more{opacity:1}
+:root[data-theme] .chat-grid .chat-reactions{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+:root[data-theme] .chat-grid .chat-reaction{min-height:24px;min-width:0;line-height:1.1;padding:3px 7px;margin:0;font-size:12px;border-radius:99px;background:var(--item);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+:root[data-theme] .chat-grid .chat-reaction.chosen{border-color:var(--mint);color:var(--mint)}
+:root[data-theme] dialog.chat-context-menu{position:fixed;inset:auto;margin:0;width:min(286px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;padding:7px;border:1px solid var(--line);border-radius:15px;background:var(--cl-solid,var(--panel));color:var(--ink);box-shadow:0 14px 44px #0004;overscroll-behavior:contain;z-index:100}
+:root[data-theme] dialog.chat-context-menu::backdrop{background:transparent}
+:root[data-theme] .chat-context-reactions{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:2px 0 7px;border-bottom:1px solid var(--line)}
+:root[data-theme] .chat-context-reactions button{margin:0;padding:0;min-width:0;min-height:38px;border:0;background:transparent;font-size:23px;box-shadow:none;border-radius:9px}
+:root[data-theme] .chat-context-reactions button:hover,:root[data-theme] .chat-context-reactions button[aria-pressed=true]{background:var(--chip)}
+:root[data-theme] .chat-context-actions{display:grid;gap:1px;padding-top:5px}
+:root[data-theme] .chat-context-actions button{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:10px;margin:0;padding:9px 11px;min-height:37px;border:0;border-radius:8px;background:transparent;color:var(--ink);box-shadow:none;font-size:13px;font-weight:500}
+:root[data-theme] .chat-context-actions button:hover,:root[data-theme] .chat-context-actions button:focus-visible{background:var(--item)}
+:root[data-theme] .chat-context-actions button[data-menu-action=delete]{color:var(--bad,#e96b70)}
+:root[data-theme] .chat-context-receipt{font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding:8px 11px 2px;margin-top:4px}
+@media(max-width:700px){
+ :root[data-theme] .chat-grid .chatlog{padding:8px 30px 10px 36px}
+ :root[data-theme] .chat-grid .bubble{max-width:90%;padding:7px 9px 5px}
+ :root[data-theme] .chat-grid .bubble:has(.chat-bubble-avatar){padding-left:9px}
+ :root[data-theme] .chat-grid .chat-bubble-avatar{left:-29px;width:23px;height:23px}
+ :root[data-theme] .chat-grid .chat-message-more{right:-27px;width:25px;height:32px;opacity:.72}
+ :root[data-theme] .chat-grid .mine .chat-message-more{left:-27px;right:auto}
+ :root[data-theme] .chat-context-actions button{min-height:44px}
+ :root[data-theme] .chat-context-reactions button{min-height:44px}
+ :root[data-theme] .chat-grid .chat-reaction{min-height:32px}
+}
+@media(hover:none){:root[data-theme] .chat-grid .chat-message-more{opacity:.72}}
+@media(max-width:999px){
+ :root[data-theme] .signed-in main.container:has(.chat-grid.chat-open){padding-inline:6px!important}
+ :root[data-theme] .chat-grid.chat-open>.chat-conversation{padding:0!important;border:0!important;border-radius:12px;box-shadow:none!important;gap:0}
+ :root[data-theme] .chat-grid.chat-open .chat-conversation-head{padding:6px 8px;min-height:54px}
+ :root[data-theme] .chat-grid.chat-open .chatlog{background:transparent}
+ :root[data-theme] .chat-grid.chat-open .chat-form{margin:0;padding:6px;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent}
+ :root[data-theme] .chat-grid.chat-open .chat-form textarea{padding:10px 8px;line-height:22px;resize:none;height:44px;min-height:44px}
+ :root[data-theme] .chat-grid.chat-open .chat-form .chat-compose-row{grid-template-columns:44px minmax(0,1fr) auto 44px;gap:4px}
+ :root[data-theme] .chat-grid.chat-open .chat-send{min-width:44px;padding:0;justify-content:center}
+ :root[data-theme] .chat-grid.chat-open .chat-send>span:first-child{display:none}
+ :root[data-theme] .chat-grid.chat-open .chat-expression-actions button{width:34px;min-width:34px}
+ :root[data-theme] .chat-grid.chat-open #chatSendStatus:empty{display:none}
+}
+
+/* 26.11.78 — LINK vector reactions: one short animation, then a static outline. */
+:root[data-theme] .reaction-icon{display:block;flex:none;width:17px;height:17px;overflow:visible;transform-origin:center;transform-box:fill-box}
+:root[data-theme] .chat-grid .chat-reaction{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:4px 8px;font-variant-numeric:tabular-nums;color:var(--muted);background:transparent}
+:root[data-theme] .chat-grid .chat-reaction.chosen{color:var(--mint);background:var(--chip);border-color:var(--mint)}
+:root[data-theme] .chat-context-reactions button{display:grid;place-items:center;color:var(--ink);font-size:inherit}
+:root[data-theme] .chat-context-reactions button .reaction-icon{width:24px;height:24px}
+:root[data-theme] .chat-context-reactions button:hover,:root[data-theme] .chat-context-reactions button[aria-pressed=true]{color:var(--mint)}
+:root[data-theme] .chat-reaction.reaction-arrived .reaction-icon{animation:link-reaction-like .55s cubic-bezier(.2,.75,.3,1) 1}
+:root[data-theme] .chat-reaction.reaction-arrived .reaction-heart{animation-name:link-reaction-heart;animation-duration:.65s}
+:root[data-theme] .chat-reaction.reaction-arrived .reaction-flame{animation-name:link-reaction-flame;animation-duration:.62s;transform-origin:center bottom}
+:root[data-theme] .chat-reaction.reaction-arrived .reaction-seen{animation-name:link-reaction-seen;animation-duration:.5s}
+:root[data-theme] .chat-reaction.reaction-arrived .reaction-important{animation-name:link-reaction-important;animation-duration:.6s}
+:root[data-theme] .chat-reaction.reaction-arrived .reaction-check{animation:none}
+:root[data-theme] .chat-reaction.reaction-arrived .reaction-draw{stroke-dasharray:18;animation:link-reaction-draw .48s ease-out 1}
+@keyframes link-reaction-like{0%,100%{transform:scale(1)}35%{transform:scale(1.24) rotate(-7deg)}70%{transform:scale(.97)}}
+@keyframes link-reaction-heart{0%,100%{transform:scale(1)}25%,65%{transform:scale(1.2)}45%,82%{transform:scale(.98)}}
+@keyframes link-reaction-flame{0%,100%{transform:scale(1)}40%{transform:scale(.91,1.23)}70%{transform:scale(1.06,.96)}}
+@keyframes link-reaction-seen{0%,100%{transform:scaleY(1)}45%{transform:scaleY(.15)}}
+@keyframes link-reaction-important{0%,100%{transform:scale(1);opacity:1}30%{transform:scale(1.18);opacity:.65}65%{transform:scale(1.04);opacity:1}}
+@keyframes link-reaction-draw{from{stroke-dashoffset:18}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){:root[data-theme] .chat-reaction.reaction-arrived .reaction-icon,:root[data-theme] .chat-reaction.reaction-arrived .reaction-draw{animation:none!important;stroke-dasharray:none}}
+
+/* 26.12.04 — theme-aware structural outlines, not extra decorative glow. */
+:root {--cl-panel-edge:color-mix(in srgb,var(--mint) 33%,var(--line));--cl-inner-edge:color-mix(in srgb,var(--mint) 20%,var(--line));--cl-field-edge:color-mix(in srgb,var(--mint) 26%,var(--stroke));}
+:root .page :is(.panel,.workspace-crumbs){border-color:var(--cl-panel-edge);}
+:root .page :is(.item-card,.stat-band,.rv-sheet-tools,.rv-next-step,.rv-control-tab,.rv-live-row){border-color:var(--cl-inner-edge);}
+:root .page :is(input:not([type=checkbox]):not([type=radio]),select,textarea,.btn:not(.primary),button:not(.primary)){border-color:var(--cl-field-edge);}
+:root .page :is(.summary-scroll,.ra-grid-wrap,.rv-crews .item-card){border-color:var(--cl-inner-edge);}
+:root .page :is(th,td){border-color:var(--cl-inner-edge);}
+:root .page .workspace-tabs-inline{gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--cl-inner-edge);padding-bottom:8px;margin-bottom:12px;}
+:root .page .workspace-tabs-inline a[aria-current=page]{border-color:var(--mint);}
+:root .page .rv-crews{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;align-items:stretch;}
+:root .page .rv-crews>.item-card{display:grid;grid-template-rows:minmax(64px,auto) repeat(4, minmax(36px,auto));gap:6px;align-content:start;margin:0;padding:12px;}
+:root .page .rv-crew-title{font-size:16px;line-height:1.3;margin:0;overflow-wrap:anywhere;}
+:root .page .rv-crew-title small{display:block;font-size:12px;line-height:1.35;margin-top:3px;font-weight:500;}
+:root .page .rv-crew-round{display:flex;justify-content:space-between;align-items:center;margin:0;padding:7px 10px;min-height:36px;font-size:12px;border:1px solid var(--cl-inner-edge);border-radius:8px;gap:6px;}
+:root .page .rv-crew-empty{color:var(--muted);background:transparent;}
+:root .page #rvWorksheetList>.rv-worksheet{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,240px);align-items:start;gap:12px;padding:12px 14px;}
+:root .page .rv-worksheet h3{font-size:15px;line-height:1.35;margin:0 0 4px;}
+:root .page .rv-worksheet p{margin:4px 0;overflow-wrap:anywhere;}
+:root .page .rv-worksheet-actions{display:grid;gap:5px;margin:0;justify-items:stretch;}
+:root .page .rv-worksheet-actions details{padding-top:5px;border-color:var(--cl-inner-edge);}
+:root .page .rv-break-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border:1px solid var(--cl-panel-edge);border-radius:12px;background:var(--surface);margin:10px 0;flex-wrap:wrap;}
+:root .page .rv-break-strip small{display:block;margin-top:4px;}
+:root .page .rv-break-strip[data-paused=true]{border-color:var(--control-fg);color:var(--control-fg);}
+@media(max-width:600px){:root .page #rvWorksheetList>.rv-worksheet{grid-template-columns:minmax(0,1fr);}:root .page .rv-crews>.item-card{grid-template-rows:auto repeat(4,minmax(36px,auto));}:root .page .rv-break-strip button{width:100%;}}
+:root .page .transport-page{max-width:1120px;gap:14px;}
+:root .page .transport-page .tr-panel{margin:0;border:1px solid var(--cl-panel-edge);}
+:root .page .rv-crews .rv-crew-title{min-height:64px;}
+:root .page .rv-break-strip[hidden]{display:none!important;}
+@media(max-width:600px){:root .page .rv-crews .rv-crew-title{min-height:0;}}

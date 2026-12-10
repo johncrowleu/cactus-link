@@ -1,0 +1,107 @@
+/* Shared interface contract. Module CSS owns layout, never the semantic palette. */
+:root {
+  --cl-space-2: 8px;
+  --cl-space-3: 12px;
+  --cl-space-4: 16px;
+  --cl-control-radius: 12px;
+  --cl-radius-card: 16px;
+  --cl-radius-panel: 20px;
+  --cl-control: 44px;
+  --cl-icon: 44px;
+  --cl-text-field: 15px;
+  --cl-duration: 150ms;
+  --cl-focus: var(--mint);
+  --cl-control-border: color-mix(in srgb, var(--ink) 29%, var(--field));
+  --cl-placeholder: var(--muted);
+  --cl-selected: color-mix(in srgb, var(--mint) 15%, var(--cl-solid));
+  --cl-pop-shadow: 0 16px 48px #0005;
+  --cl-warning: #ffd48b;
+}
+/* The foreground accent doubles as the primary-button fill. In Light it must
+   remain dark enough for white text and readable as text on white surfaces. */
+:root[data-theme=mint] {
+  --mint: #176b50;
+  --accent-hover: #11533e;
+  --read: #176b50;
+  --muted: #476459;
+  --stroke: #c4d8ce;
+  --line: #b6cdc0;
+  --cl-warning: #80510a;
+  --cl-pop-shadow: 0 16px 48px #153e3028;
+}
+:root[data-theme] :is(.panel,.hero) {border-radius:var(--cl-radius-panel)}
+:root[data-theme] .item-card {border-radius:var(--cl-radius-card)}
+:root[data-theme] .section {gap:var(--cl-space-4)}
+:root[data-theme] .cl-select-trigger {transition:border-color var(--cl-duration),background-color var(--cl-duration),box-shadow var(--cl-duration)}
+:root[data-theme] :is(.lab,.permission-choice) {gap:var(--cl-space-2)}
+:root[data-theme] :is(input:not([type=checkbox],[type=radio],[type=hidden],[type=range],[type=color]),select,.cl-select-trigger,textarea) {
+  border-color: var(--cl-control-border);
+  font-size: var(--cl-text-field);
+}
+:root[data-theme] :is(input,textarea)::placeholder {color:var(--cl-placeholder);opacity:1}
+:root[data-theme] :is(input,textarea,select,.cl-select-trigger)[aria-invalid=true] {border-color:var(--danger-line);outline:2px solid var(--danger-line);outline-offset:1px}
+:root[data-theme] :is(button,.btn,.cl-select-trigger,input,textarea,select,summary,[data-ui-scroll]):focus-visible {
+  outline:2px solid var(--cl-focus);outline-offset:2px;
+}
+:root[data-theme] #desktopNav :focus-visible {outline-color:var(--v23-navtext)}
+:root[data-theme] :is(button,.btn).primary {color:var(--accent-ink);background:var(--mint);border-color:transparent}
+:root[data-theme] :is(button,.btn).primary:not(:disabled):hover {color:var(--accent-ink);background:var(--accent-hover)}
+:root[data-theme] :is(button,.btn)[aria-pressed=true]:not(.primary) {border-color:var(--mint);background:var(--cl-selected);color:var(--ink)}
+:root[data-theme] :is(button:disabled,.cl-select-trigger[aria-disabled=true],input:disabled,textarea:disabled,select:disabled) {opacity:.65;cursor:not-allowed;filter:none;box-shadow:none;transform:none}
+:root[data-theme] :is(button:disabled,.cl-select-trigger[aria-disabled=true]):hover {filter:none;box-shadow:none;transform:none}
+:root[data-theme] [aria-busy=true] {cursor:progress}
+:root[data-theme] .cl-select-option[aria-disabled=true] {cursor:not-allowed}
+:root[data-theme] .cl-select-option[data-focus=true]:not([aria-disabled=true]) {background:var(--cl-selected);outline:1px solid var(--cl-focus);outline-offset:-1px}
+:root[data-theme] :is(.cl-select-options,.top-popover,.global-search-pop) {background:var(--cl-solid);border-color:var(--cl-control-border);box-shadow:var(--cl-pop-shadow)}
+:root[data-theme] :is(.error,.notice,.success-notice) {border-radius:var(--cl-control-radius);overflow-wrap:anywhere}
+:root[data-theme] .rv-count-progress {background:var(--cl-solid);color:var(--ink);border-color:var(--line)}
+:root[data-theme] .time-grid th.calendar-short {color:var(--cl-warning)}
+/* Shared icon geometry; dense spreadsheet buttons keep their own smaller target. */
+:root[data-theme] button[data-ui-icon] {display:inline-grid;place-items:center;flex:0 0 auto;min-width:var(--cl-icon);min-height:var(--cl-icon);padding:0;margin-block:0;line-height:1}
+:root[data-theme] button[data-ui-icon] svg {width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+:root[data-theme] .rv-inputgrid button[data-ui-icon] {min-width:28px;min-height:28px;width:28px;height:28px}
+:root[data-theme] .rv-inputgrid button[data-ui-icon] svg {width:15px;height:15px}
+/* Tables scroll within their panel. Scroll regions have a keyboard focus target
+   and a visible scrollbar, without changing row order or tabular semantics. */
+:root[data-theme] [data-ui-scroll] {min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--cl-control-border) transparent;scroll-margin-block:12px}
+:root[data-theme] [data-ui-scroll] table {border-collapse:separate;border-spacing:0;color:var(--ink)}
+:root[data-theme] [data-ui-scroll] th {font-weight:700;color:var(--ink)}
+:root[data-theme] [data-ui-scroll] :is(td,th):not(:first-child) {font-variant-numeric:tabular-nums}
+:root[data-theme] [data-ui-scroll] tbody tr:focus-within td {background-color:color-mix(in srgb,var(--mint) 7%,transparent)}
+/* All modal dialogs, including media, use an opaque theme surface; the bottom
+   sheet is explicitly exempted from centering on phones. */
+:root[data-theme] dialog:not(#sectionMenu) {box-sizing:border-box;position:fixed;inset:0;margin:auto!important;max-width:calc(100% - 24px);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;background:var(--cl-solid);color:var(--ink);border:1px solid var(--cl-control-border);border-radius:var(--cl-radius-panel);box-shadow:var(--cl-pop-shadow)}
+:root[data-theme] dialog:not(#sectionMenu)::backdrop {background:#040c14a6}
+:root[data-theme] dialog:not(#sectionMenu) > .row.between {gap:var(--cl-space-3);align-items:center}
+:root[data-theme] dialog:not(#sectionMenu) > .row.between h2 {min-width:0;overflow-wrap:anywhere}
+:root[data-theme] dialog.chat-lightbox {width:min(1000px,calc(100% - 24px))}
+:root[data-theme] dialog.chat-lightbox img {max-height:calc(100dvh - 110px)}
+:root[data-theme] .month-trigger {min-height:var(--cl-control);border-color:var(--cl-control-border)}
+@media (max-width:999px) {
+  :root {--cl-radius-panel:16px;--cl-radius-card:12px;--cl-text-field:16px}
+  :root[data-theme] #mobileNav .btn {min-width:0;min-height:56px}
+  :root[data-theme] #sectionMenu[open] {position:fixed;inset:auto 0 0;width:100%;max-width:none;margin:0!important;border-radius:20px 20px 0 0}
+  :root[data-theme] .signed-in main.container {max-width:100%}
+}
+@media (max-width:600px) {
+  :root[data-theme] dialog:not(#sectionMenu) {max-width:calc(100% - 20px);padding:14px}
+  :root[data-theme] .form-buttons {flex-wrap:wrap;gap:var(--cl-space-2)}
+  :root[data-theme] .form-buttons > :is(button,.btn) {min-width:0;min-height:var(--cl-control);overflow-wrap:anywhere}
+  :root[data-theme] .rv-warehouse .rv-warehouse-actions button[data-ui-icon] {min-width:44px;width:44px}
+  :root[data-theme] .chat-grid .chat-form textarea {font-size:16px}
+}
+@media (prefers-reduced-motion:reduce) {
+  :root {--cl-duration:0ms}
+  :root[data-theme] :is(button,.btn,.cl-select-trigger):active {transform:none}
+}
+:root[data-motion=off] {--cl-duration:0ms}
+@media (forced-colors:active) {
+  :root[data-theme] :is(button,.btn,.cl-select-trigger):focus-visible {outline:2px solid Highlight}
+  :root[data-theme] :is(button,.btn)[aria-pressed=true] {border:2px solid Highlight}
+}
+@media print {
+  :root[data-theme] [data-ui-scroll] {overflow:visible;max-width:none}
+  :root[data-theme] [data-ui-scroll] table {color:#000}
+}
+
+.cl-select-group {padding:7px 11px 3px;color:var(--muted);font-weight:700;font-size:12px;}

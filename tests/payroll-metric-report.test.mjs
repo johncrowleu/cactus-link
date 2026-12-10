@@ -1,0 +1,15 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {operationGroup} from '../public/payroll-operation-groups.mjs';
+import {metricReportRows} from '../public/views/payroll-metric-report.mjs';
+import {factKey} from '../public/payroll-fact-model.mjs';
+import {calculatePay} from '../src/domain/payroll.mjs';
+const unit={name:'Сборка заказов',unit:'стр.',mode:'unit',target:1,bonusCents:150,cap:100};
+const conditional={name:'Приёмка товара',unit:'шт.',mode:'conditional_unit',condition:'Приёмки более 2 дней',period:'month',tiers:[{min:0,max:2,bonusCents:200},{min:2,minOpen:true,max:null,bonusCents:50}]};
+const config={mode:'fixed',baseCents:5000000,metrics:[unit,conditional]};
+const f=(name,unit,value,comment='')=>[factKey(name,unit),{value,comment,scope:'individual'}];
+const record={facts:Object.fromEntries([f(unit.name,unit.unit,3.5,'факт'),f(conditional.name,conditional.unit,10),f(conditional.condition,'%',0)])};
+test('operation grouping keeps percentage quality separate',()=>{assert.equal(operationGroup({name:'Сборка заказов',unit:'стр.'}),'Сборка');assert.equal(operationGroup({name:'Приёмка',unit:'шт.'}),'Приёмка');assert.equal(operationGroup({name:'Запаковка',unit:'шт.'}),'Упаковка');assert.equal(operationGroup({name:'Приёмки более 2 дней',unit:'%'}),'Мотивационные показатели');});
+test('report exact amount matches calculation and preserves zero/comment',()=>{const rows=metricReportRows(config,'2026-11',record,null);const pay=calculatePay(config,0,{actual:[3.5,10],conditions:{[factKey(conditional.condition,'%')]:0},month:'2026-11'});assert.deepEqual(rows.map(x=>x.earned),pay.metrics.map(x=>x.earned));assert.equal(rows[0].comment,'факт');assert.equal(rows[1].conditionValue,0);});
+test('missing quality does not hide completed operation earnings',()=>{const partial={facts:{[factKey(unit.name,unit.unit)]:{value:0,comment:'',scope:'individual'},[factKey(conditional.name,conditional.unit)]:{value:10,comment:'',scope:'individual'}}};const rows=metricReportRows(config,'2026-11',partial,null);assert.equal(rows[0].earned,0);assert.equal(rows[1].missing,true);assert.equal(rows[1].earned,undefined);});
+test('paid report uses historical saved rate and values',()=>{const last={metrics:[{...unit,actual:20,earned:3000}]};const rows=metricReportRows(config,'2026-11',record,last,{paid:true});assert.equal(rows.length,1);assert.equal(rows[0].earned,3000);assert.equal(rows[0].value,20);});

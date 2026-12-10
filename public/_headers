@@ -1,0 +1,24 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'
+
+/sw.js
+  Cache-Control: no-cache
+
+/network-test.html
+  Cache-Control: no-store
+
+/net-probe-42/*
+  Cache-Control: no-store
+  Content-Type: application/octet-stream
+
+/
+  Cache-Control: no-cache
+
+/index.html
+  Cache-Control: no-cache
+
+/preview.html
+  Cache-Control: no-cache

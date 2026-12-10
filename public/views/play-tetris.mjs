@@ -1,0 +1,24 @@
+import {createTetris,shapes} from '../play-engine/tetris.mjs?v=26.12.65';
+import {playSound} from './play-sounds.mjs?v=26.12.65';
+export function mountTetris(host,{user,valid,record,r}){
+ let game=createTetris(r),timer=null,dead=false,reported=false,best=0;
+ const key='cactus-tetris-best:'+user.id;try{best=Math.max(0,Number(localStorage.getItem(key))||0)}catch{}
+ host.innerHTML=`<div class="row between"><h2>Тетрис</h2><button type="button" data-tetris-new>Новая игра</button></div><div class="play-tetris-wrap tetris49"><div class="play-board tetris" style="--cols:10" role="img" aria-label="Игровое поле 10 на 20"></div><aside class="play-tetris-side"><div class="tetris-stat-grid"><div><small>Очки</small><strong data-score>0</strong></div><div><small>Рекорд</small><strong data-best>0</strong></div><div><small>Линии</small><strong data-lines>0</strong></div><div><small>Уровень</small><strong data-level>1</strong></div></div><div class="tetris-next"><small>Следующая фигура</small><div class="tetris-next-grid" aria-label="Следующая фигура"></div></div><div class="play-tetris-pad" aria-label="Управление"><button type="button" data-t="rotate" aria-label="Повернуть" title="Поворот (↑)">↑</button><button type="button" data-t="left" aria-label="Влево">←</button><button type="button" data-t="down" aria-label="Вниз">↓</button><button type="button" data-t="right" aria-label="Вправо">→</button><button type="button" data-t="hard" title="Мгновенный сброс (пробел)">⤓</button><button type="button" data-t="pause" aria-label="Пауза" title="Пауза (P / Esc)">Ⅱ</button></div><div class="tetris-status" role="status" aria-live="polite"></div><details><summary>Управление</summary><p>Стрелки — перемещение и поворот. Пробел — сброс. P / Esc — пауза.</p></details></aside></div>`;
+ const q=s=>host.querySelector(s),field=q('.tetris'),preview=q('.tetris-next-grid'),status=q('.tetris-status');
+ const cells=Array.from({length:200},()=>document.createElement('i'));field.replaceChildren(...cells);
+ const nextCells=Array.from({length:16},()=>document.createElement('i'));preview.replaceChildren(...nextCells);
+ function draw(){if(dead||!valid())return;const s=game.s,a=s.board.slice(),ghost=new Set();if(!s.done){const gy=game.ghostY();for(const [u,v] of s.piece){ghost.add((gy+v)*10+s.x+u);a[(s.y+v)*10+s.x+u]=s.color}}
+ for(let i=0;i<200;i++){const cls='piece p'+a[i]+(!a[i]&&ghost.has(i)?' ghost':'');if(cells[i].className!==cls)cells[i].className=cls}
+ const n=Array(16).fill(0),shape=shapes[s.next-1],ox=Math.floor((4-1-Math.max(...shape.map(p=>p[0])))/2),oy=Math.floor((4-1-Math.max(...shape.map(p=>p[1])))/2);for(const [x,y] of shape)n[(y+oy)*4+x+ox]=s.next;nextCells.forEach((c,i)=>c.className='piece p'+n[i]);
+ if(s.score>best){best=s.score;try{localStorage.setItem(key,String(best))}catch{}}for(const [k,v] of Object.entries({score:s.score,best,lines:s.lines,level:s.level}))q('[data-'+k+']').textContent=String(v);
+ status.textContent=s.done?'Игра окончена':s.paused?'Пауза':'';q('[data-t="pause"]').textContent=s.paused?'▶':'Ⅱ';q('[data-t="pause"]').setAttribute('aria-label',s.paused?'Продолжить':'Пауза');q('[data-t="pause"]').setAttribute('aria-pressed',String(s.paused));host.querySelectorAll('[data-t]').forEach(b=>b.disabled=s.done||s.paused&&b.dataset.t!=='pause');
+ if(s.done&&!reported){reported=true;record('Завершено',s.score,false);playSound('lose')}
+ }
+ function schedule(){clearTimeout(timer);if(dead||!valid()||game.s.done||game.s.paused)return;timer=setTimeout(()=>{if(!valid()){dispose();return}const cue=game.action('tick');if(cue)playSound(cue);draw();schedule()},game.delay())}
+ function control(a){if(dead||!valid())return;const cue=game.action(a);if(cue)playSound(cue);draw();if(a==='pause'||a==='hard'||game.s.done)schedule()}
+ function newGame(){game=createTetris(r);reported=false;draw();schedule();host.focus({preventScroll:true})}
+ function keys(e){const a={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'rotate',ArrowDown:'down',' ':'hard',p:'pause',P:'pause','з':'pause','З':'pause',Escape:'pause'}[e.key];if(!valid()||!a||e.ctrlKey||e.metaKey||e.altKey||!host.contains(e.target)||e.target.closest?.('input,textarea,select,[contenteditable=true],summary'))return;if(e.key==='Escape'&&document.querySelector('dialog[open]'))return;e.preventDefault();if(e.repeat&&['pause','hard'].includes(a))return;control(a)}
+ function visibility(){if(document.hidden&&!game.s.done&&!game.s.paused)control('pause')}
+ function dispose(){dead=true;clearTimeout(timer);window.removeEventListener('keydown',keys,true);document.removeEventListener('visibilitychange',visibility)}
+ q('[data-tetris-new]').onclick=newGame;host.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>control(b.dataset.t));host.tabIndex=0;host.focus({preventScroll:true});window.addEventListener('keydown',keys,true);document.addEventListener('visibilitychange',visibility);draw();schedule();return dispose;
+}

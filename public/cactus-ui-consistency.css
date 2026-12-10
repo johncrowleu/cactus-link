@@ -1,0 +1,40 @@
+/* Cross-module geometry and theme tokens. Keep document previews, spreadsheet cells,
+   message content and other intentional semantic colours outside this normalization. */
+:root[data-theme] {
+ --cl-radius-panel:var(--link-radius,16px);
+ --cl-radius-card:var(--link-radius,16px);
+ --cl-control-radius:var(--link-control-radius,11px);
+ --cl-control:var(--link-control-height,44px);
+ --cl-control-border:var(--cl-field-edge,var(--frame-border,var(--line)));
+}
+:root[data-theme] .chat-head-name .chat-presence{display:block;color:var(--muted);font-size:12px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+:root[data-theme] .chat-head-name .chat-presence:empty{display:none}
+:root[data-theme] .chat-head-name .chat-presence.is-online{color:var(--mint)}
+:root[data-theme] .chat-head-name .chat-connection-warning{display:block;font-size:11px;line-height:1.4;color:var(--cl-warning);white-space:normal}
+:root[data-theme] .chat-head-name .chat-connection-warning[hidden]{display:none}
+/* The page canvas, card edges and standard headings share a grid; headings and
+   action groups may wrap instead of overlapping adjacent fields. */
+:root[data-theme] body.signed-in #root>.page {min-width:0;overflow-wrap:break-word}
+:root[data-theme] body.signed-in #root>.page :is(.panel,.item-card,.smart-panel,.smart-card,.smart-metric,.hero,.section,.row,.grid,.form-grid,.fields){min-width:0;box-sizing:border-box}
+:root[data-theme] body.signed-in #root>.page :is(.page-heading,.section-heading,.section-head,.panel-head,.panel-heading,.panel-title){min-width:0;max-width:100%;overflow-wrap:anywhere;gap:12px}
+:root[data-theme] body.signed-in #root>.page :is(.page-heading,.section-heading,.section-head,.panel-head,.panel-heading){flex-wrap:wrap;align-items:center}
+:root[data-theme] body.signed-in #root>.page :is(.page-heading,.section-heading,.section-head,.panel-head,.panel-heading)>*{min-width:0;max-width:100%}
+:root[data-theme] body.signed-in #root>.page :is(.page-heading,.section-heading,.section-head,.panel-head,.panel-heading) :is(h1,h2,h3){margin-block:0;line-height:1.3}
+:root[data-theme] body.signed-in #root>.page .lab{min-width:0;max-width:100%}
+:root[data-theme] body.signed-in #root>.page :is(.lab,.form-grid,.fields)>:is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=hidden]),select,textarea,.cl-select){min-width:0;max-width:100%}
+:root[data-theme] body.signed-in #root>.page :is(.panel,.hero,.smart-panel,.smart-card,.smart-metric,.item-card):not(dialog){border-radius:var(--link-radius)}
+/* Popovers use an opaque, theme-specific surface; only the outer card has blur. */
+:root[data-theme] :is(.cl-select-options,.top-popover,.global-search-pop,.chat-context-menu,.chat-expression-picker,.people-picker-results,#compactNavFlyout){background:var(--cl-solid);color:var(--ink);border-color:var(--cl-control-border);border-radius:var(--link-control-radius);box-shadow:var(--cl-pop-shadow);backdrop-filter:none;-webkit-backdrop-filter:none}
+:root[data-theme] body.signed-in #root>.page :is(.table-wrap,.table-scroll,[data-ui-scroll]){max-width:100%;min-width:0}
+:root[data-theme] body.signed-in #root>.page :is(.notice,.success-notice,.error):empty{display:none}
+@media (max-width:700px){
+ :root[data-theme] body.signed-in #root>.page :is(.page-heading,.section-heading,.section-head,.panel-head,.panel-heading){gap:8px}
+}
+
+/* Native mobile text entry: preserve the keyboard gesture and prevent iOS focus zoom. */
+@media (max-width:999px) and (pointer:coarse){
+ :root[data-theme] :is(input:not([type=button],[type=submit],[type=reset],[type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden]),textarea,[contenteditable=true]):not(:disabled):not([readonly]){font-size:16px!important;touch-action:manipulation;-webkit-user-select:text;user-select:text;scroll-margin-block:16px;}
+ :root[data-theme] .rv-count input[data-count]{min-height:44px;min-width:0;}
+ :root[data-theme] .chat-grid :is(.chat-filter-tools,.chat-search-panel,#compose) :is(input:not([type=file]),textarea){font-size:16px!important;}
+ :root[data-theme] .page>.workspace-crumbs{position:relative!important;top:auto!important;inset-block-start:auto!important;}
+}

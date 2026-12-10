@@ -1,0 +1,51 @@
+/* 26.11.03: mobile improvements layered over the existing theme system. */
+.mobile-table-tools {display:none}
+@media (max-width:999px) {
+  .signed-in>header {padding-top:calc(9px + env(safe-area-inset-top,0px))}
+  .signed-in>header .container.top {padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+  .signed-in #mobileNav {padding-left:max(7px,env(safe-area-inset-left,0px));padding-right:max(7px,env(safe-area-inset-right,0px));padding-bottom:calc(7px + env(safe-area-inset-bottom,0px))}
+  .signed-in #mobileNav :is(a,button) {touch-action:manipulation}
+  .signed-in main.container {padding-bottom:calc(100px + env(safe-area-inset-bottom,0px));max-width:calc(100% - max(0px,env(safe-area-inset-left,0px)) - max(0px,env(safe-area-inset-right,0px)))}
+  :root[data-theme] #sectionMenu[open] {padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));max-height:calc(var(--mobile-vv-height,100dvh) - 24px);overflow:auto;overscroll-behavior:contain}
+  #sectionMenu .section-scroll {min-height:0}
+  :root[data-theme] #sectionMenu .section-grid .btn {min-height:48px;overflow-wrap:anywhere}
+  :root[data-theme] .top-popover {max-height:min(72dvh,calc(var(--mobile-vv-height,100dvh) - 76px));overscroll-behavior:contain}
+  .signed-in>header .search-field.search-active {top:calc(8px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px))}
+  .search-field.search-active .global-search-pop {top:calc(60px + env(safe-area-inset-top,0px));max-height:min(65dvh,calc(var(--mobile-vv-height,100dvh) - 76px));overflow:auto;overscroll-behavior:contain}
+  /* Horizontal scroll remains native. Controls supplement swiping, not replace it. */
+  .mobile-table-tools:not([hidden]) {display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;min-width:0}
+  :root[data-theme] .mobile-table-tools button {flex:0 0 44px;width:44px;min-height:44px;padding:6px;touch-action:manipulation}
+  .mobile-table-tools span {font-size:12px;color:var(--muted);text-align:center;overflow-wrap:anywhere}
+  .mobile-table-tools small {display:block;font-variant-numeric:tabular-nums}
+  :root[data-theme] [data-ui-scroll] {scrollbar-width:auto;-webkit-overflow-scrolling:touch}
+  :root[data-theme] .time-grid td[data-time-tone] input {min-height:44px;font-size:16px!important;scroll-margin-inline:135px 12px}
+  :root[data-theme] .time-grid td:first-child {min-width:105px;max-width:128px;overflow-wrap:anywhere}
+  :root[data-theme] .chat-grid .chat-attach {min-width:44px;min-height:44px}
+  .chat-grid .chat-compose-row {grid-template-columns:44px minmax(0,1fr) auto}
+  :root[data-theme] .chat-grid #compose button[type=submit] {min-height:44px;touch-action:manipulation}
+  :root[data-theme] .chat-grid.chat-open .chat-conversation {height:var(--mobile-chat-height,calc(100dvh - 210px));min-height:200px;box-sizing:border-box}
+  /* Hide navigation only while a keyboard is detected, never just on focus.
+     Keep zoom enabled; pinch zoom is not interpreted as a keyboard. */
+  :root[data-mobile-keyboard] .signed-in #mobileNav {display:none!important}
+  :root[data-mobile-keyboard] .signed-in main.container {padding-bottom:20px}
+  :root[data-mobile-keyboard] .signed-in main.container:has(.chat-grid.chat-open) {padding-top:6px;padding-bottom:8px}
+  :root[data-mobile-keyboard] .chat-grid.chat-open .chat-conversation {height:var(--mobile-chat-height,max(200px,calc(var(--mobile-vv-height,100dvh) - 130px)));gap:5px;margin-block:0;overflow-y:auto;overscroll-behavior:contain}
+  :root[data-mobile-keyboard] .chat-grid.chat-open .chatlog {min-height:45px}
+  :root[data-mobile-keyboard] .chat-grid.chat-open #compose {position:sticky;bottom:0;z-index:2;background:var(--cl-solid);padding-top:3px}
+  :root[data-theme] .chat-grid #chatPin {flex-wrap:nowrap;gap:5px;align-items:center}
+  :root[data-theme] .chat-grid #chatPin .pin-preview {flex:1 1 0;min-width:0;text-align:left;padding:4px 6px;min-height:44px;display:block;overflow:hidden}
+  :root[data-theme] .chat-grid #chatPin .pin-preview small {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}
+  :root[data-theme] .chat-grid #chatPin [data-unpin] {flex:0 0 auto;min-height:44px;padding:5px 7px;font-size:11px}
+  :root[data-theme][data-mobile-keyboard] dialog:not(#sectionMenu)[open] {inset:calc(var(--mobile-vv-top,0px) + 8px) 0 auto;margin:0 auto!important;max-height:calc(var(--mobile-vv-height,100dvh) - 16px)}
+  :root[data-theme][data-mobile-keyboard] #sectionMenu[open] {inset:calc(var(--mobile-vv-top,0px) + 8px) 0 auto;max-height:calc(var(--mobile-vv-height,100dvh) - 16px)}
+  :root[data-mobile-keyboard] body:not(.signed-in) main.container {min-height:var(--mobile-vv-height,100dvh);padding-block:12px}
+  :root[data-mobile-keyboard] .rv-inputgrid {max-height:max(130px,calc(var(--mobile-vv-height,100dvh) - 100px))}
+}
+@media(max-width:600px){
+  :root[data-theme] .account-tabs {flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:auto;overscroll-behavior-x:contain;padding-bottom:5px}
+  :root[data-theme] .account-tabs .btn {flex:0 0 auto;min-height:44px;white-space:nowrap}
+  :root[data-theme] .chat-grid .message-actions button {min-height:44px;min-width:44px}
+  :root[data-theme] .chat-grid .chat-back {min-height:44px}
+  :root[data-theme] .chat-grid .chat-conversation-head button {min-height:44px}
+}
+@media print {.mobile-table-tools{display:none!important}}

@@ -1,0 +1,98 @@
+/* CACTUS LINK — HD: crisp surfaces, composited motion, no perpetual background repainting. */
+:root{--hd-neon:#45dfab;--hd-secondary:#45bfea;--hd-core:#d5ffed;--hd-shadow:#001b16;--hd-ambient:#13583a;--hd-glint:#f4fff9;--hd-radius:18px}
+:root[data-theme=ocean]{--hd-neon:#6baeff;--hd-secondary:#a7d5ff;--hd-core:#e0efff;--hd-shadow:#071b42;--hd-ambient:#143c83}
+:root[data-theme=dusk]{--hd-neon:#59d8ed;--hd-secondary:#8f9eff;--hd-core:#ddfbff;--hd-shadow:#051c3c;--hd-ambient:#174873}
+:root[data-theme=glass]{--hd-neon:#83e5d1;--hd-secondary:#83c8ee;--hd-core:#e2fff8;--hd-shadow:#092c33;--hd-ambient:#16565c}
+:root[data-theme=mint]{--hd-neon:#13866a;--hd-secondary:#398ab8;--hd-core:#075d4b;--hd-shadow:#6ccfb4;--hd-ambient:#98ead8;--hd-glint:#fff}
+:root[data-theme] :is(#desktopNav .brand>span,.workspace-identity .brand>span){background:transparent!important;color:var(--mint)!important;border:0!important;box-shadow:none;border-radius:0}
+:root[data-theme] #desktopNav .brand>span{color:#8ce5b9!important}
+:root[data-theme] :is(#desktopNav .brand svg,.workspace-identity .brand svg){width:29px;height:29px;overflow:visible}
+#desktopNav .brand strong{letter-spacing:.035em;gap:4px}#desktopNav .brand strong b:last-child{font-weight:600;color:inherit;opacity:.73}
+.hd-setting{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--line);margin-top:12px;cursor:pointer}
+.hd-setting strong,.hd-setting small{display:block}.hd-setting small{color:var(--muted);font-size:12px;margin-top:3px}
+.hd-setting input{flex:none;width:22px;height:22px;accent-color:var(--mint);margin:0;cursor:pointer}
+
+/* Static optical depth: painted only when the surface itself changes. */
+:root[data-graphics=hd][data-theme]{
+ --line:color-mix(in srgb,var(--hd-neon) 20%,var(--surface));--stroke:var(--line);--cl-focus:var(--hd-neon);--motion-ring:color-mix(in srgb,var(--hd-neon) 62%,var(--stroke));--motion-glow:color-mix(in srgb,var(--hd-neon) 15%,transparent);
+ --hd-edge:color-mix(in srgb,var(--hd-neon) 40%,var(--line));--hd-bloom:color-mix(in srgb,var(--hd-neon) 15%,transparent);--hd-soft:color-mix(in srgb,var(--hd-neon) 7%,transparent);
+ --hd-glass:color-mix(in srgb,var(--surface) 96%,var(--hd-ambient));
+ --hd-lux:radial-gradient(ellipse at 8% 0%,var(--hd-soft),transparent 42%),linear-gradient(126deg,color-mix(in srgb,var(--hd-glint) 3%,transparent),transparent 36%,color-mix(in srgb,var(--hd-secondary) 4%,transparent));
+ --hd-depth:0 10px 28px #0002,0 0 0 1px color-mix(in srgb,var(--hd-neon) 5%,transparent),inset 0 1px 0 color-mix(in srgb,var(--hd-glint) 7%,transparent)
+}
+:root[data-graphics=hd][data-theme=mint]{--hd-depth:0 8px 22px #164b3b12,0 0 0 1px #13866a0c,inset 0 1px 0 #ffffffb0;--hd-lux:radial-gradient(ellipse at 8% 0%,#20ae8512,transparent 45%),linear-gradient(126deg,#ffffff40,transparent 42%,#398ab80a)}
+:root[data-graphics=hd] body::after{content:'';position:fixed;inset:-8%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 14% 17%,color-mix(in srgb,var(--hd-neon) 18%,transparent),transparent 43%),radial-gradient(ellipse at 86% 76%,color-mix(in srgb,var(--hd-secondary) 13%,transparent),transparent 47%);opacity:.68;transform:translate3d(0,0,0) scale(1.03)}
+:root[data-graphics=hd][data-theme] :is(.panel,.hero,.smart-card,.smart-panel,.smart-metric,.smart-action,.kpi,.action-tile,.item-card){border-color:var(--hd-edge);background-color:var(--hd-glass);background-image:var(--hd-lux);box-shadow:var(--hd-depth)}
+:root[data-graphics=hd][data-theme] :is(body>header,#desktopNav,#mobileNav){border-color:var(--hd-edge);background-image:linear-gradient(135deg,var(--hd-soft),transparent 46%,color-mix(in srgb,var(--hd-secondary) 5%,transparent));box-shadow:0 8px 24px #0002,inset 0 1px 0 color-mix(in srgb,var(--hd-glint) 5%,transparent)}
+:root[data-graphics=hd][data-theme] :is(.hero.smart-hero){background:radial-gradient(ellipse at 84% 12%,color-mix(in srgb,var(--hd-neon) 19%,transparent),transparent 43%),radial-gradient(ellipse at 64% 112%,color-mix(in srgb,var(--hd-secondary) 12%,transparent),transparent 58%),linear-gradient(115deg,var(--ev-hero-start),var(--ev-hero-end));border-color:var(--hd-edge);box-shadow:0 16px 38px #0003,inset 0 1px 0 color-mix(in srgb,var(--hd-glint) 10%,transparent)}
+:root[data-graphics=hd][data-theme] :is(#desktopNav,#mobileNav) :is(.active,[aria-current=page],.btn.active){background-color:color-mix(in srgb,var(--hd-neon) 17%,var(--ev-side));background-image:linear-gradient(105deg,var(--hd-soft),transparent);border-color:var(--hd-edge);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hd-neon) 5%,transparent)}
+:root[data-graphics=hd][data-theme] :is(.kpi-number,.smart-metric:not(.attention) strong,.transport-stat strong){color:var(--hd-core);font-variant-numeric:tabular-nums}
+:root[data-graphics=hd][data-theme] .smart-metric.attention strong{color:var(--danger)}
+:root[data-graphics=hd] :is(.kpi-icon,.action-icon,.row-icon){box-shadow:inset 0 0 0 1px var(--hd-soft);border-color:var(--hd-edge)}
+:root[data-graphics=hd][data-theme] :is(button,.btn).primary{background-image:linear-gradient(115deg,color-mix(in srgb,var(--hd-glint) 8%,transparent),transparent 55%);box-shadow:0 5px 16px var(--hd-bloom),inset 0 1px 0 color-mix(in srgb,var(--hd-glint) 25%,transparent)}
+:root[data-graphics=hd][data-theme] :is(input,textarea,select,.cl-select-trigger):focus-visible{outline:2px solid var(--hd-neon);outline-offset:2px;box-shadow:0 0 0 4px var(--hd-bloom)}
+:root[data-graphics=hd] :is(dialog.panel,.top-popover,.global-search-pop,.cl-select-options,#calcModal){border-color:var(--hd-edge);box-shadow:0 18px 48px #0005,var(--cl-pop-shadow);background-image:var(--hd-lux)}
+:root[data-graphics=hd] :is(.flag,.badge,#bellCount,.chat-unread){box-shadow:0 0 0 1px var(--hd-soft)}
+:root[data-graphics=hd] :is(.chat-bubble,.message-bubble,.toast,.notification-toast){border-color:var(--hd-edge);box-shadow:0 8px 20px #0002}
+:root[data-graphics=hd] :is(.progress-bar,.progress-fill,.task-progress-fill,.bar-fill){box-shadow:0 0 7px var(--hd-bloom)}
+
+/* Finite entrances make navigation feel alive without permanent card repaints. */
+@media(prefers-reduced-motion:no-preference){
+ :root[data-graphics=hd][data-motion=on] #root>.page{animation:hd-page-enter .26s var(--motion-ease) both}
+ :root[data-graphics=hd][data-motion=on] .page>.panel:not(.appearance-panel),
+ :root[data-graphics=hd][data-motion=on] .smart-card,
+ :root[data-graphics=hd][data-motion=on] .smart-metric,
+ :root[data-graphics=hd][data-motion=on] .smart-action,
+ :root[data-graphics=hd][data-motion=on] .kpi,
+ :root[data-graphics=hd][data-motion=on] .action-tile,
+ :root[data-graphics=hd][data-motion=on] .item-card{animation:hd-card-enter .28s var(--motion-ease) both}
+ :root[data-graphics=hd][data-motion=on] :is(.smart-metric,.kpi,.action-tile,.item-card):nth-child(2){animation-delay:28ms}
+ :root[data-graphics=hd][data-motion=on] :is(.smart-metric,.kpi,.action-tile,.item-card):nth-child(3){animation-delay:56ms}
+ :root[data-graphics=hd][data-motion=on] :is(.smart-metric,.kpi,.action-tile,.item-card):nth-child(4){animation-delay:84ms}
+ :root[data-graphics=hd][data-motion=on] :is(.smart-metric,.kpi,.action-tile,.item-card):nth-child(5){animation-delay:112ms}
+ :root[data-graphics=hd][data-motion=on] :is(.smart-metric,.kpi,.action-tile,.item-card):nth-child(n+6){animation-delay:140ms}
+ :root[data-graphics=hd][data-motion=on] .workspace-browser-tab{animation:hd-tab-enter .2s var(--motion-ease) both}
+ :root[data-graphics=hd][data-motion=on] :is(.toast,.notification-toast){animation:hd-toast-enter .24s var(--motion-ease) both}
+ :root[data-graphics=hd][data-motion=on] :is(.btn,button,.action-tile,.smart-action,.kpi,.item-card,#desktopNav a,#mobileNav a){transition:transform .17s var(--motion-ease),background-color .18s var(--motion-ease),color .18s var(--motion-ease),border-color .18s var(--motion-ease),box-shadow .18s var(--motion-ease)}
+ :root[data-graphics=hd][data-motion=on] :is(.btn,button,.action-tile,.smart-action,.kpi,.item-card):active:not(:disabled){transform:scale(.975)}
+ :root[data-graphics=hd][data-motion=on] :is(.brand,.auth-logo,.hero-logo,.loader-mark) svg{filter:drop-shadow(0 0 5px var(--hd-bloom));animation:hd-logo-breathe 4.8s ease-in-out infinite;transform-origin:50% 55%;will-change:transform,opacity}
+ :root[data-graphics=hd][data-motion=on] .smart-hero::after{content:'';position:absolute;z-index:0;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 30%,color-mix(in srgb,var(--hd-glint) 8%,transparent) 47%,transparent 62%);opacity:0;transform:translate3d(-65%,0,0);animation:none;will-change:transform,opacity}
+ :root[data-graphics=hd][data-motion=on] .smart-metric:not(.attention)::after{content:'';position:absolute;inset:auto 0 0;height:2px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--hd-neon),var(--hd-secondary),transparent);opacity:.45;transform:translate3d(-72%,0,0) scaleX(.5);animation:none;will-change:transform,opacity}
+ :root[data-graphics=hd][data-motion=on] .smart-metric:nth-child(2n)::after{animation-delay:-1.9s}
+ :root[data-graphics=hd][data-motion=on] .smart-metric:nth-child(3n)::after{animation-delay:-3.8s}
+}
+@media(hover:hover) and (pointer:fine){
+ :root[data-graphics=hd][data-motion=on] :is(.kpi,.action-tile,.smart-action,a.item-card):hover:not(:disabled){transform:translate3d(0,-3px,0);border-color:var(--hd-neon);box-shadow:0 12px 24px #0003,0 0 0 2px var(--hd-bloom)}
+ :root[data-graphics=hd][data-motion=on] :is(.btn,button):hover:not(:disabled){transform:translate3d(0,-1px,0)}
+ :root[data-graphics=hd][data-motion=on] :is(#desktopNav a,#mobileNav a):hover{transform:translate3d(2px,0,0)}
+}
+@keyframes hd-page-enter{from{opacity:.35;transform:translate3d(0,7px,0)}to{opacity:1;transform:none}}
+@keyframes hd-card-enter{from{opacity:0;transform:translate3d(0,10px,0) scale(.985)}to{opacity:1;transform:none}}
+@keyframes hd-tab-enter{from{opacity:0;transform:translate3d(0,-5px,0) scale(.97)}to{opacity:1;transform:none}}
+@keyframes hd-toast-enter{from{opacity:0;transform:translate3d(0,12px,0) scale(.97)}to{opacity:1;transform:none}}
+@keyframes hd-logo-breathe{0%,100%{transform:scale(1);opacity:.88}50%{transform:scale(1.045);opacity:1}}
+@keyframes hd-hero-sheen{0%,18%{transform:translate3d(-65%,0,0);opacity:0}38%{opacity:.8}62%,100%{transform:translate3d(65%,0,0);opacity:0}}
+@keyframes hd-metric-signal{0%,15%{transform:translate3d(-72%,0,0) scaleX(.5);opacity:0}40%{opacity:.55}75%,100%{transform:translate3d(72%,0,0) scaleX(1);opacity:0}}
+:root[data-hd-managed=true] :is(.smart-hero,.smart-metric)[data-hd-visible=false]::after,
+:root[data-hd-managed=true] :is(.brand,.auth-logo,.hero-logo,.loader-mark) svg[data-hd-visible=false]{animation-play-state:paused!important}
+:root[data-hd-page-active=false] :is(.smart-hero,.smart-metric)::after,
+:root[data-hd-page-active=false] :is(.brand,.auth-logo,.hero-logo,.loader-mark) svg{animation-play-state:paused!important}
+
+/* HD toggle: one bounded transition, then all temporary layers are removed. */
+html[data-hd-transition]::view-transition-group(root){animation:none}
+html[data-hd-transition]::view-transition-image-pair(root){isolation:isolate}
+html[data-hd-transition]::view-transition-old(root),html[data-hd-transition]::view-transition-new(root){animation:none;mix-blend-mode:normal;opacity:1}
+html[data-hd-transition=in]::view-transition-new(root){z-index:2;animation:hd-reveal .65s cubic-bezier(.18,.67,.23,1) both}
+html[data-hd-transition=out]::view-transition-old(root){z-index:2;animation:hd-conceal .48s cubic-bezier(.42,0,.7,1) both}
+@keyframes hd-reveal{from{clip-path:circle(0px at var(--hd-wave-x) var(--hd-wave-y))}to{clip-path:circle(var(--hd-wave-r) at var(--hd-wave-x) var(--hd-wave-y))}}
+@keyframes hd-conceal{from{clip-path:circle(var(--hd-wave-r) at var(--hd-wave-x) var(--hd-wave-y))}to{clip-path:circle(0px at var(--hd-wave-x) var(--hd-wave-y))}}
+.hd-revealing{opacity:.72;transform:translate3d(0,5px,0);transition:opacity .4s ease var(--hd-delay),transform .4s var(--motion-ease) var(--hd-delay)!important}
+.hd-fallback-wave,.hd-optical-wave{position:fixed;left:var(--hd-wave-x);top:var(--hd-wave-y);width:36px;height:36px;border:1px solid var(--hd-neon);border-radius:50%;pointer-events:none;z-index:9999;opacity:.7;transform:translate(-50%,-50%) scale(0);animation:hd-frontier .65s ease-out both}
+.hd-optical-wave{inset:0;width:auto;height:auto;border:0;background:radial-gradient(circle at var(--hd-wave-x) var(--hd-wave-y),transparent 0,color-mix(in srgb,var(--hd-neon) 15%,transparent) 36%,transparent 70%);animation-name:hd-optical-front}
+@keyframes hd-frontier{from{transform:translate(-50%,-50%) scale(0);opacity:.7}to{transform:translate(-50%,-50%) scale(var(--hd-wave-r));opacity:0}}
+@keyframes hd-optical-front{from{transform:translate(-50%,-50%) scale(.05);opacity:.65}to{transform:translate(-50%,-50%) scale(1.4);opacity:0}}
+:root[data-motion=off][data-graphics=hd] *,:root[data-motion=off][data-graphics=hd] *::before,:root[data-motion=off][data-graphics=hd] *::after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){:root[data-graphics=hd] *,:root[data-graphics=hd] *::before,:root[data-graphics=hd] *::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){:root[data-graphics=hd] body::after{opacity:.5}:root[data-graphics=hd][data-theme]{--hd-depth:0 6px 18px #0002,inset 0 1px 0 color-mix(in srgb,var(--hd-glint) 6%,transparent)}}
+
+

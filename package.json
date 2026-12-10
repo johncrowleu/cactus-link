@@ -1,0 +1,41 @@
+{
+  "name": "cactus-link-v24-test",
+  "version": "26.12.65",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs && python tools/check_schema.py && python tools/test_stage.py",
+    "dev": "wrangler dev --config wrangler.local.jsonc --local --ip 127.0.0.1 --port 8791",
+    "db:local": "wrangler d1 migrations apply DB --local --config wrangler.jsonc",
+    "build:check": "wrangler deploy --dry-run --outdir dist --config wrangler.jsonc",
+    "deploy:test": "node tools/test-environment.mjs deploy",
+    "test:direct": "node tests/direct-access-smoke.mjs",
+    "test:browser:direct": "node tests/browser-direct-access.mjs",
+    "test:browser:hybrid": "node tests/browser-hybrid-failover.mjs",
+    "test:recovery": "node --test tests/hybrid-recovery.test.mjs tests/cloudflare-only-recovery.test.mjs",
+    "start:direct": "node tools/direct-server.mjs",
+    "predev": "node tools/build-browser-assets.mjs && node tools/test-environment.mjs local",
+    "prebuild:check": "node tools/build-browser-assets.mjs",
+    "predeploy:test": "node tools/build-browser-assets.mjs",
+    "setup:test": "node tools/test-environment.mjs setup",
+    "db:seed:local": "node tools/test-environment.mjs local"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "^1.65.1",
+    "wrangler": "^4.34.0",
+    "ws": "^8.23.0"
+  },
+  "dependencies": {
+    "@pdf-lib/fontkit": "^1.1.1",
+    "fflate": "0.8.3",
+    "pdf-lib": "^1.17.1",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "overrides": {
+    "ws": "$ws"
+  }
+}

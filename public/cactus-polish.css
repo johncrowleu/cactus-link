@@ -1,0 +1,393 @@
+/* 26.11.20 · visual density and common controls. Only presentation changes. */
+:root[data-theme] .cl-select-trigger{align-items:center;gap:8px;min-height:42px}
+:root[data-theme] .cl-select-trigger::after{display:none!important}
+.cl-select-arrow{display:block;width:18px;height:18px;flex:0 0 18px;color:var(--muted);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s ease;margin:0}
+.cl-select-trigger[aria-expanded=true] .cl-select-arrow{transform:rotate(180deg)}
+:root[data-theme] :is(.staff-missing,.guided-field,#staffSetupResult,#inviteReady):not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+:root[data-theme] :is(.staff-missing,.guided-field,#staffSetupResult,#inviteReady)>.lab{margin:0;min-height:0;align-content:start}
+:root[data-theme] :is(.staff-missing,.guided-field,#staffSetupResult,#inviteReady)>.row{flex-wrap:wrap;gap:8px;margin:0;align-items:center}
+:root[data-theme] :is(.staff-missing,.guided-field,#staffSetupResult,#inviteReady)>button{justify-self:start;margin:0;position:static}
+:root[data-theme] :is(.staff-missing,.guided-field,#staffSetupResult,#inviteReady) input{position:static;box-sizing:border-box;margin:0;width:100%;min-width:0}
+:root[data-theme] :is(.staff-missing,.guided-field,#staffSetupResult,#inviteReady) :is(h3,p){margin:0}
+:root[data-theme] dialog:not(#sectionMenu) :is(.row,.form-buttons,.actions){min-width:0;gap:10px}
+:root[data-theme] dialog:not(#sectionMenu) :is(.row,.form-buttons,.actions)>button{max-width:100%;white-space:normal;overflow-wrap:anywhere;height:auto}
+:root[data-theme] dialog:not(#sectionMenu) .lab{min-width:0;grid-auto-rows:auto;height:auto}
+:root[data-theme] .guided-field output:empty,:root[data-theme] .staff-missing output:empty,:root[data-theme] #staffSetupResult output:empty{display:none}
+:root[data-theme] .cl-date-wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 42px;align-items:stretch;gap:5px;min-width:0;width:100%;max-width:100%}
+:root[data-theme] .cl-date-wrap>input[type=date]{width:100%;min-width:0;max-width:100%;margin:0;box-sizing:border-box}
+.cl-date-wrap>input::-webkit-calendar-picker-indicator{display:none}
+:root[data-theme] .cl-date-toggle{display:grid;place-items:center;min-width:0;width:42px;min-height:42px;margin:0;padding:0}
+.cl-date-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+:root[data-theme] .cl-date-panel{position:fixed;inset:auto;box-sizing:border-box;margin:0;padding:12px;border:1px solid var(--stroke);border-radius:14px;box-shadow:0 12px 40px #0005;background:var(--cl-solid);color:var(--ink);overflow:auto;max-width:calc(100vw - 20px);z-index:999}
+.cl-date-head{display:grid;grid-template-columns:34px minmax(0,1fr) 64px 34px;gap:5px;align-items:center;margin-bottom:8px}
+:root[data-theme] .cl-date-head :is(button,select,input){min-width:0;width:100%;min-height:34px;max-width:100%;margin:0;padding:4px;font-size:13px}
+.cl-date-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;align-items:center}
+.cl-date-grid>span{font-size:11px;color:var(--muted)}
+:root[data-theme] .cl-date-grid>button{width:100%;min-width:0;min-height:34px;aspect-ratio:1;padding:0;margin:0;background:transparent;border:1px solid transparent;font-size:13px;border-radius:8px;box-shadow:none}
+:root[data-theme] .cl-date-grid>button[data-weekend=true]{color:var(--danger,#d98a9b)}
+:root[data-theme] .cl-date-grid>button[data-today=true]{border-color:var(--mint)}
+:root[data-theme] .cl-date-grid>button[aria-pressed=true]{background:var(--mint);color:var(--accent-ink);font-weight:800}
+.cl-date-foot{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+:root[data-theme] .cl-date-foot>button{font-size:12px;min-height:34px;padding:4px 8px;flex:1;margin:0}
+.cl-check-editor,.cl-check-editor>[data-check-rows]{display:grid;gap:6px;min-width:0}
+.cl-check-editor>[data-check-rows]:empty{display:none}
+.cl-check-editor-row{display:grid;grid-template-columns:18px minmax(0,1fr) 34px;gap:8px;align-items:center}
+.cl-check-outline{height:17px;width:17px;box-sizing:border-box;border:1px solid var(--line);border-radius:4px}
+:root[data-theme] .cl-check-editor-row input{margin:0;min-height:38px;padding:6px 9px}
+:root[data-theme] .cl-check-editor-row button{min-width:0;min-height:34px;width:34px;margin:0;padding:0}
+.cl-check-editor>button{justify-self:start}
+.task-detail-workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;align-items:start;width:100%;min-width:0}
+.task-detail-main{display:grid;gap:10px;min-width:0}
+:root[data-theme] .task-detail-workspace .panel.section{margin:0;padding:14px;min-width:0;border-radius:14px;gap:10px}
+.task-detail-workspace .stat-band{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0}
+.task-detail-workspace .stat-band>span{min-width:0;padding:6px 8px;overflow-wrap:anywhere;font-size:12px}
+.task-detail-workspace .stat-band strong{font-size:14px;line-height:1.3}
+.task-detail-workspace .task-people{padding:4px 0;display:grid;gap:3px;font-size:13px}
+.task-detail-workspace .task-people p{margin:0}
+.task-detail-workspace .content-text{margin:3px 0;overflow-wrap:anywhere}
+.task-detail-workspace .task-discussion{position:sticky;top:calc(var(--cl-header-height,76px) + 48px);display:flex;flex-direction:column;min-width:0;height:min(680px,calc(100dvh - 172px));min-height:360px;overflow:hidden}
+.task-detail-workspace .discussion-log{flex:1;min-height:100px;max-height:none;height:auto;overflow:auto;overscroll-behavior:contain}
+.task-detail-workspace .discussion-compose{flex:none;display:grid;gap:6px;min-width:0}
+.task-detail-workspace .discussion-compose textarea{min-height:60px;max-height:120px;margin:0;resize:vertical}
+.task-detail-workspace .discussion-heading h2{font-size:17px;margin:0}
+.task-detail-workspace .discussion-heading button{font-size:12px;padding:4px 8px;min-height:34px}
+.task-detail-workspace .task-check{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;min-width:0}
+.task-detail-workspace .task-check label{display:flex;align-items:center;gap:8px;min-width:0;flex:1;font-size:14px;overflow-wrap:anywhere}
+.task-detail-workspace .task-check label input{flex:none;min-width:18px}
+.task-add-check form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:8px}
+.task-detail-planning>summary,.task-detail-files>summary,.task-add-check>summary{cursor:pointer;font-weight:650;padding:7px 4px;line-height:1.4}
+.task-detail-planning{border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-width:0}
+.task-detail-planning[open]>summary,.task-detail-files[open]>summary{margin-bottom:8px}
+.task-detail-tools{margin-bottom:8px!important}
+.task-detail-workspace form{gap:8px}
+#newTask .task-members-editor{margin:0;gap:6px}
+:root[data-theme] #newTaskBox{padding:16px}
+@media(min-width:1000px){#newTask,#editTask{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}#newTask>:is(details,fieldset,.task-members-editor,.row,button,.plus-grid,textarea),#editTask>:is(details,fieldset,.task-members-editor,.row,button,.plus-grid,textarea){grid-column:1/-1}#newTask>label:has([name=title]),#newTask>label:has([name=description]),#editTask>label:has([name=title]),#editTask>label:has([name=description]){grid-column:1/-1}}
+@media(max-width:1050px){.task-detail-workspace{grid-template-columns:minmax(0,1fr)}.task-detail-workspace .task-discussion{position:static;height:auto;min-height:350px}.task-detail-workspace .discussion-log{min-height:180px;max-height:55dvh}}
+@media(max-width:600px){:root[data-theme] .task-detail-workspace .panel.section{padding:12px}.cl-date-head{grid-template-columns:30px minmax(0,1fr) 60px 30px}.task-add-check form{grid-template-columns:minmax(0,1fr)}.task-add-check form button{width:100%}.task-detail-workspace .stat-band{gap:4px}.task-detail-workspace .task-quick-actions{flex-wrap:wrap}.task-detail-workspace .discussion-compose textarea{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.cl-select-arrow{transition:none}}
+:root[data-theme] .cl-select-trigger{min-height:var(--cl-control)}
+.task-detail-workspace .task-discussion{top:calc(var(--workspace-header-height,64px) + 54px)}
+.task-detail-workspace .task-discussion #discussionStatus:empty,.task-detail-workspace #discussionFileName:empty{display:none}
+:root[data-theme] .cl-date-panel button:disabled{opacity:.42}
+/* The remaining common form panels retain their original structure. Tighten desktop
+   vertical rhythm without overriding specialised spreadsheet or chat grids. */
+@media(min-width:1000px){:root[data-theme] .page>.panel.section:not(.task-discussion){padding-block:16px}.page>.panel.section:not(.task-discussion)>form:not(.row,.crew){gap:10px}.page .task-controls{padding:12px 14px}.page .task-head{margin-bottom:12px}}
+
+:root[data-theme] .cl-date-grid>button[data-holiday=true]{color:var(--cl-warning);background:color-mix(in srgb,var(--cl-warning) 12%,transparent)}
+:root[data-theme] .cl-date-grid>button[aria-pressed=true]{background:var(--mint);color:var(--accent-ink)}
+:root[data-motion=off] .cl-select-arrow{transition:none}
+.task-mobile-switch{display:none}
+@media(max-width:1050px){.task-mobile-switch{display:flex;gap:6px;margin-bottom:10px}.task-mobile-switch>button{flex:1;margin:0}.task-detail-workspace[data-pane=main]>.task-discussion,.task-detail-workspace[data-pane=discussion]>.task-detail-main{display:none}.task-detail-tools #jumpDiscussion{display:none}}
+
+/* 26.11.20: one work area, one primary action. Do not hide operational data. */
+:root[data-theme] .workspace-crumbs .account-switch{margin:0 0 0 auto;padding:0;border:0;flex:0 1 200px;min-width:150px;overflow:visible;display:block}
+:root[data-theme] .workspace-crumbs .account-switch :is(.cl-select-wrap,.cl-select-trigger,#accountOther){width:100%;min-width:0;margin:0;min-height:36px;font-size:13px}
+:root[data-theme] .workspace-crumbs{flex-wrap:wrap;gap:8px;margin-bottom:14px}
+:root[data-theme] .page:has(.payroll-context) .page-heading{margin-bottom:12px}
+:root[data-theme] .page:has(.payroll-context) :is(.panel.section,#payEditor>.panel){padding:14px 16px;margin:0 0 10px;min-width:0}
+:root[data-theme] .payroll-context .plus-grid{margin:0;gap:8px 12px;align-items:end}
+:root[data-theme] .payroll-context .lab{margin:0}
+.payroll-context-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}
+.payroll-status{font-size:12px;color:var(--muted)}
+:root[data-theme] .payroll-import{flex:0 1 auto;max-width:100%;margin-left:auto}
+:root[data-theme] .payroll-import>summary,:root[data-theme] .payroll-rule-menu>summary{min-height:38px;padding:6px 10px;font-size:13px}
+:root[data-theme] .payroll-import[open]{flex-basis:100%;width:100%}
+:root[data-theme] .payroll-import>div{width:100%;min-width:0;box-sizing:border-box}
+.payroll-import>div p{font-size:12px;margin:0}
+:root[data-theme] .payroll-base{display:grid;grid-template-columns:minmax(0,260px) minmax(0,240px);align-items:end;gap:8px 12px}
+:root[data-theme] .payroll-base .lab{margin:0;min-width:0}
+:root[data-theme] #payMotivation[open]>summary{margin-bottom:12px}
+:root[data-theme] #motivationForm{display:grid;gap:10px}
+:root[data-theme] #motivationForm #metricRows:empty{display:none}
+:root[data-theme] #motivationForm .payroll-rule-actions{margin:0;align-items:flex-start;justify-content:space-between;gap:8px}
+:root[data-theme] #motivationForm .payroll-rule-actions>.primary{margin:0;min-height:38px}
+:root[data-theme] .payroll-rule-menu{flex:0 1 auto;min-width:0}
+:root[data-theme] .payroll-rule-menu>div{min-width:0;max-width:100%;margin:4px 0 0}
+:root[data-theme] .payroll-norm-note{font-size:12px;margin:0}
+:root[data-theme] #payEditor .metric-row{margin:0 0 8px;padding:10px 12px;min-width:0}
+:root[data-theme] #payEditor .metric-row p{font-size:12px;margin:4px 0}
+:root[data-theme] #payEditor .metric-row .metric-heading{margin:0 0 6px}
+:root[data-theme] #payEditor .metric-row .lab{margin:0}
+:root[data-theme] #payEditor .metric-remove{min-height:34px;padding:4px 8px;font-size:12px}
+:root[data-theme] #payCalculation{scroll-margin-top:calc(var(--workspace-header-height,64px) + 100px)}
+:root[data-theme] .picker-selected{align-items:center;gap:6px}
+:root[data-theme] .picker-selected::after{display:none!important}
+.people-picker[open] .picker-selected .cl-select-arrow{transform:rotate(180deg)}
+/* Compact rhythm and consistent focus: affects the common shell, not specialised grids. */
+:root:not([data-mobile-keyboard]) .signed-in:has(.workspace-crumbs) #workspaceBack{display:none!important}
+:root[data-theme] .page>.section-links{gap:6px;margin-block:0 10px}
+:root[data-theme] .page>.panel.section>details:not([open]){margin-block:6px}
+@media(min-width:1051px){:root[data-theme] .page .task-detail-tools #jumpDiscussion{display:none}}
+:root[data-theme] .signed-in .page .page-heading{margin-bottom:12px}
+:root[data-theme] .page>.panel.section:not(.task-discussion)>h2:first-child{margin-top:0}
+@media(max-width:600px){:root[data-theme] .workspace-crumbs .account-switch{flex:1 0 100%;margin:0;max-width:100%}:root[data-theme] .payroll-base{grid-template-columns:minmax(0,1fr)}:root[data-theme] .page:has(.payroll-context) :is(.panel.section,#payEditor>.panel){padding:12px}:root[data-theme] #motivationForm .payroll-rule-actions{align-items:stretch}:root[data-theme] .payroll-rule-menu{flex:1 1 100%}}
+
+:root[data-theme] .workspace-crumbs:has(.account-switch) .workspace-path>:nth-last-child(2),:root[data-theme] .workspace-crumbs:has(.account-switch) .workspace-path>[aria-current=page]{display:none}
+:root[data-theme] .page a.btn[hidden]{display:none!important}
+:root[data-theme] .report-custom-fields{border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:0}
+:root[data-theme] .report-custom-fields>summary{padding:5px 0;cursor:pointer}
+:root[data-theme] .report-custom-fields[open] #reportFields{margin:10px 0}
+:root[data-theme] .report-custom-fields #savedReport:empty{display:none}
+@media(max-width:600px){:root[data-theme] .workspace-crumbs:has(.account-switch) .workspace-path{display:none}:root[data-theme] .workspace-crumbs .account-switch{flex:1 1 100px;min-width:0;margin-left:auto}}
+/* Payroll employee workbench */
+.payroll-people{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:6px;max-height:224px;overflow:auto;padding:2px}
+.payroll-people button{text-align:left;display:flex;flex-direction:column;align-items:flex-start;min-width:0;white-space:normal;padding:9px 12px;gap:3px}
+.payroll-people button[aria-pressed=true]{border-color:#16a34a;box-shadow:inset 3px 0 #16a34a}
+.payroll-people small{font-size:11px;opacity:.8;overflow-wrap:anywhere}
+.metric-row .tier-row small{display:flex;align-items:center;gap:5px;font-size:11px;line-height:1.2;padding:5px 0;white-space:normal}
+.metric-row .tier-row input[type=checkbox]{width:16px;min-width:16px;height:16px;padding:0;margin:0}
+.adjustment-row{margin-block:8px;align-items:end}.adjustment-row button{align-self:end}
+#salaryCalc h3{margin:12px 0 6px}#salaryCalc .metric-fact small{overflow-wrap:anywhere}
+/* Motivation: readable overview, one rule open, secondary actions tucked away. */
+:root[data-theme] #motivationForm{gap:12px}
+:root[data-theme] .payroll-preset-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;max-width:650px}
+:root[data-theme] .payroll-preset-bar .lab{margin:0;min-width:0}
+:root[data-theme] #payPresetNote{margin:0;font-size:12px;line-height:1.4}
+:root[data-theme] .payroll-rules-title{font-size:15px;margin:6px 0 0}
+:root[data-theme] #metricRows{display:grid;gap:4px;min-width:0}
+:root[data-theme] #payEditor details.metric-row{display:block;margin:0;padding:0;border:1px solid var(--line);border-radius:10px;background:transparent;box-shadow:none;overflow:visible;min-width:0}
+:root[data-theme] #payEditor details.metric-row>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;min-height:48px;cursor:pointer;min-width:0;margin:0}
+:root[data-theme] #payEditor details.metric-row>summary::-webkit-details-marker{display:none}
+:root[data-theme] #payEditor details.metric-row>summary::before,:root[data-theme] #payEditor details.metric-row>summary::after{display:none}
+:root[data-theme] .metric-summary-text{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere;flex:1}
+:root[data-theme] .metric-summary-text strong{font-size:14px;font-weight:700}
+:root[data-theme] .metric-summary-text small{font-size:12px;opacity:.78;line-height:1.45}
+:root[data-theme] .metric-edit-label{flex:none;font-size:12px;font-weight:600;opacity:.85}
+:root[data-theme] .metric-edit-label::after{content:' ›';font-size:17px;display:inline-block;margin-left:4px}
+:root[data-theme] details.metric-row[open] .metric-edit-label::after{transform:rotate(90deg)}
+:root[data-theme] #payEditor details.metric-row[open]{border-color:var(--mint)}
+:root[data-theme] .metric-editor{display:grid;gap:10px;padding:12px;border-top:1px solid var(--line);min-width:0}
+:root[data-theme] .metric-row:not([open])>.metric-editor{display:none}
+:root[data-theme] .metric-editor .metric-main{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}
+:root[data-theme] .metric-editor .metric-period{max-width:230px}
+:root[data-theme] .metric-editor .tier-list{display:grid;gap:7px}
+:root[data-theme] .metric-editor .tier-row{align-items:start;gap:7px}
+:root[data-theme] .metric-editor .tier-row label{min-width:0;display:grid;gap:3px}
+:root[data-theme] .metric-editor .tier-row select{font-size:12px;min-height:29px;height:29px;padding-block:3px;min-width:0;width:100%}
+:root[data-theme] .metric-editor .tier-row input{min-height:36px}
+:root[data-theme] .metric-editor .tier-row button{min-height:36px}
+:root[data-theme] .metric-editor .tier-add{justify-self:start;min-height:34px}
+:root[data-theme] .metric-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:3px}
+:root[data-theme] .metric-footer button{font-size:12px;min-height:34px}
+:root[data-theme] #emptyRules{font-size:13px;margin:0}
+:root[data-theme] .payroll-adjustments{margin:4px 0;padding:9px 12px;border:1px solid var(--line);border-radius:10px}
+:root[data-theme] .payroll-adjustments>summary{cursor:pointer;font-weight:600}
+:root[data-theme] .payroll-adjustments[open]>.plus-grid{margin:10px 0}
+:root[data-theme] .payroll-advance{max-width:240px}
+@media(max-width:600px){:root[data-theme] .metric-editor .metric-main{grid-template-columns:1fr}:root[data-theme] .metric-editor .tier-row{gap:6px}:root[data-theme] .metric-summary-text small{font-size:11px}:root[data-theme] .metric-edit-label{font-size:11px}:root[data-theme] .payroll-preset-bar{grid-template-columns:minmax(0,1fr) auto}}
+:root[data-theme] #payMotivation[open]>summary{margin-bottom:0}
+:root[data-theme] #motivationForm{gap:8px}
+:root[data-theme] #motivationForm .payroll-rules-title{margin:4px 0 0}
+:root[data-theme] #payEditor details.metric-row>summary{padding:8px 10px;min-height:46px}
+@media(min-width:601px){:root[data-theme] #motivationForm .payroll-base{grid-template-columns:minmax(0,260px) minmax(0,240px)}}
+/* Guided motivation editor: a short decision tree, only the relevant controls. */
+:root[data-theme] #payMotivation form{max-width:920px;margin-inline:auto;display:grid;gap:12px}
+:root[data-theme] #payMotivation .payroll-preset-bar{max-width:none;grid-template-columns:minmax(0,1fr) auto}
+:root[data-theme] #payMotivation .payroll-base{grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:none}
+:root[data-theme] #payMotivation .payroll-rules-title{margin:10px 0 0;font-size:16px}
+:root[data-theme] #metricRows{gap:0;margin-top:0}
+:root[data-theme] #payEditor details.metric-row{border:0;border-bottom:1px solid var(--line);border-radius:0}
+:root[data-theme] #payEditor details.metric-row>summary{min-height:54px;padding:10px 4px;gap:12px}
+:root[data-theme] #payEditor details.metric-row[open]{border:1px solid var(--line);border-radius:12px;margin-block:6px!important;background:var(--cl-solid)}
+:root[data-theme] #payEditor details.metric-row[open]>summary{padding-inline:12px}
+:root[data-theme] .metric-summary-text strong{font-size:15px}
+:root[data-theme] .metric-summary-text small{font-size:12px;opacity:.88}
+:root[data-theme] .metric-edit-label{color:var(--mint);font-size:13px}
+:root[data-theme] .metric-editor{padding:14px;gap:12px}
+:root[data-theme] .metric-editor .metric-guide,:root[data-theme] .metric-editor .metric-help{margin:0;font-size:13px;line-height:1.5;opacity:.86}
+:root[data-theme] .metric-editor .metric-main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
+:root[data-theme] .metric-editor .metric-main:not(:has([name=metricBonus])){grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+:root[data-theme] .metric-editor :is(.metric-method,.metric-period){max-width:420px}
+:root[data-theme] .metric-editor .tier-bound{display:flex;align-items:center;gap:0;min-width:0;width:100%}
+:root[data-theme] .metric-editor .tier-bound:has(select) input{border-top-right-radius:0;border-bottom-right-radius:0;flex:1;min-width:0}
+:root[data-theme] .metric-editor .tier-bound select{width:52px;flex:0 0 52px;min-height:36px;height:36px;border-top-left-radius:0;border-bottom-left-radius:0;font-size:14px;padding-inline:6px 19px}
+:root[data-theme] .metric-editor .tier-row{align-items:end}
+:root[data-theme] .metric-editor .tier-row button{background:transparent;color:inherit;opacity:.75;border-color:var(--line)}
+:root[data-theme] .metric-editor .metric-footer{border-top:1px solid var(--line);padding-top:10px}
+:root[data-theme] .metric-editor .metric-remove{background:transparent;border:0;opacity:.72;padding-inline:0;color:inherit;box-shadow:none}
+:root[data-theme] .metric-editor .metric-close{min-width:106px}
+:root[data-theme] .metric-advanced{margin:0;padding:7px 0;border:0;background:transparent}
+:root[data-theme] .metric-advanced>summary{font-size:13px;cursor:pointer;opacity:.85}
+:root[data-theme] .metric-advanced>.lab{margin-top:8px;max-width:320px}
+:root[data-theme] .pay-rule-wizard{padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--cl-solid);display:grid;gap:12px;min-width:0}
+:root[data-theme] .pay-rule-wizard[hidden],:root[data-theme] .pay-wizard-choices[hidden],:root[data-theme] #payWizardBack[hidden]{display:none!important}
+:root[data-theme] .pay-wizard-heading{display:flex;justify-content:space-between;align-items:start;gap:12px}
+:root[data-theme] .pay-wizard-heading h3{margin:4px 0 0;font-size:19px}
+:root[data-theme] .pay-wizard-heading small{font-size:12px;opacity:.75}
+:root[data-theme] .pay-wizard-heading button,:root[data-theme] #payWizardBack{min-height:32px;font-size:12px;padding:5px 10px;box-shadow:none;background:transparent}
+:root[data-theme] #payWizardBack{justify-self:start}
+:root[data-theme] .pay-wizard-choices{display:grid;gap:6px}
+:root[data-theme] .pay-wizard-choices button{display:grid;grid-template-columns:minmax(0,1fr) 18px;gap:3px 12px;align-items:center;min-height:62px;text-align:left;padding:12px 14px;background:transparent;border:1px solid var(--line);box-shadow:none;white-space:normal;border-radius:10px;min-width:0}
+:root[data-theme] .pay-wizard-choices button::after{content:'›';grid-column:2;grid-row:1/3;justify-self:end;align-self:center;font-size:25px;opacity:.7}
+:root[data-theme] .pay-wizard-choices button strong{font-size:15px;line-height:1.3}
+:root[data-theme] .pay-wizard-choices button small{grid-column:1;font-weight:400;font-size:12px;line-height:1.4;opacity:.84}
+:root[data-theme] .pay-wizard-choices button:hover,:root[data-theme] .pay-wizard-choices button:focus-visible{border-color:var(--mint)}
+:root[data-theme] #motivationForm .payroll-rule-actions{align-items:center;margin-top:4px;gap:10px}
+:root[data-theme] #payRuleOpen{background:transparent;border:1px dashed var(--line);color:var(--mint);box-shadow:none;min-height:39px}
+:root[data-theme] #payCalculation form{gap:12px}
+:root[data-theme] #salaryCalc .pay-facts{display:grid;gap:0}
+:root[data-theme] #salaryCalc .metric-fact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center;min-width:0}
+:root[data-theme] #salaryCalc .metric-fact .lab{grid-row:1/3;max-width:340px}
+:root[data-theme] #salaryCalc .metric-fact small{font-size:12px;line-height:1.5}
+:root[data-theme] #salaryCalc .metric-earned{font-size:13px;color:var(--mint);overflow-wrap:anywhere}
+@media(max-width:640px){:root[data-theme] #payMotivation .payroll-base{grid-template-columns:1fr 1fr}:root[data-theme] .metric-editor .metric-main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}:root[data-theme] .metric-editor .metric-main:not(:has([name=metricBonus])){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}:root[data-theme] .metric-editor .metric-main .lab:first-child{grid-column:1/-1}:root[data-theme] .metric-editor .metric-main .lab:nth-child(2):last-child{grid-column:1/-1}:root[data-theme] .metric-editor .tier-bound select{flex-basis:44px;width:44px;padding-inline:4px 12px}:root[data-theme] .metric-editor .tier-row button{justify-self:end;width:36px}:root[data-theme] .pay-rule-wizard{padding:10px}:root[data-theme] #motivationForm .payroll-rule-actions{display:grid;grid-template-columns:1fr}:root[data-theme] #motivationForm .payroll-rule-actions>button{width:100%}:root[data-theme] #salaryCalc .metric-fact{grid-template-columns:1fr;gap:5px}:root[data-theme] #salaryCalc .metric-fact .lab{grid-row:auto;max-width:none}}
+:root[data-theme] .metric-editor .tier-bound select{flex-basis:100px;width:100px;padding-inline:7px 20px;font-size:12px}
+:root[data-theme] .metric-editor .metric-validation{margin:0;padding:9px 12px;border-left:3px solid #e77c6e;color:var(--ink);background:var(--cl-solid);font-size:13px;line-height:1.45}
+:root[data-theme] .metric-editor .metric-validation[hidden]{display:none!important}
+@media(max-width:640px){:root[data-theme] .metric-editor .tier-bound:has(select){display:grid;grid-template-columns:minmax(0,1fr);gap:3px}:root[data-theme] .metric-editor .tier-bound:has(select) input,:root[data-theme] .metric-editor .tier-bound select{width:100%;border-radius:8px;min-width:0}:root[data-theme] .metric-editor .tier-bound select{height:32px;min-height:32px}}
+:root[data-theme] #payWizardCancel{width:36px;min-width:36px;height:36px;min-height:36px;padding:0;font-size:22px;line-height:1;flex:0 0 36px}
+:root[data-theme] #payEditor details.metric-row[open] .metric-summary-text small{display:none}
+:root[data-theme] #payEditor details.metric-row[open]>summary{min-height:44px}
+:root[data-theme] .metric-summary-text strong{color:var(--ink)}
+@media(max-width:640px){:root[data-theme] #payEditor :is(.metric-unit_tier_all,.metric-unit_tier_progressive) .tier-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 32px;gap:5px;border-bottom:0;padding-bottom:0}:root[data-theme] #payEditor :is(.metric-unit_tier_all,.metric-unit_tier_progressive) .tier-row button{grid-column:3;width:32px;min-width:32px}:root[data-theme] #payEditor .tier-mobile-label{font-size:11px;margin-bottom:0}}
+/* 26.11.23: short motivation cards + one-action chooser + isolated editor. */
+:root[data-theme] #payEditor #metricRows{gap:8px}
+:root[data-theme] #payEditor details.metric-row,:root[data-theme] #payEditor details.metric-row[open]{border:1px solid var(--line);border-radius:12px;margin:0!important;background:transparent}
+:root[data-theme] #payEditor details.metric-row>summary,:root[data-theme] #payEditor details.metric-row[open]>summary{padding:13px 16px;min-height:65px;gap:14px}
+:root[data-theme] #payEditor details.metric-row[open] .metric-summary-text small{display:block}
+:root[data-theme] #payEditor details.metric-row .metric-edit-label{border-radius:999px;background:var(--field);padding:6px 12px;opacity:1;font-size:12px;color:var(--muted)}
+:root[data-theme] #payEditor details.metric-row .metric-edit-label::after{display:none}
+:root[data-theme] #payEditor details.metric-row>summary:hover{background:var(--field);border-radius:12px}
+:root[data-theme] #payEditor .metric-summary-text small{color:var(--muted);opacity:1;line-height:1.5}
+:root[data-theme] #payRuleOpen{border-style:solid;border-radius:999px;padding-inline:18px;color:var(--ink)}
+:root[data-theme] dialog.pay-rule-wizard:not([open]),:root[data-theme] dialog.pay-condition-dialog:not([open]){display:none!important}
+:root[data-theme] dialog.pay-rule-wizard[open],:root[data-theme] dialog.pay-condition-dialog[open]{width:min(680px,calc(100vw - 24px));padding:22px;display:block;max-height:calc(100dvh - 24px);overflow:auto;border-radius:18px}
+:root[data-theme] dialog.pay-rule-wizard::backdrop,:root[data-theme] dialog.pay-condition-dialog::backdrop{background:rgba(5,10,18,.76);backdrop-filter:blur(4px)}
+:root[data-theme] .pay-wizard-heading{gap:12px;margin-bottom:12px;align-items:start}
+:root[data-theme] .pay-wizard-heading h3,:root[data-theme] .metric-dialog-head h3{font-size:21px;line-height:1.25;margin:0 0 6px;font-weight:800}
+:root[data-theme] #payWizardStep,:root[data-theme] .metric-dialog-head p{font-size:13px;line-height:1.5;margin:0;color:var(--muted)}
+:root[data-theme] #payWizardCancel{width:auto;height:auto;min-height:32px;min-width:0;flex:none;padding:5px 12px;font-size:12px;border-radius:99px;background:var(--field);color:var(--muted);border:0}
+:root[data-theme] .pay-wizard-choices{gap:0}
+:root[data-theme] .pay-wizard-choices button{border:0;border-bottom:1px solid var(--line);border-radius:0;min-height:69px;padding:13px 7px;grid-template-columns:minmax(0,1fr) 18px;color:var(--ink)}
+:root[data-theme] .pay-wizard-choices button:last-child{border-bottom:0}
+:root[data-theme] .pay-wizard-choices button:hover,:root[data-theme] .pay-wizard-choices button:focus-visible{background:var(--field);border-radius:8px}
+:root[data-theme] .pay-wizard-choices button strong{font-size:16px;font-weight:800}
+:root[data-theme] .pay-wizard-choices button small{color:var(--muted);opacity:1;font-size:13px}
+:root[data-theme] .pay-wizard-choices button::after{content:'→';font-size:18px;color:var(--muted)}
+:root[data-theme] #payWizardBack{margin-top:10px}
+:root[data-theme] .pay-condition-dialog .metric-editor{padding:14px 0 0;border:0;gap:14px}
+:root[data-theme] .metric-dialog-head{padding:0 0 12px;border-bottom:1px solid var(--line)}
+:root[data-theme] .pay-condition-dialog .metric-main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+:root[data-theme] .pay-condition-dialog .metric-main .lab:first-child{grid-column:1/-1}
+:root[data-theme] .pay-condition-dialog .metric-footer{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}
+:root[data-theme] .pay-condition-dialog .metric-footer .metric-remove{margin-right:auto;color:var(--danger,#e77c6e)}
+:root[data-theme] .pay-condition-dialog .metric-footer .metric-remove[hidden]{display:none!important}
+:root[data-theme] .pay-condition-dialog .metric-footer .metric-close{background:var(--mint);color:var(--cl-on-accent,#0b2025);border-color:var(--mint);font-weight:700;padding-inline:22px}
+:root[data-theme] .pay-condition-dialog .metric-footer .metric-cancel{background:transparent;border-color:var(--line)}
+@media(max-width:640px){:root[data-theme] dialog.pay-rule-wizard[open],:root[data-theme] dialog.pay-condition-dialog[open]{padding:15px}:root[data-theme] #payEditor details.metric-row>summary,:root[data-theme] #payEditor details.metric-row[open]>summary{padding:10px;gap:8px}:root[data-theme] #payEditor details.metric-row .metric-edit-label{padding:5px 8px}:root[data-theme] .pay-wizard-choices button{min-height:65px;padding:10px 4px}:root[data-theme] .pay-wizard-choices button strong{font-size:15px}:root[data-theme] .pay-wizard-choices button small{font-size:12px}:root[data-theme] .pay-condition-dialog .metric-footer button{min-width:0;min-height:38px}:root[data-theme] .pay-condition-dialog .metric-footer .metric-close{padding-inline:16px}}
+/* 26.11.23b — readable numeric ranges and persistent desktop navigation */
+#desktopNavToggle{display:none}
+@media(min-width:1000px){
+ :root[data-desktop-nav-mode=full]{--side-width:var(--desktop-nav-width,235px)}
+ :root[data-desktop-nav-mode=compact]{--side-width:68px}
+ :root[data-desktop-nav-mode=hidden]{--side-width:0px}
+ :root[data-theme] .signed-in #desktopNavToggle:not([hidden]){display:grid;place-items:center;width:38px;min-width:38px;height:38px;padding:0;font-size:23px}
+ :root[data-theme] .signed-in #desktopNav{box-sizing:border-box;width:var(--side-width);padding-inline:12px;overflow-x:hidden}
+ :root[data-desktop-nav-mode=hidden] .signed-in #desktopNav{display:none}
+ :root[data-desktop-nav-mode=compact] .signed-in #desktopNav{padding-inline:6px}
+ :root[data-desktop-nav-mode=compact] #desktopNav .brand{padding:0 0 14px;justify-content:center}
+ :root[data-desktop-nav-mode=compact] #desktopNav .brand strong,:root[data-desktop-nav-mode=compact] #desktopNav .workspace-tabs .btn>span:not(.chat-nav-badge){display:none}
+ :root[data-desktop-nav-mode=compact] #desktopNav .workspace-tabs .btn{justify-content:center;padding-inline:0;position:relative}
+ :root[data-desktop-nav-mode=compact] #desktopNav .nav-icon{margin:0}
+ :root[data-desktop-nav-mode=compact] #desktopNav .chat-nav-badge{position:absolute;right:0;top:0;font-size:9px}
+ :root[data-desktop-nav-mode=compact] #desktopNav .compact-nav-group>summary{font-size:0;justify-content:center;padding:8px}
+ :root[data-desktop-nav-mode=compact] #desktopNav .compact-nav-group>summary::after{font-size:21px;content:'›';transform:none}
+ :root[data-desktop-nav-mode=compact] #desktopNav .compact-nav-links{display:none}
+ #desktopNav .desktop-nav-grip{position:fixed;left:calc(var(--side-width) - 5px);top:0;bottom:0;width:9px;cursor:ew-resize;touch-action:none;z-index:10}
+ #desktopNav .desktop-nav-grip:hover,#desktopNav .desktop-nav-grip:focus-visible{background:var(--mint);opacity:.55}
+ @media(prefers-reduced-motion:no-preference){:root:not([data-nav-dragging]) .signed-in :is(#desktopNav,body>header,main.container){transition:width .18s ease,margin-left .18s ease}}
+ :root[data-nav-dragging] {cursor:ew-resize;user-select:none}
+}
+:root[data-theme] #payEditor .metric-editor .tier-cell{min-width:0;display:grid;gap:4px}
+:root[data-theme] #payEditor .metric-editor .tier-bound{display:flex;flex-direction:column-reverse;align-items:stretch;gap:5px;min-width:0}
+:root[data-theme] #payEditor .metric-editor .tier-bound input,:root[data-theme] #payEditor .metric-editor .tier-bound select{width:100%;max-width:none;min-width:0;flex:auto;height:42px;min-height:42px;border-radius:8px;padding:8px 10px;box-sizing:border-box}
+:root[data-theme] #payEditor .metric-editor .tier-bound select{font-size:12px;padding-right:22px}
+:root[data-theme] #payEditor .metric-editor .tier-row{align-items:end}
+:root[data-theme] #payEditor .metric-editor .tier-row input{height:42px;min-height:42px}
+:root[data-theme] #payEditor .metric-rule-preview{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--field);overflow-wrap:anywhere}
+:root[data-theme] #payEditor .metric-rule-preview small{color:var(--muted);font-size:12px}
+:root[data-theme] #payEditor .metric-rule-preview p{margin:5px 0 0;line-height:1.5;font-size:14px;color:var(--ink)}
+@media(max-width:640px){:root[data-theme] #payEditor .metric-editor .tier-bound select{padding-left:5px;font-size:11px}}
+
+/* Monthly payroll worksheet */
+.monthly-pay-scroll{overflow-x:auto;max-width:100%}.monthly-pay-table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}.monthly-pay-table th,.monthly-pay-table td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line)}.monthly-pay-table th:first-child,.monthly-pay-table td:first-child,.monthly-pay-table th:last-child,.monthly-pay-table td:last-child{text-align:left}.monthly-pay-table th{color:var(--muted);font-size:12px}.monthly-pay-table tr.selected{background:var(--field)}.monthly-pay-table td:first-child button{font-weight:700;text-align:left;min-height:36px;padding:6px 10px}.monthly-pay-table tr.selected button{border-color:var(--mint);color:var(--mint)}#payEditor{scroll-margin-top:85px}#payCalculation h2{margin:0}#payCalculation>.row{flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.monthly-payroll,.monthly-payroll #payPeople,.monthly-pay-scroll{min-width:0;max-width:100%;width:100%}.monthly-payroll{overflow:hidden}.monthly-pay-scroll{display:block;contain:inline-size}
+/* Payroll center, monthly facts and drill-down */
+#payPersonPicker[hidden],#payImportPanel[hidden],#payPeoplePanel[hidden],#payMetricsPanel[hidden],#payDetailHead[hidden],#payEditor[hidden],#payEditor>[hidden]{display:none!important}
+.pay-center-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.pay-center-tabs button{flex:1;min-width:95px;font-weight:700;min-height:44px}.pay-center-tabs button[aria-pressed=true]{border-color:var(--mint);color:var(--mint);background:var(--field)}
+.pay-summary-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0 20px}.pay-summary-cards>div{display:grid;gap:5px;padding:13px;border:1px solid var(--line);border-radius:12px;min-width:0}.pay-summary-cards small,.pay-dept-list h3 small{color:var(--muted);font-size:12px}.pay-summary-cards strong{font-size:clamp(15px,2vw,24px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.pay-dept-list h3{margin:20px 0 8px}.pay-dept-list h3 small{margin-left:8px}.monthly-pay-table td:first-child button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;white-space:normal;min-width:170px}.monthly-pay-table td:first-child button small,.pay-estimate{display:block;font-size:11px;font-weight:500;color:var(--muted)}.pay-detail-head{flex-wrap:wrap;margin:9px 0;gap:8px}.pay-source-note{display:block;color:var(--muted);overflow-wrap:anywhere;font-size:12px;margin-top:4px}
+#payMetricsPanel{min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden}.pay-facts-toolbar{gap:12px;flex-wrap:wrap}.pay-facts-toolbar>div:last-child{display:grid;gap:5px}.pay-facts-toolbar h2{margin:0}.pay-facts-toolbar small{font-size:12px;color:var(--muted)}.pay-fact-dept{padding-top:14px;margin-top:14px;border-top:1px solid var(--line);min-width:0}.pay-fact-dept h3{margin:0 0 12px}.pay-fact-dept h4{margin:14px 0 4px;font-size:15px}.pay-common-row{display:grid;grid-template-columns:minmax(160px,1.1fr) minmax(90px,.4fr) minmax(200px,1.3fr);gap:10px;align-items:end;padding:11px 0;border-bottom:1px solid var(--line)}.pay-common-row>div,.pay-common-row>.lab{margin:0;min-width:0}.pay-common-row strong,.pay-common-row small{display:block;overflow-wrap:anywhere}.pay-common-row small{color:var(--muted);font-size:12px}.pay-common-toggle{display:flex;align-items:center;gap:6px;margin-top:5px;color:var(--muted);font-size:12px}.pay-common-toggle input{width:16px;min-height:16px;height:16px;accent-color:var(--mint)}.pay-common-row input:disabled{opacity:.5}.pay-common-row>.flag{grid-column:1/-1}.pay-fact-table-scroll{max-width:100%;overflow-x:auto;contain:inline-size}.pay-fact-table{border-collapse:collapse;min-width:100%;font-size:13px}.pay-fact-table th,.pay-fact-table td{padding:9px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}.pay-fact-table th{min-width:150px;max-width:230px;overflow-wrap:anywhere}.pay-fact-table thead th{font-size:12px;color:var(--muted)}.pay-fact-table th small{display:block;font-size:11px;color:var(--muted);font-weight:500;margin-top:3px}.pay-fact-table td[data-fact-cell]{min-width:145px}.pay-fact-table td input{display:block;width:100%;min-width:0;min-height:36px;box-sizing:border-box;font-size:13px;padding:6px 8px;margin:0 0 5px}.pay-fact-table input[data-ind-comment]{font-size:11px;min-height:30px}.pay-fact-table input[readonly]{opacity:.72}.pay-na{color:var(--muted);text-align:center!important}.pay-fact-table td small{font-size:11px}
+@media(max-width:640px){.pay-summary-cards{grid-template-columns:1fr 1fr}.pay-summary-cards>div:last-child{grid-column:1/-1}.pay-summary-cards>div{padding:9px}.pay-center-tabs{gap:4px}.pay-center-tabs button{font-size:12px;padding:7px;min-width:0}.pay-common-row{grid-template-columns:minmax(75px,.5fr) minmax(110px,1fr);gap:7px}.pay-common-row>div{grid-column:1/-1}.pay-common-row .lab{min-width:0}.pay-common-row input{min-width:0;width:100%}.pay-common-toggle input{width:16px}.pay-fact-table-scroll{contain:none;overflow:visible}.pay-fact-table,.pay-fact-table tbody,.pay-fact-table tr,.pay-fact-table th,.pay-fact-table td{display:block;min-width:0!important;max-width:none!important;width:100%;box-sizing:border-box}.pay-fact-table thead,.pay-fact-table .pay-na{display:none}.pay-fact-table tr{border:1px solid var(--line);border-radius:10px;margin:9px 0;padding:6px}.pay-fact-table td[data-fact-cell]::before{content:attr(data-field-label);display:block;font-weight:600;font-size:12px;margin-bottom:5px}.pay-fact-table tr td:last-child{border:0}.pay-facts-toolbar>div:last-child,.pay-facts-toolbar button{width:100%}}
+/* Monthly figures: editing and read-only earnings report are separate workspaces. */
+#payMetricReport[hidden]{display:none!important}#payMetricReport{min-width:0;max-width:100%;overflow:hidden;box-sizing:border-box}.pay-report-scroll{max-width:100%;overflow-x:auto;contain:inline-size}.pay-report-table{border-collapse:collapse;width:100%;font-size:13px}.pay-report-table th,.pay-report-table td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:11px 9px;min-width:125px}.pay-report-table th:first-child{min-width:175px}.pay-report-table td:last-child{min-width:130px}.pay-report-table th small,.pay-report-table td small{display:block;color:var(--muted);font-size:11px;line-height:1.45;overflow-wrap:anywhere}.pay-report-table td strong{display:block;margin:5px 0;font-size:15px;font-variant-numeric:tabular-nums;color:var(--mint)}.pay-report-table th button{text-align:left;white-space:normal;width:100%}.pay-report-comment{max-width:220px}.pay-fact-dept h4{margin:22px 0 8px;padding:8px 0;border-top:1px solid var(--line)}.pay-fact-table th:first-child,.pay-report-table th:first-child{position:sticky;left:0;z-index:1;background:var(--panel,var(--field))}.pay-fact-table td input[data-ind-comment]{margin-bottom:0}.pay-common-row:has([data-common-toggle]:not(:checked))>.lab{display:none}.pay-common-row:has([data-common-toggle]:not(:checked)){grid-template-columns:1fr}.pay-common-row:has([data-common-toggle]:not(:checked))>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.pay-center-tabs button{min-width:120px}
+@media(max-width:640px){.pay-center-tabs button{flex:1 1 42%;min-width:0}.pay-report-scroll{contain:none;overflow:visible}.pay-report-table,.pay-report-table tbody,.pay-report-table tr,.pay-report-table th,.pay-report-table td{display:block;width:100%;min-width:0!important;box-sizing:border-box}.pay-report-table thead,.pay-report-table .pay-na{display:none}.pay-report-table tr{border:1px solid var(--line);border-radius:10px;margin:9px 0;padding:6px}.pay-report-table td[data-report-label]::before{content:attr(data-report-label);display:block;font-weight:700;margin-bottom:4px}.pay-report-table th:first-child,.pay-fact-table th:first-child{position:static}.pay-report-table td:last-child{border:0}}
+
+/* Worksheet exchange and assignment records use each theme's working surfaces. */
+.rv-sheet-tools,.rv-history{margin-block:12px}
+.rv-sheet-tools{padding:10px 14px;background:var(--field);border:1px solid var(--line);border-radius:12px}
+.rv-sheet-tools summary,.rv-history summary{cursor:pointer;font-weight:700;padding-block:4px}
+.rv-sheet-tools input[type=file]{max-width:100%;width:100%;box-sizing:border-box}
+.rv-history ul{padding:0;margin:0;list-style:none}
+.rv-history li{padding-block:10px;border-bottom:1px solid var(--line)}
+.rv-history small,.pay-applied-rule{display:block;color:var(--muted);line-height:1.45}
+.rv-sheet-tools:focus-within,.rv-history:focus-within{border-color:var(--mint)}
+.pay-report-table td strong,.monthly-pay-table td{font-variant-numeric:tabular-nums}
+@media(max-width:600px){.rv-sheet-tools .lab{margin-top:12px}.rv-sheet-tools input{font-size:16px}}
+#root>.panel:has(.month-closing-controls){min-width:0;max-width:100%;box-sizing:border-box}
+#closingRows,.month-closing-controls>.lab{min-width:0}
+#closingRows .summary-scroll{max-width:100%;overflow-x:auto}
+
+
+/* 26.11.26 · payroll workflow, worksheet states and actionable readiness. */
+#payHistoryPanel[hidden]{display:none!important}
+.pay-step-kicker{display:block;margin:0 0 5px;color:var(--muted);font-size:11px;font-weight:750;letter-spacing:.055em;text-transform:uppercase}
+.pay-center-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:5px;background:var(--field);border:1px solid var(--line);border-radius:13px}
+:root[data-theme] .pay-center-tabs button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:44px;margin:0;padding:8px 10px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted);font-size:12px;line-height:1.25;white-space:normal;box-shadow:none}
+.pay-center-tabs button>span{display:grid;place-items:center;flex:0 0 21px;width:21px;height:21px;border:1px solid currentColor;border-radius:50%;font-size:10px;font-variant-numeric:tabular-nums;opacity:.7}
+:root[data-theme] .pay-center-tabs button[aria-pressed=true]{border-color:var(--line);background:var(--panel,var(--cl-solid));color:var(--ink);box-shadow:0 1px 4px #0001}
+.pay-center-tabs button[aria-pressed=true]>span{border-color:var(--mint);background:var(--mint);color:var(--accent-ink,var(--cl-on-accent));opacity:1}
+.pay-readiness{margin:14px 0 18px;border-block:1px solid var(--line)}
+.pay-readiness-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 9px}
+.pay-readiness-head>div{display:grid;gap:3px}.pay-readiness-head strong{font-size:15px}.pay-readiness-head small,.pay-readiness-head>span{color:var(--muted);font-size:12px}.pay-readiness-head>span{white-space:nowrap;font-variant-numeric:tabular-nums}
+.pay-readiness ul{list-style:none;padding:0;margin:0}.pay-readiness-item{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 0;border-top:1px solid var(--line)}
+.pay-readiness-item>div{display:grid;gap:3px;min-width:160px;flex:0 1 255px}.pay-readiness-item strong{font-size:13px}.pay-readiness-item small{color:var(--muted);font-size:11px;line-height:1.45}.pay-readiness-item>button,.pay-readiness-item>a{flex:0 0 auto}
+:root[data-theme] .pay-readiness-item :is(button,a.btn){min-height:32px;margin:2px 0;padding:5px 9px;font-size:11px;white-space:normal;text-align:left}
+.pay-readiness-item[data-tone=done] strong{color:var(--mint)}
+.pay-history-picker{max-width:460px;margin:12px 0 16px}.pay-record-panel{padding:12px 0;border-top:1px solid var(--line)}.pay-record-panel>summary{cursor:pointer;font-weight:750;padding:4px 0}.pay-record-panel[open]>summary{margin-bottom:12px}
+.pay-facts-actions{display:flex!important;align-items:flex-end;justify-content:flex-end;gap:7px!important;flex-wrap:wrap;max-width:520px}.pay-facts-actions [data-facts-status]{flex:1 1 190px;min-width:180px;line-height:1.4}.pay-facts-actions [data-facts-status][data-state=error]{color:var(--danger,#e77c6e)}.pay-facts-actions [data-facts-status][data-state=saved]{color:var(--muted)}
+:root[data-theme] .pay-facts-actions button{min-height:38px;margin:0;padding:7px 11px;font-size:12px}.pay-facts-actions .primary{flex:0 0 auto}
+.pay-operation-section{margin-top:16px}.pay-operation-section>h4{padding-top:0;border-top:0;margin:0 0 6px}
+.pay-fact-table td[data-fact-cell]{transition:background-color .16s ease}.pay-fact-table td[data-fact-cell]:focus-within{background:color-mix(in srgb,var(--mint) 6%,transparent)}
+.pay-fact-table :is(input[data-ind-value],input[data-ind-comment]):focus-visible{outline:2px solid var(--mint);outline-offset:1px;border-color:var(--mint);position:relative;z-index:2}
+.pay-fact-table input[data-ind-value]{font-variant-numeric:tabular-nums lining-nums;font-weight:650}
+.pay-cell-state{display:block;min-height:15px;margin-top:4px;color:var(--muted);font-size:10px;line-height:1.4;overflow-wrap:anywhere}.pay-cell-state.flag{color:var(--danger,#e77c6e)}
+.pay-fact-empty input[data-ind-value]{border-style:dashed}.pay-fact-zero .pay-cell-state{color:var(--ink)}.pay-fact-zero input[data-ind-value]{background:var(--field)}
+.pay-fact-invalid input[data-ind-value],.pay-common-row.pay-fact-invalid input[data-common-value]{border-color:var(--danger,#e77c6e);outline-color:var(--danger,#e77c6e)}
+.pay-fact-closed{opacity:.72}.pay-fact-shared .pay-cell-state{color:var(--mint)}
+.pay-na small{display:block;margin-top:4px;color:var(--muted);font-size:10px}.pay-common-row>[data-fact-state]{grid-column:2/-1;margin:0}.pay-common-row>.flag{grid-column:1/-1}
+.pay-report-table .pay-report-source{color:var(--muted)}.pay-report-table .pay-zero-reason{color:var(--muted);border-left:2px solid var(--line);padding-left:6px;margin-top:5px}.pay-report-table td[data-report-label]{font-variant-numeric:tabular-nums lining-nums}
+@media(max-width:800px){.pay-center-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:thin}.pay-center-tabs button{flex:0 0 138px!important;min-width:138px!important}.pay-readiness-item{align-items:flex-start;flex-direction:column}.pay-readiness-item>div{flex:auto}.pay-readiness-item :is(button,a.btn){max-width:100%}.pay-facts-actions{justify-content:stretch;max-width:none}.pay-facts-actions .primary{width:100%}}
+@media(max-width:640px){.pay-center-tabs{margin-inline:-4px}.pay-readiness{margin-top:10px}.pay-readiness-head{align-items:flex-start}.pay-readiness-head>span{font-size:11px}.pay-common-row>[data-fact-state]{grid-column:1/-1}.pay-operation-section{margin-top:12px}.pay-fact-table td[data-fact-cell]{padding-block:10px}.pay-cell-state{font-size:11px}.pay-history-picker{max-width:none}}
+@media(prefers-reduced-motion:reduce){.pay-fact-table td[data-fact-cell]{transition:none}}
+
+.pay-employee-section-label{margin:14px 0 8px;color:var(--muted);font-size:12px;font-weight:700}
+#payResult{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}#payResult>div:last-child{margin-top:12px}#payResult .summary-table td:last-child{font-variant-numeric:tabular-nums lining-nums;font-weight:700}
+@media(max-width:640px){#payCalculation>.row{align-items:flex-start}#payCalculation>.row h2{font-size:18px;line-height:1.3}#payResult .stat-band{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 26.11.26 · operational lists, saved task views and chat lookup. */
+.rv-catalog-tools{display:grid;grid-template-columns:minmax(220px,1fr) minmax(170px,220px) auto;gap:10px;align-items:end;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.rv-catalog-tools>.lab{margin:0;min-width:0}.rv-catalog-tools>output{padding-bottom:11px;color:var(--muted);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#rvCatalogList,#rvWorksheetList{display:grid;gap:9px;min-width:0}#rvCatalogList>.rv-cab-row,#rvWorksheetList>.rv-worksheet{margin:0}
+.rv-cab-row[hidden],.rv-worksheet[hidden],#rvCatalogEmpty[hidden],#rvWorksheetEmpty[hidden]{display:none!important}
+.rv-worksheet-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0}.rv-worksheet-overview>span{display:grid;gap:4px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:11px}.rv-worksheet-overview strong{color:var(--ink);font-size:19px;font-variant-numeric:tabular-nums}
+.rv-worksheet-find{display:flex;align-items:end;gap:12px;margin:0 0 12px}.rv-worksheet-find>.lab{flex:1;max-width:520px;margin:0}.rv-worksheet-find>output{padding-bottom:11px;color:var(--muted);font-size:12px;white-space:nowrap}
+.task-saved-views{margin:10px 0;border:1px solid var(--line);border-radius:11px;padding:0 12px;min-width:0}.task-saved-views>summary{cursor:pointer;padding:10px 0;font-size:13px;font-weight:650}.task-saved-views>summary span{color:var(--muted);font-weight:500}.task-saved-views[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10px}.task-saved-views>div{display:grid;gap:9px;padding-bottom:11px}.task-saved-views .lab{margin:0;min-width:0}.task-saved-views .row{align-items:end}.task-saved-views .row>.lab{flex:1 1 260px}.task-saved-views p{margin:0;font-size:11px;line-height:1.45}
+.task-bulk-bar{flex-wrap:wrap}.task-bulk-bar>#bulkCount{margin-right:auto}.task-bulk-choice{cursor:pointer}
+.chat-filter-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}.chat-filter-tools .chat-filter{width:100%;min-width:0;box-sizing:border-box;margin:0}.chat-filter-tools>button{min-height:38px;padding:6px 9px;font-size:11px;white-space:normal}.chat-filter-tools>button[aria-pressed=true]{border-color:var(--mint);color:var(--mint);background:var(--field)}.chat-filter-count{display:block;min-height:16px;margin:3px 2px 5px;color:var(--muted);font-size:11px}.chat-filter-count:empty{display:none}
+.chat-search-panel{display:grid;grid-template-columns:minmax(180px,1fr) auto minmax(70px,auto);gap:8px;align-items:end;padding:9px 11px;border-bottom:1px solid var(--line);background:var(--field)}.chat-search-panel[hidden]{display:none!important}.chat-search-panel>.lab{margin:0;min-width:0;font-size:11px}.chat-search-panel>button{min-height:38px;margin:0;padding:6px 10px;font-size:12px}.chat-search-panel>output{align-self:center;color:var(--muted);font-size:11px;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.rv-catalog-tools{grid-template-columns:minmax(0,1fr)}.rv-catalog-tools>output{padding:0}.rv-worksheet-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.rv-worksheet-find{align-items:stretch;flex-direction:column;gap:4px}.rv-worksheet-find>output{padding:0}.task-saved-views .row{align-items:stretch}.task-saved-views .row>button{flex:1 1 40%}.chat-search-panel{grid-template-columns:minmax(0,1fr) auto}.chat-search-panel>output{grid-column:1/-1;text-align:left;min-height:14px}.chat-filter-tools{grid-template-columns:minmax(0,1fr)}.chat-filter-tools>button{justify-self:start}}
+@media(max-width:420px){.chat-conversation-head{gap:5px}.chat-conversation-head #chatSearchToggle,.chat-conversation-head #chatManual{flex:0 0 36px;min-width:36px;padding:5px}.rv-worksheet-overview>span{padding:8px}.rv-worksheet-overview strong{font-size:17px}}
+.rv-next-step{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:12px 0;padding:13px 15px;border:1px solid color-mix(in srgb,var(--mint) 45%,var(--line));border-radius:13px;background:color-mix(in srgb,var(--mint) 7%,var(--panel,var(--cl-solid)))}.rv-next-step>div{display:grid;gap:4px;min-width:0}.rv-next-step small{color:var(--mint);font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.04em}.rv-next-step strong{font-size:15px}.rv-next-step p{margin:0;color:var(--muted);font-size:12px;line-height:1.45}.rv-next-step>a{flex:0 0 auto}
+.summary-scroll:focus-visible{outline:2px solid var(--mint);outline-offset:2px}.chat-action-icon{display:block;width:18px;height:18px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+@media(max-width:600px){.rv-next-step{align-items:stretch;flex-direction:column}.rv-next-step>a{width:100%;box-sizing:border-box;text-align:center}}
