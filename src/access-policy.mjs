@@ -6,7 +6,7 @@ export const transportKeys=['transport.edit','transport.add','transport.report']
 const transportDefaults=role=>({'transport.edit':['owner','administrator'].includes(role)?'all':['manager','deputy'].includes(role)?'department':'none','transport.add':['owner','administrator'].includes(role)?'all':role==='manager'?'department':'none','transport.report':['owner','administrator'].includes(role)?'all':role==='manager'?'department':'none'});
 export const scopedKeys=[...transportKeys,'salary.read','time.read','time.write','vacation.read','summary.read','payroll.manage','directory.read','documents.generate','documents.print','tasks.scope','payments.read','payments.write','accountable.read','accountable.write','access.manage','accounts.manage','quiz.manage','vacation.approve'];
 export const switchKeys=['library.read','reports.read'];
-const modes=new Set(['none','self','department','selected','all']);
+const modes=new Set(['none','self','department','selected','all','managed']);
 const prefix='acl:';
 const defaults=(role,grants=[])=>{
  const admin=role==='administrator'||role==='owner', deputy=role==='deputy', own=admin?'all':deputy?'department':'self', docs=admin?'all':deputy||grants.includes('documents.use')?'self':'none';
@@ -45,8 +45,9 @@ export function enforceCompanyPolicy(role,stored,managedDepartments=[],ownDepart
  const managerial=['salary.read','time.read','time.write','vacation.read','summary.read','payroll.manage','directory.read','documents.generate','documents.print','payments.read','accountable.read','accountable.write','access.manage','accounts.manage','quiz.manage','vacation.approve',...transportKeys];
  const departments=[...new Set(managedDepartments.filter(Boolean))];
  if(admin){for(const key of scopedKeys)scopes[key]='all';return {...stored,scopes,switches:{'library.read':true,'reports.read':true},actions:null,departmentScopes:{},departments:[],custom:false};}
- if(stored.delegated&&!stored.partial){return {...stored,scopes,switches,departmentScopes:{...stored.departmentScopes},custom:true};}
- const merge=base=>{if(!stored.delegated||!stored.partial)return base;const keys=new Set(stored.overrides||[]);for(const k of scopedKeys)if(keys.has(k)){base.scopes[k]=stored.scopes[k];delete base.departmentScopes[k];if(stored.scopes[k]==='selected')base.departmentScopes[k]=stored.departmentScopes[k]||[];}for(const k of switchKeys)if(keys.has(k))base.switches[k]=stored.switches[k];if(keys.has('actions'))base.actions=stored.actions;base.departments=[...new Set(Object.values(base.departmentScopes).flat())];return base;};
+ const resolveManaged=p=>{for(const k of scopedKeys)if(p.scopes[k]==='managed'){p.scopes[k]=manager&&departments.length?'selected':'none';if(p.scopes[k]==='selected')p.departmentScopes[k]=departments;else delete p.departmentScopes[k];}p.departments=[...new Set(Object.values(p.departmentScopes).flat())];return p;};
+ if(stored.delegated&&!stored.partial){return resolveManaged({...stored,scopes,switches,departmentScopes:{...stored.departmentScopes},custom:true});}
+ const merge=base=>{if(!stored.delegated||!stored.partial)return base;const keys=new Set(stored.overrides||[]);for(const k of scopedKeys)if(keys.has(k)){base.scopes[k]=stored.scopes[k];delete base.departmentScopes[k];if(stored.scopes[k]==='selected')base.departmentScopes[k]=stored.departmentScopes[k]||[];}for(const k of switchKeys)if(keys.has(k))base.switches[k]=stored.switches[k];if(keys.has('actions'))base.actions=stored.actions;base.departments=[...new Set(Object.values(base.departmentScopes).flat())];return resolveManaged(base);};
  if(manager){for(const key of managerial){scopes[key]=departments.length?'selected':(['salary.read','time.read','vacation.read','summary.read','documents.generate','documents.print'].includes(key)?'self':'none');if(departments.length)departmentScopes[key]=departments;}scopes['payments.write']='none';scopes['tasks.scope']=departments.length?'selected':'self';departmentScopes['tasks.scope']=departments;return merge({...stored,scopes,switches:{'library.read':true,'reports.read':departments.length>0},actions:Object.fromEntries(taskKeys.map(k=>[k,true])),departmentScopes,departments,custom:true});}
  for(const key of scopedKeys)scopes[key]='none';
  for(const key of ['salary.read','time.read','vacation.read','summary.read'])scopes[key]='self';
@@ -57,6 +58,20 @@ export function enforceCompanyPolicy(role,stored,managedDepartments=[],ownDepart
  // Operational transport grants remain independent of financial/HR authority.
  for(const key of transportKeys){scopes[key]=stored.scopes[key]||'none';if(scopes[key]==='selected')departmentScopes[key]=stored.departmentScopes?.[key]||stored.departments||[];}
  return merge({...stored,scopes,switches:{'library.read':!!stored.switches['library.read'],'reports.read':false},actions:stored.actions,departments:[],departmentScopes,custom:false});
+}
+// A position's module default must not veto an individually delegated scoped grant.
+// An explicit personal module denial remains a hard stop, including for inherited scopes.
+export function applyModuleScopePolicy(role,policy,entries=[]){
+ if(['owner','administrator'].includes(role))return policy;
+ const scopes={...policy.scopes},departmentScopes={...policy.departmentScopes};
+ for(const [module,keys] of [['quiz.manage',['quiz.manage']],['documents.use',['documents.generate','documents.print']]]){
+  const deny=entries.includes('acl:module:deny:'+module),allow=entries.includes('acl:module:allow:'+module),baseDeny=entries.includes('acl:base-deny:'+module);
+  for(const key of keys){
+   const personal=policy.delegated&&policy.overrides?.includes(key);
+   if(deny||baseDeny&&!allow&&!personal){scopes[key]='none';delete departmentScopes[key];}
+  }
+ }
+ return {...policy,scopes,departmentScopes,departments:[...new Set(Object.values(departmentScopes).flat())]};
 }
 export function accessMode(u,key){
  if(u.owner&&(!transportKeys.includes(key)||u.rootOwner!==false))return 'all';if(u.policy)return u.policy.scopes[key]||'none';

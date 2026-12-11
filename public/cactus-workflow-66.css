@@ -1,0 +1,27 @@
+/* Shared form geometry. Do not affect spreadsheet cells, message composers, document previews. */
+:root[data-theme] body.signed-in #root .directory-toolbar{align-items:end;gap:12px;padding:12px;margin:12px 0 16px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) auto}
+:root[data-theme] body.signed-in #root .directory-toolbar>.lab{display:grid;grid-template-rows:minmax(20px,auto) var(--cl-control,44px);align-items:end;align-content:end;gap:6px;margin:0!important;padding:0;min-width:0;line-height:20px}
+:root[data-theme] body.signed-in #root .directory-toolbar>.lab>:is(input,select,.cl-select-wrap),:root[data-theme] body.signed-in #root .directory-toolbar .cl-select-trigger{height:var(--cl-control,44px)!important;min-height:var(--cl-control,44px)!important;max-height:var(--cl-control,44px)!important;box-sizing:border-box;margin:0!important;width:100%;min-width:0;align-self:end}
+:root[data-theme] body.signed-in #root .directory-toolbar output{align-self:end;display:flex;align-items:center;min-height:var(--cl-control,44px);margin:0;white-space:normal}
+:root[data-theme] .page :is(.admin-toolbar,.staff-setup-grid,.question-meta,.plus-grid,.form-grid,.appearance-grid,.tr-directory-filters,.quiz-assign)>.lab{margin-block:0;min-width:0;align-self:end;display:grid;gap:6px;line-height:1.35}
+:root[data-theme] .page :is(.admin-toolbar,.staff-setup-grid,.question-meta,.plus-grid,.form-grid,.appearance-grid,.tr-directory-filters,.quiz-assign)>.lab>:is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=hidden]),select,.cl-select-wrap),:root[data-theme] .page :is(.admin-toolbar,.staff-setup-grid,.question-meta,.plus-grid,.form-grid,.appearance-grid,.tr-directory-filters,.quiz-assign) .cl-select-trigger{min-width:0;width:100%;margin-block:0;min-height:var(--cl-control,44px);box-sizing:border-box}
+:root[data-theme] .page :is(.directory-toolbar,.quiz-assign,.quiz-import-box,.quiz-action-row) button{margin:0}
+:root[data-theme] .page .quiz-manage-card{display:grid;gap:12px;padding:16px;border-radius:12px}
+.quiz-manage-card .row,.quiz-action-row{flex-wrap:wrap;gap:8px;align-items:center}.quiz-manage-card p{margin:4px 0 0}.quiz-assign{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}.quiz-assign details{min-width:0;margin:0}.quiz-assign summary{min-height:44px;display:flex;align-items:center;cursor:pointer}.quiz-people{max-height:220px;overflow:auto;display:grid;gap:6px;padding:6px}.quiz-assignment-note{grid-column:1/-1}.quiz-assignment-note:empty{display:none}.quiz-import-box{display:grid;gap:10px;padding:12px 0;border-block:1px solid var(--line);margin:16px 0}.quiz-import-box output:empty{display:none}.quiz-review-line{display:grid;grid-template-columns:1fr auto;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.quiz-review-line small{grid-column:1/-1;overflow-wrap:anywhere}
+/* Quiet idle light; focus remains obvious. Avoid animated shadows and geometry changes. */
+:root[data-theme][data-graphics=hd] .page :is(.directory-toolbar,.quiz-manage-card,.quiz-import-box,.employee-card){box-shadow:0 2px 8px #0002}
+:root[data-theme][data-graphics=hd] .page :is(.directory-toolbar,.quiz-manage-card,.quiz-import-box,.employee-card) :is(input,select,.cl-select-trigger):not(:focus-visible){box-shadow:none}
+:root[data-theme][data-graphics=hd] .page :is(.directory-toolbar,.quiz-manage-card,.quiz-import-box,.employee-card) button:not(:hover,:focus-visible,.primary){box-shadow:none}
+:root[data-theme][data-motion=on] .page :is(.directory-toolbar,.quiz-manage-card,.quiz-import-box,.employee-card) :is(button,input,select,.cl-select-trigger){transition:background-color .16s ease,color .16s ease,border-color .16s ease,box-shadow .16s ease;transform:none!important}
+@media(max-width:1050px){:root[data-theme] body.signed-in #root .directory-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){:root[data-theme] body.signed-in #root .directory-toolbar,.quiz-assign{grid-template-columns:minmax(0,1fr)}.quiz-action-row>button{flex:1 1 130px}.quiz-assign output{grid-column:auto}}
+:root[data-theme] .workspace-is-split .directory-toolbar{grid-template-columns:minmax(0,1fr)!important}
+@media(prefers-reduced-motion:reduce){:root[data-theme] .page :is(.directory-toolbar,.quiz-manage-card,.quiz-import-box,.employee-card) :is(button,input,select,.cl-select-trigger){transition:none!important}}
+
+:root[data-theme] body.signed-in #root .directory-toolbar>.lab>.cl-select-wrap{display:flex;align-items:stretch;padding:0!important;transform:none!important}
+:root[data-theme] body.signed-in #root .directory-toolbar>.lab>:is(input,select),:root[data-theme] body.signed-in #root .directory-toolbar .cl-select-trigger{transform:none!important;animation:none!important;translate:none!important}
+
+.quiz-import-box output{white-space:pre-line;overflow-wrap:anywhere}
+.quiz-question-footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#employeeAccess .permission-choice:has(select){display:grid;align-content:end;grid-template-rows:1fr auto;gap:6px;min-width:0}
+#employeeAccess .permission-choice select{width:100%;min-width:0}

@@ -1,5 +1,5 @@
 import {RequestError} from './core/http.mjs';
-export const RELEASE='26.12.65';
+export const RELEASE='26.12.68';
 export const SCHEMA='58';
 // Read-only, aggregate checks. No IDs, passwords, names, configuration variables or tokens returned.
 const checks=[

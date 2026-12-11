@@ -32,6 +32,13 @@ if(process.env.CACTUS_SHIFT_TEST==='1'){
    for(const grant of grants)c.prepare('INSERT INTO permission_overrides VALUES(?,?,1)').run('demo-v24-account-'+login,grant);
  }
 }
+if(process.env.CACTUS_PROFILE_GEOMETRY==='1'){
+ // Synthetic hierarchy for checking which controls each person actually sees.
+ c.exec(`UPDATE accounts SET role_key='administrator' WHERE username='deputy';
+ UPDATE accounts SET role_key='manager' WHERE username IN ('driver','controller');
+ INSERT INTO departments(id,name,active,leader_id) VALUES('logistics','Логистика',1,'demo-v24-controller');
+ UPDATE departments SET parent_id='logistics',leader_id='demo-v24-driver' WHERE id='demo-v24-dept';`);
+}
 const password=randomBytes(21).toString('base64url');for(const {username:login} of c.prepare('SELECT username FROM accounts').all()){const salt=randomBytes(18).toString('hex');c.prepare('UPDATE password_records SET salt=?,hash=? WHERE account_id=?').run(salt,pbkdf2Sync(password,salt,16000,32,'sha256').toString('hex'),'demo-v24-account-'+login);}
 const DB={prepare(query){function bind(...args){const exec=()=>{const stmt=c.prepare(query);const rows=stmt.all(...args);return{results:rows,meta:{changes:c.prepare('SELECT changes() AS n').get().n},success:true};};return{bind,exec,first:async col=>{const r=exec().results[0];return r?(col?r[col]:r):null;},all:async()=>exec(),run:async()=>exec(),raw:async()=>exec().results.map(Object.values)};}return bind()},async batch(stmts){c.exec('BEGIN');try{const out=stmts.map(x=>x.exec());c.exec('COMMIT');return out;}catch(e){c.exec('ROLLBACK');throw e;}}};
 const content={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};

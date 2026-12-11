@@ -131,7 +131,7 @@ export async function startDirectServer(options={}){
     };
     await tick();timer=setInterval(tick,60000);timer.unref();
     const address=await mf.ready;
-    console.log(JSON.stringify({event:'direct_ready',origin,listening:address.origin,release:'26.12.65',schema:'58'}));
+    console.log(JSON.stringify({event:'direct_ready',origin,listening:address.origin,release:'26.12.68',schema:'58'}));
     console.log('Synthetic login file: '+join(dataDir,'TEST_LOGIN_DIRECT.txt'));
     return {mf,db,origin,dataDir,stop,tick};
   }catch(error){await stop();throw error;}

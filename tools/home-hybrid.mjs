@@ -115,7 +115,7 @@ export async function publishBackup(worker,tunnel,secrets,launchImpl=launch){
 async function localHealth(key,fetchImpl=globalThis.fetch){
   try{
     const response=await fetchImpl('http://127.0.0.1:8791/api/health',{headers:{'X-Cactus-CDN-Key':key},signal:AbortSignal.timeout(8000)});
-    const body=await response.json();return response.status===200&&body?.ok===true&&body.release==='26.12.65'&&body.schema==='58';
+    const body=await response.json();return response.status===200&&body?.ok===true&&body.release==='26.12.68'&&body.schema==='58';
   }catch{return false;}
 }
 async function waitLocal(key,processHandle){

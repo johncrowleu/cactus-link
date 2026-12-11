@@ -1,4 +1,4 @@
-import {materialText} from './ai-materials.mjs?v=26.12.65';
+import {materialText} from './ai-materials.mjs?v=26.12.68';
 const glyph=name=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const formatAnswer=(value,esc)=>esc(value).replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>').replace(/`([^`\n]+)`/g,'<code>$1</code>');
 export async function aiChatView({api,layout,esc,alive,user},mode='chat'){

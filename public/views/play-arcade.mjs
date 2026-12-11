@@ -1,6 +1,6 @@
-import {mountTetris} from './play-tetris.mjs?v=26.12.65';
-import {mountCasino} from './play-casino.mjs?v=26.12.65';
-import {playSound} from './play-sounds.mjs?v=26.12.65';
+import {mountTetris} from './play-tetris.mjs?v=26.12.68';
+import {mountCasino} from './play-casino.mjs?v=26.12.68';
+import {playSound} from './play-sounds.mjs?v=26.12.68';
 const r=n=>{const a=new Uint32Array(1),lim=2**32-2**32%n;do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n};
 const games={mines:'Сапёр',tetris:'Тетрис',typing:'Клавиатурные гонки',wheel:'Колесо удачи',casino:'Казино'};
 export const arcadeNames=games;

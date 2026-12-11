@@ -1172,9 +1172,13 @@ async function route(req, env, user) {
     if(req.method==='GET')return json(await quizzes.list(db,user));
     if(req.method==='POST')return json(await quizzes.create(db,user,req),201);
   }
-  const quizPath=path.match(/^\/api\/quizzes\/([a-f0-9-]{36})\/(assign|play|answer)$/);
+  const quizPath=path.match(/^\/api\/quizzes\/([a-f0-9-]{36})\/(assign|play|answer|manage|revoke|review)$/);
   if(quizPath){
     const [,id,operation]=quizPath;
+    if(req.method==='GET'&&operation==='review')return json(await quizzes.review(db,user,id,req));
+    if(req.method==='GET'&&operation==='manage')return json(await quizzes.detail(db,user,id));
+    if(req.method==='POST'&&operation==='manage')return json(await quizzes.change(db,user,id,req));
+    if(req.method==='POST'&&operation==='revoke')return json(await quizzes.revoke(db,user,id,req));
     if(req.method==='GET'&&operation==='play')return json(quizzes.jobState(await quizzes.own(db,user,id)));
     if(req.method==='POST'&&operation==='assign')return json(await quizzes.assign(db,user,id,req));
     if(req.method==='POST'&&operation==='answer')return json(await quizzes.answer(db,user,id,req));

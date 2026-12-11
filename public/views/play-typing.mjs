@@ -1,5 +1,5 @@
-import {typingTexts,newTypingPlayer,typeEvents,typingStats} from '../play-engine/play-typing.mjs?v=26.12.65';
-import {playSound} from './play-sounds.mjs?v=26.12.65';
+import {typingTexts,newTypingPlayer,typeEvents,typingStats} from '../play-engine/play-typing.mjs?v=26.12.68';
+import {playSound} from './play-sounds.mjs?v=26.12.68';
 const random=n=>Math.floor(Math.random()*n);
 function nextText(user){const key='cactus-typing-seen:'+user.id;let seen=[];try{seen=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(seen))seen=[]}catch{}let free=typingTexts.map((_,i)=>i).filter(i=>!seen.includes(i));if(!free.length){seen=[];free=typingTexts.map((_,i)=>i)}const i=free[random(free.length)];try{localStorage.setItem(key,JSON.stringify([...seen,i]))}catch{}return typingTexts[i];}
 export function mountTyping(host,{alive,esc:h,user,api,match=null,level='',onBack}){

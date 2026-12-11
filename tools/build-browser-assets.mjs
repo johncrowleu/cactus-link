@@ -16,7 +16,7 @@ const paths=['src/inventory-import.mjs','package-lock.json','package.json','publ
 const sha=async p=>createHash('sha256').update(await readFile(p)).digest('hex');
 async function fingerprints(){return Object.fromEntries(await Promise.all(paths.map(async p=>[p,await sha(p)])));}
 
-// CACTUS LINK 26.12.65: make the initial page load independent of dozens of
+// CACTUS LINK 26.12.68: make the initial page load independent of dozens of
 // simultaneous HTTP/1.1 module requests. Keep readable source modules in place,
 // and bundle only the published browser entrypoint. Heavy XLSX helpers remain
 // on-demand imports, outside the startup graph.
@@ -50,8 +50,8 @@ async function buildFastStart(){
   // Only activate the optimized entry after the bundle was generated successfully.
   for(const htmlFile of ['public/index.html','public/preview.html']){
     const html=await readFile(htmlFile,'utf8');
-    const revised=html.replace(/\/app(?:-fast)?\.mjs\?v=[^"']+/g,'/app-fast.mjs?v=26.12.65').replace(/\/cactus-bundle\.css\?v=[^"']+/g,'/cactus-bundle.css?v=26.12.65');
-    if(!revised.includes('src="/app-fast.mjs?v=26.12.65"'))throw Error('Browser entry missing in '+htmlFile);
+    const revised=html.replace(/\/app(?:-fast)?\.mjs\?v=[^"']+/g,'/app-fast.mjs?v=26.12.68').replace(/\/cactus-bundle\.css\?v=[^"']+/g,'/cactus-bundle.css?v=26.12.68');
+    if(!revised.includes('src="/app-fast.mjs?v=26.12.68"'))throw Error('Browser entry missing in '+htmlFile);
     if(revised!==html)await writeFile(htmlFile,revised);
   }
   console.log(`[assets] Optimized startup: ${bundled} source modules -> 1 browser request.`);

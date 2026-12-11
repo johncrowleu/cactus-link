@@ -246,6 +246,9 @@ const worker={async scheduled(controller,env,ctx){
     if(!user||((demo||manual&&!live)&&!user.id.startsWith('demo-v24-'))) return json({error:legacyPasswords},401);
     stage=path==='/api/bootstrap'?'bootstrap.identity':'dispatch';
     const dispatch=async()=>{
+    const family=path.split('/')[2];
+    if(family==='chat'&&!user.canChat||family==='tasks'&&!user.canTasks||family==='events'&&!user.canEvents)
+      throw new RequestError(403,'Раздел недоступен.');
     if(path==='/api/academy'||path.startsWith('/api/academy/'))return await academyRoute(request,env,user);
     if(path==='/api/warehouse-space')return await warehouseSpaceRoute(request,db,user);
     if(path==='/api/presence'&&request.method==='GET')return json({ok:true});

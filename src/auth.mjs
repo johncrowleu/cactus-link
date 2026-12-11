@@ -1,5 +1,5 @@
 import {deviceLabel} from './session-management.mjs';
-import {readPolicy,enabled,enforceCompanyPolicy} from './access-policy.mjs';
+import {readPolicy,enabled,enforceCompanyPolicy,applyModuleScopePolicy} from './access-policy.mjs';
 import {verifyPasswordRecord} from './password-modern.mjs';
 import {hex,sha256} from './legacy-password.mjs';
 
@@ -25,18 +25,20 @@ function tokenFrom(request) {
 
 export function principal(row) {
   const rootOwner=row.role_key==='owner';
-  const stored=readPolicy(row.role_key,[...(row.can_documents?['documents.use']:[]),...(row.can_revision||row.leads_department?['revision.manage']:[])],JSON.parse(row.acl_entries||'[]'));
+  const entries=JSON.parse(row.acl_entries||'[]');
+  const stored=readPolicy(row.role_key,[...(row.can_documents?['documents.use']:[]),...(row.can_revision||row.leads_department?['revision.manage']:[])],entries);
   const admin=rootOwner||row.role_key==='administrator';
   const managedDepartments=row.role_key==='manager'?JSON.parse(row.managed_departments||'[]'):[];
+  const permits=key=>admin||!entries.includes('acl:module:deny:'+key)&&(entries.includes('acl:module:allow:'+key)||!entries.includes('acl:base-deny:'+key));
   const manages=row.role_key==='manager'&&managedDepartments.length>0;
-  const policy=enforceCompanyPolicy(row.role_key,stored,managedDepartments,row.department_id);
+  const policy=applyModuleScopePolicy(row.role_key,enforceCompanyPolicy(row.role_key,stored,managedDepartments,row.department_id),entries);
   return {
     id: row.employee_id,accountId:row.id,authVersion:row.auth_version,
     roleKey:row.role_key,
     leadsDepartment:manages,managedDepartments,canManageAccounts:admin||policy.scopes['accounts.manage']!=='none',canManageAccess:admin||policy.scopes['access.manage']!=='none',canTransport:true,
     name: row.display_name,
     warehouse: row.warehouse,
-    revisionWarehouses:manages?JSON.parse(row.revision_warehouses??'[]'):[],
+    revisionWarehouses:manages&&permits('revision.manage')?JSON.parse(row.revision_warehouses??'[]'):[],
     department: row.department,
     departmentId:row.department_id,
     role: admin ? 'admin' : manages ? 'manager' : 'employee',
@@ -44,15 +46,16 @@ export function principal(row) {
     hrReadAll: admin,
     owner:admin,rootOwner,
     corporateReadAll: admin,
-    canTasks: true,
-    canTasksWrite: true,
-    canCheckRevisions:row.role_key==='controller'||Boolean(row.can_check_revision),
-    canVacationRequest: true,
+    canTasks: permits('tasks.read'),
+    canTasksWrite: permits('tasks.read')&&permits('tasks.write'),
+    canCheckRevisions:permits('revision.check')&&(row.role_key==='controller'||Boolean(row.can_check_revision)),
+    canVacationRequest: permits('vacation.request_change'),
     canDocs: policy.scopes['documents.generate']!=='none'||policy.scopes['documents.print']!=='none',
     canDirectory:policy.scopes['directory.read']!=='none',
-    canEvents: admin||manages||Boolean(row.can_events),
-    canChat: true,
-    canQuiz: true,
+    canEvents: permits('events.read')&&(admin||manages||Boolean(row.can_events)),
+    canChat: permits('chat.use'),
+    canQuiz: permits('quiz.use')||policy.scopes['quiz.manage']!=='none',
+    canQuizTake: permits('quiz.use'),
     canQuizManage: admin || policy.scopes['quiz.manage']!=='none',
     theme: row.theme ?? null
   };
@@ -60,7 +63,7 @@ export function principal(row) {
 
 export const accessProjection = `
   a.id, a.employee_id, a.role_key, a.auth_version,
-  (SELECT json_group_array(permission_key) FROM permission_overrides WHERE account_id=a.id AND allowed=1 AND permission_key LIKE 'acl:%') AS acl_entries, coalesce(nullif((SELECT trim(coalesce(t.surname,'')||' '||coalesce(t.first_name,'')||' '||coalesce(t.patronymic,'')) FROM employee_personnel t WHERE t.employee_id=e.id),''),e.display_name) AS display_name, e.warehouse, e.department, e.department_id, p.theme, EXISTS(SELECT 1 FROM departments d WHERE d.active=1 AND d.leader_id=e.id) AS leads_department, EXISTS(SELECT 1 FROM transport_vehicles v WHERE v.employee_id=e.id) AS can_transport,
+  (SELECT json_group_array(permission_key) FROM permission_overrides WHERE account_id=a.id AND allowed=1 AND permission_key LIKE 'acl:%') AS acl_entries, coalesce(nullif((SELECT trim(coalesce(t.surname,'')||' '||coalesce(t.first_name,'')||' '||coalesce(t.patronymic,'')) FROM employee_personnel t WHERE t.employee_id=e.id),''),CASE WHEN lower(trim(coalesce(a.username,'')))=lower(trim(e.display_name)) THEN 'ФИО не указано' ELSE e.display_name END) AS display_name, e.warehouse, e.department, e.department_id, p.theme, EXISTS(SELECT 1 FROM departments d WHERE d.active=1 AND d.leader_id=e.id) AS leads_department, EXISTS(SELECT 1 FROM transport_vehicles v WHERE v.employee_id=e.id) AS can_transport,
   EXISTS(SELECT 1 FROM quiz_jobs j WHERE j.employee=e.id) AS has_quiz_assignment,
   coalesce((SELECT allowed FROM permission_overrides WHERE account_id=a.id AND permission_key='quiz.use'),0) AS can_quiz,
   coalesce((SELECT allowed FROM permission_overrides WHERE account_id=a.id AND permission_key='quiz.manage'),0) AS can_quiz_manage,

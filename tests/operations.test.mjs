@@ -53,6 +53,11 @@ async function good(db,path,data,as,identity=false) {
 function put(sqlite,id,name,warehouse='Учебный склад',role='employee') {
   const salt='соль-123', hash=pbkdf2Sync('Весна 42',salt,16000,32,'sha256').toString('hex');
   sqlite.prepare('INSERT INTO employees(id,display_name,warehouse,active) VALUES (?,?,?,1)').run(id,name,warehouse);
+  // The current policy derives a warehouse head's scope from the department hierarchy.
+  const departmentId='fixture-'+warehouse;
+  sqlite.prepare('INSERT OR IGNORE INTO departments(id,name,active) VALUES(?,?,1)').run(departmentId,warehouse);
+  sqlite.prepare('UPDATE employees SET department_id=?,department=? WHERE id=?').run(departmentId,warehouse,id);
+  if(role==='manager')sqlite.prepare('UPDATE departments SET leader_id=? WHERE id=?').run(id,departmentId);
   sqlite.prepare('INSERT INTO accounts(id,employee_id,email,username,role_key,active) VALUES (?,?,?,?,?,1)').run(id+'-account',id,id+'@example.com',id,role);
   sqlite.prepare("INSERT INTO password_records VALUES (?,'cl21-pbkdf2',?,16000,?)").run(id+'-account',salt,hash);
   const permissions=['chat.use','quiz.use'];
@@ -289,7 +294,7 @@ test('V24 bootstrap enforces per-employee HR scope, owner-only approval, and rev
   const privateReport=(await good(db,month,undefined,ordinary)).result;
   assert.deepEqual(privateReport.employees.map(row=>row.id),['test-worker-a']);
   assert.deepEqual(privateReport.salary.map(row=>row.cents),[1234567]);
-  assert.equal((await good(db,month,undefined,deputy)).result.salary.length,2);
+  assert.equal((await good(db,month,undefined,deputy)).result.salary.length,0); // senior sees own salary only
   assert.equal((await call(db,'/hr/time',{employeeId:'test-worker-b',day:'2026-11-30',minutes:480,note:''},deputy)).status,403);
   await good(db,'/hr/time',{employeeId:'test-worker-b',day:'2026-11-30',minutes:480,note:''},owner);
   assert.equal((await good(db,month,undefined,ordinary)).result.time.length,0);
@@ -428,7 +433,8 @@ test('vacation transfer is applied only by owner and preserves the previous reco
   const sign=async email=>(await good(db,'/login',{email,password:'Весна 42'})).cookie;
   const [owner,deputy,a,b]=await Promise.all(['owner','deputy','test-worker-a','test-worker-b'].map(sign));
   const req={starts:'2026-11-20',ends:'2026-11-24',reason:'График'};
-  assert.equal((await call(db,'/hr/vacations',req,b)).status,403);
+  assert.equal((await call(db,'/hr/vacations',req,b)).status,201); // employee may request own leave
+  assert.equal((await call(db,'/hr/vacations',{...req,employeeId:'test-worker-a'},b)).status,403);
   assert.equal((await call(db,'/hr/vacations',{...req,employeeId:'test-worker-b'},a)).status,403);
   const original=(await good(db,'/hr/vacations',req,a)).result.id;
   await good(db,'/hr/vacations/'+original,{status:'approved'},owner);
@@ -441,7 +447,7 @@ test('vacation transfer is applied only by owner and preserves the previous reco
   assert.equal(rows.find(row=>row.id===original).status,'cancelled');
   assert.equal(rows.find(row=>row.id===replacement).status,'approved');
   assert.equal(rows.find(row=>row.id===replacement).decision_note,'Согласовано');
-  assert.equal((await good(db,'/hr?month=2026-11',undefined,b)).result.vacations.length,0);
+  assert.ok((await good(db,'/hr?month=2026-11',undefined,b)).result.vacations.every(row=>row.employee_id==='test-worker-b'));
   assert.ok((await good(db,'/notifications',undefined,a)).result.items.some(row=>row.key==='decision:'+replacement+':approved'));
 });
 
@@ -459,7 +465,7 @@ test('employee enrollment, one-time reset, role management and session revocatio
   const person=(await good(db,'/directory/employees',{
     name:'Новый тестовый сотрудник',email:'new-worker@example.invalid',warehouse:'Учебный склад',departmentId:child
   },owner)).result.id;
-  assert.ok(!(await good(db,'/directory',undefined,deputy)).result.employees.some(e=>e.email));
+  assert.equal((await call(db,'/directory',undefined,deputy)).status,403);
   const path='/directory/employees/'+person;
   assert.equal((await call(db,path+'/access',{role:'owner',active:true,permissions:[]},owner)).status,422);
   await good(db,path+'/access',{role:'operator',active:true,permissions:['tasks.read']},owner);
@@ -616,9 +622,11 @@ test('Calendar preserves marks and monthly salary components, with scoped deputy
   sqlite.exec("INSERT INTO salary_history VALUES ('other-warehouse','2028-02',77777,20000,57777), ('test-worker-a','2028-02',55000,45000,10000)");
   await good(db,'/hr/time',data,owner);
   const local=(await good(db,date,undefined,deputy)).result;
-  assert.equal(local.time[0].mark,'Б');
-  assert.equal(local.salary.length,1);
-  assert.equal(local.salary[0].payout_cents,10000);
+  assert.deepEqual(local.time,[]);
+  assert.equal(local.salary.length,0);
+  const all=(await good(db,date,undefined,owner)).result;
+  assert.equal(all.time.find(x=>x.employee_id==='test-worker-a').mark,'Б');
+  assert.equal(all.salary.find(x=>x.employee_id==='test-worker-a').payout_cents,10000);
   assert.equal((await call(db,'/hr/lock',lock(true),deputy)).status,403);
   await good(db,'/hr/lock',lock(true),owner);
   assert.equal((await call(db,'/hr/time',{...data,remove:true},owner)).status,409);
@@ -821,7 +829,7 @@ test('Personal fields survive storage and can only be read by owner or the emplo
   assert.equal(profile.birthday,personnel.birthday);
   assert.equal(profile.position_title,personnel.position_title);
   assert.equal((await good(db,'/profile',undefined,peer)).result.phone,null);
-  assert.equal((await good(db,'/directory',undefined,deputy)).result.employees.find(x=>x.id===core.id).phone,undefined);
+  assert.equal((await call(db,'/directory',undefined,deputy)).status,403);
   assert.equal((await good(db,'/directory',undefined,owner)).result.employees.find(x=>x.id===core.id).probation_months,3);
   sqlite.close();
 });
@@ -915,7 +923,7 @@ test('Native preparation of 100000 positions: resumable batches, no truncated ro
 });
 
 test('Address mode uses department IDs, separate physical cells, address-aware extra items and final fact',async()=>{
- const {db,sqlite}=database();sqlite.exec("INSERT INTO departments(id,name,active) VALUES ('dept-a','Учебный склад',1),('dept-b','Другой отдел',1),('dept-old','Архив',0); UPDATE employees SET department_id='dept-a'");put(sqlite,'wrong-dept','Чужой отдел');sqlite.exec("UPDATE employees SET department_id='dept-b' WHERE id='wrong-dept'");
+ const {db,sqlite}=database();sqlite.exec("UPDATE departments SET name='Исходное подразделение' WHERE id='fixture-Учебный склад'; INSERT INTO departments(id,name,active) VALUES ('dept-a','Учебный склад',1),('dept-b','Другой отдел',1),('dept-old','Архив',0); UPDATE employees SET department_id='dept-a'; UPDATE departments SET leader_id='test-manager' WHERE id='dept-a'; UPDATE departments SET leader_id=NULL WHERE id='fixture-Учебный склад'");put(sqlite,'wrong-dept','Чужой отдел');sqlite.exec("UPDATE employees SET department_id='dept-b' WHERE id='wrong-dept'");
  const admin=(await good(db,'/login',{email:'test-manager',password:'Весна 42'})).cookie,a=(await good(db,'/login',{email:'test-worker-a',password:'Весна 42'})).cookie,b=(await good(db,'/login',{email:'test-worker-b',password:'Весна 42'})).cookie;
  assert.deepEqual((await good(db,'/revisions/departments',undefined,admin)).result.map(x=>x.id),['dept-a']);assert.equal((await call(db,'/revisions/native',{title:'x',departmentId:'dept-b'},admin)).status,403);assert.equal((await call(db,'/revisions/native',{title:'x',departmentId:'dept-old'},admin)).status,422);
  const {id}=(await good(db,'/revisions/native',{title:'Ячейки',departmentId:'dept-a',addressEnabled:true},admin)).result,base='/revisions/'+id,prep=base+'/prep';const w=(await good(db,prep+'/warehouse',{name:'Основной'},admin)).result.id;
@@ -1295,7 +1303,7 @@ test('Owner can assign tests across departments and to staff not yet activated; 
  sqlite.exec("DELETE FROM permission_overrides WHERE account_id='other-worker-account' AND permission_key='quiz.use'; INSERT INTO employees(id,display_name,warehouse,active) VALUES ('future-worker','Без аккаунта','Другой склад',1),('dismissed-worker','Уволен','Другой склад',0)");
  const login=async name=>(await good(db,'/login',{email:name,password:'Весна 42'})).cookie;
  const owner=await login('test-owner'),manager=await login('test-manager'),other=await login('other-worker');
- assert.equal((await call(db,'/quizzes',undefined,other)).status,403);
+ const initial=(await good(db,'/quizzes',undefined,other)).result;assert.deepEqual(initial.assigned,[]);assert.equal(initial.manages,false);assert.deepEqual(initial.tests,[]);
  const payload={title:'Проверка',questions:[{type:'single',title:'Вопрос',points:1,options:['А','Б'],correct:[1]}]};
  const quiz=(await good(db,'/quizzes',payload,owner)).result.id;
  const staff=(await good(db,'/quizzes',undefined,owner)).result.staff;

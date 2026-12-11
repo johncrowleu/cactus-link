@@ -24,8 +24,11 @@ function cactusQuizValidateTest_(raw){
   var questions=Array.isArray(raw.questions)?raw.questions:[];
   if(questions.length<1||questions.length>100)throw new Error('В тесте должно быть 1–100 вопросов.');
   var checked=questions.map(cactusQuizQuestionValidation_);
-  if(JSON.stringify(checked).length>40000)throw new Error('Тест слишком большой: раздели его на два теста.');
-  return {title:title,description:description,questions:checked};
+  if(new TextEncoder().encode(JSON.stringify(checked)).length>400000)throw new Error('Тест слишком большой: раздели его на два теста.');
+  const passPercent=raw.passPercent??0, attempts=raw.attempts??1, required=raw.required??true;
+  if(!Number.isInteger(passPercent)||passPercent<0||passPercent>100)throw Error('Проходной балл указывается в процентах от 0 до 100.');
+  if(!Number.isInteger(attempts)||attempts<1||attempts>10||typeof required!=='boolean')throw Error('Проверь обязательность и число попыток (1–10).');
+  return {title,description,questions:checked,passPercent,attempts,required};
 }
 
 function cactusQuizMax_(test){return (test.questions||[]).reduce(function(sum,q){return sum+Number(q.points||0);},0);}
@@ -68,22 +71,23 @@ function quizService({text,fail,first,all,stmt,now,body,manager}){
   const staffScope=(u,col)=>u.role==='admin'?{sql:'1',args:[]}:Array.isArray(u.managedDepartments)?employeeScope(u,u.policy?'quiz.manage':'directory.read',col):{sql:`${col} IN (SELECT id FROM employees WHERE warehouse=?)`,args:[u.warehouse]};
   const resourceScope=(u,col)=>{const s=staffScope(u,col);return {sql:`(${col}=? OR ${s.sql})`,args:[u.id,...s.args]};};
   function parsed(raw) {return JSON.parse(raw);}
+  const revision=async raw=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw))),n=>n.toString(16).padStart(2,'0')).join('');
   function jobState(row){
     const test=parsed(row.test);
     const current={test,answers:parsed(row.answers),status:row.status,started:row.started};
     const index=cactusQuizCurrentIndex_(current), question=test.questions[index];
     return {id:row.id,title:test.title,description:test.description,status:row.status,score:row.score,max:row.max_score,version:row.version,
-      index,total:test.questions.length,question:question?{title:question.title,type:question.type,options:['text','number'].includes(question.type)?[]:question.options,points:question.points,answer:current.answers[index]??null,
+      attempt:(current.answers.history||[]).length+1,attempts:test.attempts??1,passPercent:test.passPercent??0,required:test.required??true,index,total:test.questions.length,question:question?{title:question.title,type:question.type,options:['text','number'].includes(question.type)?[]:question.options,points:question.points,answer:current.answers[index]??null,
         order:question.type==='order'?cactusQuizShuffle_(question.options.length,row.id+':'+index):null}:null};
   }
   async function list(db,user){
-    const assigned=await all(db,'SELECT * FROM quiz_jobs WHERE employee=? ORDER BY assigned DESC LIMIT 150',user.id);
+    const assigned=user.canQuizTake===false?[]:await all(db,'SELECT * FROM quiz_jobs WHERE employee=? ORDER BY assigned DESC LIMIT 150',user.id);
     const manages=user.canQuizManage,s=staffScope(user,'j.employee'),r=resourceScope(user,'q.owner'),staffRights=staffScope(user,'e.id');
     const tests=manages?await all(db,`SELECT q.id,q.warehouse,q.payload,count(j.id) AS assigned,
       sum(CASE WHEN j.status='Завершён' THEN 1 ELSE 0 END) AS done FROM quizzes q
       LEFT JOIN quiz_jobs j ON j.quiz_id=q.id AND ${s.sql} WHERE ${r.sql} GROUP BY q.id ORDER BY q.created DESC LIMIT 150`,...s.args,...r.args):[];
-    if(manages)for(const t of tests){t.title=parsed(t.payload).title;delete t.payload;}
-    const staff=manages?await all(db,`SELECT e.id,coalesce(nullif((SELECT trim(coalesce(t.surname,'')||' '||coalesce(t.first_name,'')||' '||coalesce(t.patronymic,'')) FROM employee_personnel t WHERE t.employee_id=e.id),''),e.display_name) AS name,e.warehouse,e.department,
+    if(manages)for(const t of tests){const payload=parsed(t.payload);t.title=payload.title;t.archived=!!payload.archived;t.questions=payload.questions.length;delete t.payload;}
+    const staff=manages?await all(db,`SELECT e.id,coalesce(nullif((SELECT trim(coalesce(t.surname,'')||' '||coalesce(t.first_name,'')||' '||coalesce(t.patronymic,'')) FROM employee_personnel t WHERE t.employee_id=e.id),''),e.display_name) AS name,e.warehouse,e.department,e.department_id,
       EXISTS(SELECT 1 FROM accounts a JOIN password_records p ON p.account_id=a.id WHERE a.employee_id=e.id AND a.active=1) AS has_access
       FROM employees e WHERE e.active=1 AND ${staffRights.sql} ORDER BY e.department,name,e.id`,...staffRights.args):[];
     return {assigned:assigned.map(jobState),tests,staff,manages};
@@ -97,19 +101,41 @@ function quizService({text,fail,first,all,stmt,now,body,manager}){
     await stmt(db,'INSERT INTO quizzes VALUES (?,?,?,?,?)',id,warehouse,user.id,JSON.stringify(quiz),now()).run();
     return {id};
   }
-  async function assign(db,user,id,req){
+  async function managedQuiz(db,user,id){
+    if(!user.canQuizManage)fail(403,'Управление тестами недоступно.');
     const r=resourceScope(user,'q.owner');
     const q=await first(db,`SELECT q.* FROM quizzes q WHERE q.id=? AND ${r.sql}`,id,...r.args);
-    if(!q||!user.canQuizManage)fail(404,'Тест недоступен.');
-    const d=await body(req), employee=text(d.employee,'сотрудник',128);
-    const s=staffScope(user,'id');
-    const emp=await first(db,`SELECT id FROM employees WHERE id=? AND active=1 AND ${s.sql}`,employee,...s.args);
-    if(!emp)fail(422,'Сотрудник недоступен для назначения.');
-    const saved=await stmt(db,`INSERT INTO quiz_jobs (id,quiz_id,employee,test,answers,status,score,max_score,assigned)
-      VALUES (?,?,?,?,?,'Назначен',0,?,?) ON CONFLICT(quiz_id,employee) DO NOTHING RETURNING id`,crypto.randomUUID(),id,emp.id,q.payload,'{}',cactusQuizMax_(parsed(q.payload)),now()).first();
-    return {ok:true,duplicate:!saved};
+    if(!q)fail(404,'Тест недоступен.');return q;
+  }
+  async function detail(db,user,id){const q=await managedQuiz(db,user,id);const s=staffScope(user,'j.employee');const jobs=await all(db,`SELECT j.id,j.employee,e.display_name AS name,j.status,j.score,j.max_score AS max,j.assigned,j.started,j.completed,json_array_length(j.answers,'$.history') AS previousAttempts FROM quiz_jobs j JOIN employees e ON e.id=j.employee WHERE j.quiz_id=? AND ${s.sql} ORDER BY e.display_name`,id,...s.args);return {id,test:parsed(q.payload),revision:await revision(q.payload),results:jobs};}
+  async function review(db,user,id,req){await managedQuiz(db,user,id);const job=new URL(req.url).searchParams.get('job')||'',s=staffScope(user,'j.employee');const r=await first(db,`SELECT j.test,j.answers,j.status FROM quiz_jobs j WHERE j.id=? AND j.quiz_id=? AND ${s.sql}`,job,id,...s.args);if(!r)fail(404,'Результат недоступен.');const current=parsed(r.answers),history=current.history||[],attempt=Number(new URL(req.url).searchParams.get('attempt')??history.length+1);
+    const answers=attempt===history.length+1&&r.status==='Завершён'?current:history[attempt-1]?.answers;
+    if(!Number.isInteger(attempt)||attempt<1||!answers)fail(404,'Завершённая попытка недоступна.');
+    return {review:parsed(r.test).questions.map((question,i)=>({title:question.title,points:question.points,options:question.options,correct:question.correct,answer:answers[i],earned:cactusQuizCalculate_({questions:[question]},{0:answers[i]}).score}))};}
+  async function change(db,user,id,req){const q=await managedQuiz(db,user,id),d=await body(req),previous=parsed(q.payload);let next;
+    if(d.action==='archive'||d.action==='restore')next={...previous,archived:d.action==='archive'};
+    else if(d.action==='delete'){const deleted=await stmt(db,`DELETE FROM quizzes WHERE id=? AND payload=? AND NOT EXISTS(SELECT 1 FROM quiz_jobs WHERE quiz_id=?) AND NOT EXISTS(SELECT 1 FROM academy_courses c,json_each(c.draft,'$.blocks') b WHERE json_extract(b.value,'$.quizId')=?) RETURNING id`,id,q.payload,id,id).first();if(!deleted)fail(409,'Есть назначения или история. Архивируй тест вместо удаления.');return {ok:true};}
+    else if(d.action==='duplicate'){const copy={...previous,title:previous.title.slice(0,142)+' (копия)'};delete copy.archived;const newId=crypto.randomUUID();await stmt(db,'INSERT INTO quizzes VALUES (?,?,?,?,?)',newId,user.warehouse,user.id,JSON.stringify(copy),now()).run();return {id:newId};}
+    else if(d.action==='edit'){if(previous.archived)fail(409,'Сначала восстанови тест из архива.');if(d.revision!==await revision(q.payload))fail(409,'Тест уже изменился. Открой его заново.');try{next=cactusQuizValidateTest_(d);}catch(e){fail(422,e.message);}}
+    else fail(422,'Неизвестное действие.');
+    const saved=await stmt(db,'UPDATE quizzes SET payload=? WHERE id=? AND payload=? RETURNING id',JSON.stringify(next),id,q.payload).first();if(!saved)fail(409,'Тест уже изменился. Открой его заново.');return {ok:true};
+  }
+  async function revoke(db,user,id,req){await managedQuiz(db,user,id);const d=await body(req),s=staffScope(user,'employee');const job=text(d.job,'назначение',128);const saved=await stmt(db,`DELETE FROM quiz_jobs WHERE id=? AND quiz_id=? AND status='Назначен' AND started IS NULL AND ${s.sql} RETURNING id`,job,id,...s.args).first();if(!saved)fail(409,'Можно отозвать только ещё не начатое доступное назначение.');return {ok:true};}
+  async function assign(db,user,id,req){
+    const q=await managedQuiz(db,user,id);if(parsed(q.payload).archived)fail(409,'Тест в архиве.');
+    const d=await body(req), ids=Array.isArray(d.employees)?[...new Set(d.employees)]:[d.employee];
+    if(!ids.length||ids.length>250||ids.some(x=>typeof x!=='string'||!x||x.length>128))fail(422,'Выбери от 1 до 250 сотрудников.');
+    const s=staffScope(user,'e.id');const staff=await all(db,`SELECT e.id FROM employees e JOIN json_each(?) j ON e.id=j.value WHERE e.active=1 AND ${s.sql}`,JSON.stringify(ids),...s.args);
+    if(staff.length!==ids.length)fail(422,'Сотрудник недоступен для назначения.');
+    const jobs=ids.map(employee=>({employee,id:crypto.randomUUID()}));
+    const saved=await all(db,`INSERT INTO quiz_jobs (id,quiz_id,employee,test,answers,status,score,max_score,assigned)
+      SELECT json_extract(j.value,'$.id'),?,json_extract(j.value,'$.employee'),?,'{}','Назначен',0,?,? FROM json_each(?) j WHERE EXISTS(SELECT 1 FROM quizzes WHERE id=? AND payload=?) ON CONFLICT(quiz_id,employee) DO NOTHING RETURNING id`,id,q.payload,cactusQuizMax_(parsed(q.payload)),now(),JSON.stringify(jobs),id,q.payload);
+    if(!saved.length&&!await first(db,'SELECT 1 FROM quizzes WHERE id=? AND payload=?',id,q.payload))
+      fail(409,'Тест изменился. Обнови список и повтори назначение.');
+    return {ok:true,duplicate:saved.length===0,assigned:saved.length,skipped:ids.length-saved.length};
   }
   async function own(db,user,id){
+    if(user.canQuizTake===false)fail(403,'Прохождение тестов недоступно.');
     const job=await first(db,'SELECT * FROM quiz_jobs WHERE id=? AND employee=?',id,user.id);
     if(!job)fail(404,'Тест не назначен этому сотруднику.');
     return job;
@@ -118,6 +144,14 @@ function quizService({text,fail,first,all,stmt,now,body,manager}){
     const record=await own(db,user,id);
     const input=await body(req);
     if(input.version!==record.version)fail(409,'Ответ уже изменился. Обнови тест.');
+    if(input.action==='retry'){
+      const test=parsed(record.test),{history=[],...answers}=parsed(record.answers);
+      if(record.status!=='Завершён'||history.length+1>=(test.attempts??1))fail(409,'Попытки исчерпаны.');
+      const entry={answers,score:record.score,completed:record.completed,started:record.started};
+      const next=await stmt(db,`UPDATE quiz_jobs SET answers=?,status='В процессе',score=0,started=?,completed=NULL,version=version+1 WHERE id=? AND version=? AND employee=? RETURNING *`,JSON.stringify({history:[...history,entry]}),now(),id,record.version,user.id).first();
+      if(!next)fail(409,'Попытка уже изменена.');
+      return jobState(next);
+    }
     if(!Number.isInteger(input.index)||(input.action==='pick'&&!Number.isInteger(input.option)))fail(422,'Укажи номер вопроса и вариант ответа.');
     const job={test:parsed(record.test),answers:parsed(record.answers),status:record.status,started:record.started||null,completed:null,score:record.score,max:record.max_score};
     if(!job.test.questions[cactusQuizCurrentIndex_(job)])fail(409,'Тест уже завершён.');
@@ -128,7 +162,7 @@ function quizService({text,fail,first,all,stmt,now,body,manager}){
     if(!changed)fail(409,'Ответ уже изменился. Обнови тест.');
     return jobState(changed);
   }
-  return {list,create,assign,own,answer,jobState};
+  return {list,create,assign,own,answer,jobState,detail,change,revoke,review};
 }
 export {quizService};
 export {cactusQuizValidateTest_,cactusQuizCurrentIndex_,cactusQuizAnswerMove_,cactusQuizMax_,cactusQuizShuffle_};
