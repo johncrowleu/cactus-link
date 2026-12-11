@@ -1,6 +1,8 @@
+import {taskKeys} from './task-access.mjs';
+import {profileMarker,profileEntries,reconcilePosition,actionDefaults,personalActionModes} from './position-access.mjs';
 import {normalizeSchedule} from './domain/department-schedule.mjs';
 import {accountScope} from './login-locks.mjs';
-import {readPolicy,encodePolicy,employeeScope,enabled,enforceCompanyPolicy,scopedKeys,switchKeys} from './access-policy.mjs';
+import {readPolicy,encodePolicy,employeeScope,enabled,enforceCompanyPolicy,applyModuleScopePolicy,scopedKeys,switchKeys} from './access-policy.mjs';
 import {RequestError} from './core/http.mjs';
 import {hex,sha256} from './legacy-password.mjs';
 import {modernPassword,newPasswordRecord,verifyPasswordRecord} from './password-modern.mjs';
@@ -98,10 +100,10 @@ export async function directory(db,user){
 export async function writeEmployee(db,user,input){
   ownerOnly(user);
   const item=accountInput(input), details=input.personnel?normalizePersonnel(input.personnel):null;
-  let profile=null,profileEntries=[],selectedPosition=null;
-  if(input.positionId){selectedPosition=await bind(db,'SELECT id,title,genitive FROM position_catalog WHERE id=? AND active=1',id(input.positionId)).first();if(!selectedPosition||!details)throw new RequestError(422,'Выбери действующую должность.');details[3]=selectedPosition.title;item.position=selectedPosition.genitive;}
-  if(input.applyPositionProfile===true){if(!input.positionId||!details)throw new RequestError(422,'Выбери должность из каталога.');profile=await bind(db,`SELECT p.title,p.genitive,r.* FROM position_catalog p JOIN role_presets r ON r.id=p.role_preset_id WHERE p.id=? AND p.active=1 AND r.active=1`,id(input.positionId)).first();if(!profile)throw new RequestError(422,'У должности нет действующего профиля прав.');if(profile.base_role==='administrator'||profile.base_role==='owner'||!roles.has(profile.base_role))throw new RequestError(403,'Недопустимый профиль.');details[3]=profile.title;item.position=profile.genitive;const permissions=JSON.parse(profile.permissions_json);profileEntries=[...permissions,...(profile.policy_json?(await encodePolicy(db,JSON.parse(profile.policy_json))).filter(x=>x!=='acl:delegation:v1'||JSON.parse(profile.policy_json).delegated===true):[])];}
-  const profileJobs=(accountId,employeeId)=>profile?[bind(db,"DELETE FROM permission_overrides WHERE account_id=? AND (permission_key LIKE 'acl:%' OR permission_key IN (SELECT value FROM json_each(?)))",accountId,JSON.stringify([...grants])),bind(db,'INSERT INTO permission_overrides SELECT ?,value,1 FROM json_each(?)',accountId,JSON.stringify([...new Set(profileEntries)])),bind(db,'UPDATE account_invites SET used_at=? WHERE account_id=? AND used_at IS NULL',Date.now(),accountId),bind(db,'INSERT INTO audit_events(id,actor_id,event_type,entity_id,created_at,detail_json) VALUES(?,?,?,?,?,?)',crypto.randomUUID(),user.id,'employee.access',employeeId,Date.now(),JSON.stringify({presetId:profile.id,source:'position'}))]:[];
+  let profile=null,profileValues=[],selectedPosition=null;
+  if(input.positionId){selectedPosition=await bind(db,'SELECT id,title,genitive,role_preset_id FROM position_catalog WHERE id=? AND active=1',id(input.positionId)).first();if(!selectedPosition||!details)throw new RequestError(422,'Выбери действующую должность.');details[3]=selectedPosition.title;item.position=selectedPosition.genitive;}
+  if(input.applyPositionProfile===true||(!input.id&&selectedPosition?.role_preset_id&&input.applyPositionProfile!==false)){if(!input.positionId||!details)throw new RequestError(422,'Выбери должность из каталога.');profile=await bind(db,`SELECT p.title,p.genitive,r.* FROM position_catalog p JOIN role_presets r ON r.id=p.role_preset_id WHERE p.id=? AND p.active=1 AND r.active=1`,id(input.positionId)).first();if(!profile)throw new RequestError(422,'У должности нет действующего профиля прав.');if(profile.base_role==='administrator'||profile.base_role==='owner'||!roles.has(profile.base_role))throw new RequestError(403,'Недопустимый профиль.');details[3]=profile.title;item.position=profile.genitive;profileValues=[profileMarker,...await profileEntries(db,profile)];}
+  const profileJobs=(accountId,employeeId)=>profile?[bind(db,"DELETE FROM permission_overrides WHERE account_id=? AND (permission_key LIKE 'acl:%' OR permission_key IN (SELECT value FROM json_each(?)))",accountId,JSON.stringify([...grants])),bind(db,'INSERT INTO permission_overrides SELECT ?,value,1 FROM json_each(?)',accountId,JSON.stringify([...new Set(profileValues)])),bind(db,'UPDATE account_invites SET used_at=? WHERE account_id=? AND used_at IS NULL',Date.now(),accountId),bind(db,'INSERT INTO audit_events(id,actor_id,event_type,entity_id,created_at,detail_json) VALUES(?,?,?,?,?,?)',crypto.randomUUID(),user.id,'employee.access',employeeId,Date.now(),JSON.stringify({presetId:profile.id,source:'position'}))]:[];
   if(item.departmentId&&!await bind(db,'SELECT id FROM departments WHERE id=? AND active=1',item.departmentId).first()){
     throw new RequestError(422,'Подразделение недоступно.');
   }
@@ -111,10 +113,11 @@ export async function writeEmployee(db,user,input){
   const personnelName=details?details.slice(0,3).filter(Boolean).join(' '):'';
   const employeeName=personnelName||item.name;
   if(existing){
-    const accessible=await bind(db,`SELECT a.id AS accountId,a.username,a.role_key,a.auth_version,e.active,e.position_catalog_id,(SELECT position_title FROM employee_personnel WHERE employee_id=e.id) AS position_title FROM employees e LEFT JOIN accounts a ON a.employee_id=e.id
+    const accessible=await bind(db,`SELECT a.id AS accountId,a.username,a.role_key,a.role_preset_id,a.auth_version,e.department_id,e.active,e.position_catalog_id,(SELECT position_title FROM employee_personnel WHERE employee_id=e.id) AS position_title FROM employees e LEFT JOIN accounts a ON a.employee_id=e.id
       WHERE e.id=? AND (a.role_key IS NULL OR a.role_key<>'owner')`,existing).first();
     if(!accessible)throw new RequestError(404,'Сотрудник недоступен для редактирования.');
     if(existing!==user.id)guardAdministrator(user,accessible.role_key);if(profile&&(existing===user.id||accessible.role_key==='administrator'&&!user.rootOwner))throw new RequestError(403,'Нельзя изменить этот профиль доступа.');if(profile&&accessible.accountId&&input.accessVersion!==accessible.auth_version)throw new RequestError(409,'Права уже изменились. Открой карточку заново.');
+    if(profile&&input.preservePersonal===true&&accessible.accountId&&accessible.role_preset_id){const prior=await bind(db,'SELECT * FROM role_presets WHERE id=?',accessible.role_preset_id).first();if(prior&&prior.base_role===accessible.role_key){const old=(await bind(db,'SELECT permission_key FROM permission_overrides WHERE account_id=? AND allowed=1',accessible.accountId).all()).results.map(x=>x.permission_key);const managed=(await bind(db,`WITH RECURSIVE tree(id) AS (SELECT id FROM departments WHERE active=1 AND leader_id=? UNION SELECT d.id FROM departments d JOIN tree t ON t.id=d.parent_id WHERE d.active=1) SELECT id FROM tree`,existing).all()).results.map(x=>x.id);profileValues=reconcilePosition({oldRole:accessible.role_key,oldEntries:old,priorRole:prior.base_role,priorEntries:await profileEntries(db,prior),nextRole:profile.base_role,nextEntries:profileValues,managed,department:accessible.department_id});}}
     const nextUsername=item.username===undefined?accessible.username:item.username;
     if(!item.email&&!nextUsername)throw new RequestError(422,'Если почта не указана, укажи логин для входа.');
     const loginEmail=accountEmail(item.email,existing);
@@ -155,7 +158,7 @@ async function accessTarget(db,user,employeeId){
  if(account.role_key==='administrator'&&!user.rootOwner)throw new RequestError(403,'Права действующего администратора меняет основной владелец.');
  const entries=(await bind(db,'SELECT permission_key FROM permission_overrides WHERE account_id=? AND allowed=1 ORDER BY permission_key',account.id).all()).results.map(r=>r.permission_key);
  const managed=(await bind(db,`WITH RECURSIVE tree(id) AS (SELECT id FROM departments WHERE active=1 AND leader_id=? UNION SELECT d.id FROM departments d JOIN tree t ON t.id=d.parent_id WHERE d.active=1) SELECT d.id,d.name FROM departments d JOIN tree t ON t.id=d.id ORDER BY d.name`,employeeId).all()).results;
- const permissions=entries.filter(x=>grants.has(x)),policy=readPolicy(account.role_key,permissions,entries),effectivePolicy=enforceCompanyPolicy(account.role_key,policy,managed.map(d=>d.id),account.department_id);
+ const permissions=entries.filter(x=>grants.has(x)),policy=readPolicy(account.role_key,permissions,entries),effectivePolicy=applyModuleScopePolicy(account.role_key,enforceCompanyPolicy(account.role_key,policy,managed.map(d=>d.id),account.department_id),entries);
  return {account,entries,permissions,policy,effectivePolicy,managed};
 }
 // Check the permission's actual scope, not the target's position or a client flag.
@@ -176,40 +179,58 @@ export function verifyDelegation(actor,target,prior,next){
  for(const key of scopedKeys){const a=scopeSet(prior,key,target.department_id),b=scopeSet(next,key,target.department_id);if(sameScope(a,b))continue;
   if(!contains(actor,key,a,target.department_id)||!contains(actor,key,b,target.department_id))forbidden(key);
   // Avoid a grant following the employee into a different department after transfer.
-  if(b.mode==='department')forbidden(key+' (выберите конкретный отдел)');
+  if(b.mode==='department'||b.mode==='managed')forbidden(key+' (выберите конкретный отдел)');
  }
  for(const key of switchKeys)if(prior.switches[key]!==next.switches[key]&&!actor.policy.switches[key])forbidden(key);
  // Task actions with explicit ACL change participant semantics; preserve them unless an administrator edits them.
  if(JSON.stringify(prior.actions)!==JSON.stringify(next.actions))forbidden('действия с задачами');
 }
 export async function employeePermissions(db,user,employeeId){
- const {account,permissions,policy,effectivePolicy,managed}=await accessTarget(db,user,employeeId);
+ const {account,entries,permissions,policy,effectivePolicy,managed}=await accessTarget(db,user,employeeId);
  const departments=(await bind(db,'SELECT id,name FROM departments WHERE active=1 ORDER BY name').all()).results;
- return {version:account.auth_version,departmentId:account.department_id,role:account.role_key,presetId:account.role_preset_id,active:!!account.active,permissions,policy,effectivePolicy,departments,managedDepartments:account.role_key==='manager'?managed:[]};
+ const linked=entries.includes(profileMarker)&&account.role_preset_id?await bind(db,'SELECT * FROM role_presets WHERE id=? AND active=1',account.role_preset_id).first():null;
+ const baseModules=linked?JSON.parse(linked.permissions_json):null;
+ const moduleModes=baseModules&&Object.fromEntries([...grants].map(key=>{
+   const mode=entries.includes('acl:module:deny:'+key)?'deny':entries.includes('acl:module:allow:'+key)?'allow':
+     permissions.includes(key)===baseModules.includes(key)?'inherit':permissions.includes(key)?'allow':'deny';
+   return [key,mode];
+ }));
+ const baseEntries=linked?await profileEntries(db,linked):[];
+ const basePolicy=linked?applyModuleScopePolicy(account.role_key,enforceCompanyPolicy(account.role_key,readPolicy(account.role_key,baseModules,baseEntries),managed.map(x=>x.id),account.department_id),baseEntries):null;
+ const policyModes={};
+ if(basePolicy){
+   for(const k of scopedKeys)if(policy.overrides?.includes(k)||!sameScope(scopeSet(effectivePolicy,k,account.department_id),scopeSet(basePolicy,k,account.department_id)))policyModes[k]=effectivePolicy.scopes[k]==='none'?'deny':'allow';
+   for(const k of switchKeys)if(policy.overrides?.includes(k)||effectivePolicy.switches[k]!==basePolicy.switches[k])policyModes[k]=effectivePolicy.switches[k]?'allow':'deny';
+   Object.assign(policyModes,personalActionModes(entries,effectivePolicy,basePolicy));
+ }
+ return {policyModes,basePolicy:basePolicy&&{...basePolicy,actions:actionDefaults(basePolicy)},moduleModes,baseModules,version:account.auth_version,departmentId:account.department_id,role:account.role_key,presetId:account.role_preset_id,active:!!account.active,permissions,policy,effectivePolicy,departments,managedDepartments:account.role_key==='manager'?managed:[]};
 }
 
 export async function setEmployeeAccess(db,user,employeeId,input){
   const target=await accessTarget(db,user,employeeId);
+  const positionReset=input.resetPositionProfile===true;let resetProfile=null;
+  if(positionReset){if(!user.owner)throw new RequestError(403,'Сброс к должности выполняет администратор.');resetProfile=await bind(db,`SELECT r.* FROM employees e JOIN position_catalog p ON p.id=e.position_catalog_id AND p.active=1 JOIN role_presets r ON r.id=p.role_preset_id AND r.active=1 WHERE e.id=?`,employeeId).first();if(!resetProfile)throw new RequestError(422,'У сотрудника нет действующей должности с правами.');if(input.version!==target.account.auth_version)throw new RequestError(409,'Права уже изменились. Открой карточку заново.');input={version:input.version,role:resetProfile.base_role,active:!!target.account.active,permissions:JSON.parse(resetProfile.permissions_json),presetId:resetProfile.id};}
   let {role,active,permissions}=input;
   if(role==='administrator'&&!user.owner)throw new RequestError(403,'Назначить администратора может только администратор.');
   if(!roles.has(role)||typeof active!=='boolean'||!Array.isArray(permissions)||permissions.some(v=>!grants.has(v))){
     throw new RequestError(422,'Недопустимая роль или разрешение.');
   }
   if(!user.owner&&(role!==target.account.role_key||active!==!!target.account.active||JSON.stringify([...new Set(permissions)].sort())!==JSON.stringify([...target.permissions].sort())||input.resetPolicy===true||input.presetId!==target.account.role_preset_id||!input.policy||input.version===undefined))throw new RequestError(403,'Можно изменять только индивидуальные области доступа подчинённого.');
-  let presetPolicy=null;let presetId=null;if(input.presetId){const preset=await bind(db,'SELECT id,base_role,permissions_json,policy_json FROM role_presets WHERE id=? AND active=1',id(input.presetId)).first();if(!preset||preset.base_role!==role||(input.policy===undefined&&JSON.stringify([...new Set(permissions)].sort())!==JSON.stringify(JSON.parse(preset.permissions_json).sort())))throw new RequestError(422,'Готовая роль не соответствует выбранным правам.');presetId=preset.id;presetPolicy=preset.policy_json?JSON.parse(preset.policy_json):null;if(input.policy===undefined&&preset.policy_json)input={...input,policy:JSON.parse(preset.policy_json)};}
+  let baseModules=null;let presetPolicy=null;let presetId=null;if(input.presetId){const preset=await bind(db,'SELECT id,base_role,permissions_json,policy_json FROM role_presets WHERE id=? AND active=1',id(input.presetId)).first();if(!preset||preset.base_role!==role||(input.policy===undefined&&JSON.stringify([...new Set(permissions)].sort())!==JSON.stringify(JSON.parse(preset.permissions_json).sort())))throw new RequestError(422,'Готовая роль не соответствует выбранным правам.');presetId=preset.id;baseModules=JSON.parse(preset.permissions_json);presetPolicy=preset.policy_json?JSON.parse(preset.policy_json):null;if(input.policy===undefined&&preset.policy_json)input={...input,policy:JSON.parse(preset.policy_json)};}
   const old=target.account;
   if(!old)throw new RequestError(404,'Учётная запись недоступна.');
   if(employeeId===user.id)throw new RequestError(403,'Нельзя изменить собственную роль.');
   if(old.role_key==='administrator'&&!user.rootOwner)throw new RequestError(403,'Изменить доступ администратора может только основной владелец.');
   if(input.version!==undefined&&(!Number.isSafeInteger(input.version)||input.version!==old.auth_version))throw new RequestError(409,'Права уже изменились. Открой карточку заново.');
   if(input.resetPolicy===true&&input.policy!==undefined)throw new RequestError(422,'Выбери сброс или индивидуальные права.');
-  const oldEntries=target.entries;
+  const oldEntries=target.entries;if(input.policy&&Object.values(input.policy.scopes||{}).includes('managed')&&!user.owner)throw new RequestError(403,'Динамическую область задаёт администратор в должности.');
   let encoded=input.policy===undefined?(input.resetPolicy===true||old.role_key!==role?[]:null):await encodePolicy(db,input.policy);
-  if(user.owner&&presetPolicy&&encoded&&presetPolicy.delegated!==true){const pe=await encodePolicy(db,presetPolicy);if(JSON.stringify([...pe].sort())===JSON.stringify([...encoded].sort()))encoded=encoded.filter(x=>x!=='acl:delegation:v1');}
+  if(positionReset)encoded=[profileMarker,...(await profileEntries(db,resetProfile)).filter(x=>x.startsWith('acl:'))];
+  if(!positionReset&&user.owner&&presetPolicy&&encoded&&presetPolicy.delegated!==true){const pe=await encodePolicy(db,presetPolicy);if(JSON.stringify([...pe].sort())===JSON.stringify([...encoded].sort()))encoded=encoded.filter(x=>x!=='acl:delegation:v1');}
   if(!user.owner){const proposed=readPolicy(role,permissions,encoded);verifyDelegation(user,old,target.effectivePolicy,proposed);}
   // Ordinary individual edits preserve the dynamic role defaults for all untouched keys.
   // Saved presets remain complete explicit policies. Never trust override markers from clients.
-  if(encoded&&encoded.includes('acl:delegation:v1')&&old.role_key===role&&!presetPolicy?.delegated&&(!target.policy.delegated||target.policy.partial)){
+  if(!positionReset&&encoded&&encoded.includes('acl:delegation:v1')&&old.role_key===role&&!presetPolicy?.delegated&&(!target.policy.delegated||target.policy.partial)){
     const proposed=readPolicy(role,permissions,encoded),prior=target.effectivePolicy,keys=new Set(target.policy.overrides||[]);
     for(const k of scopedKeys)if(!sameScope(scopeSet(prior,k,old.department_id),scopeSet(proposed,k,old.department_id)))keys.add(k);
     for(const k of switchKeys)if(prior.switches[k]!==proposed.switches[k])keys.add(k);
@@ -217,6 +238,71 @@ export async function setEmployeeAccess(db,user,employeeId,input){
     encoded.push('acl:partial:v1',...[...keys].map(k=>'acl:override:'+k));
   }
 
+  if(!positionReset&&encoded&&input.policy&&old.role_key===role&&presetId&&presetId===old.role_preset_id&&oldEntries.includes(profileMarker)){
+    const proposed=readPolicy(role,permissions,encoded),prior=target.effectivePolicy,keys=new Set(target.policy.overrides||[]);
+    for(const k of scopedKeys){if(sameScope(scopeSet(prior,k,old.department_id),scopeSet(proposed,k,old.department_id))){if(target.policy.scopes[k]==='managed'){encoded=encoded.filter(x=>!x.startsWith('acl:scope:'+k+':')&&!x.startsWith('acl:dept:'+k+':'));encoded.push('acl:scope:'+k+':managed');}}else keys.add(k);}
+    for(const k of switchKeys)if(prior.switches[k]!==proposed.switches[k])keys.add(k);if(JSON.stringify(prior.actions)!==JSON.stringify(proposed.actions))keys.add('actions');encoded=[...new Set([...encoded,profileMarker,...[...keys].map(k=>'acl:override:'+k)])];
+  }
+  if(!positionReset&&encoded&&presetId===old.role_preset_id&&oldEntries.includes(profileMarker)){
+    const markers=oldEntries.filter(entry=>entry.startsWith('acl:module:')||entry.startsWith('acl:base-deny:'));
+    if(input.moduleModes!==undefined){
+      if(!user.owner||!baseModules||!input.moduleModes||Array.isArray(input.moduleModes)||typeof input.moduleModes!=='object')throw new RequestError(403,'Недоступное изменение модулей.');
+      const effective=new Set(permissions);
+      for(const [key,mode] of Object.entries(input.moduleModes)){
+        if(!grants.has(key)||!['inherit','allow','deny'].includes(mode))throw new RequestError(422,'Неизвестный режим модуля.');
+        const prior=markers.findIndex(entry=>entry.startsWith('acl:module:')&&entry.endsWith(':'+key));
+        if(prior>=0)markers.splice(prior,1);
+        if(mode!=='inherit')markers.push('acl:module:'+mode+':'+key);
+        if(mode==='allow'||mode==='inherit'&&baseModules.includes(key))effective.add(key);else effective.delete(key);
+      }
+      permissions=[...effective];
+    }
+    encoded=[...new Set([...encoded,...markers])];
+  }
+  if(!positionReset&&encoded&&oldEntries.includes(profileMarker)&&presetId===old.role_preset_id){
+    if(input.policyModes===undefined)encoded.push(...oldEntries.filter(x=>x.startsWith('acl:pin:')));
+    else{
+      if(!user.owner||!baseModules||!input.policy||!input.policyModes||typeof input.policyModes!=='object'||Array.isArray(input.policyModes))throw new RequestError(403,'Недоступное изменение наследования.');
+      const raw=await profileEntries(db,{permissions_json:JSON.stringify(baseModules),policy_json:presetPolicy&&JSON.stringify(presetPolicy)});
+      const baseline=readPolicy(role,baseModules,raw);
+      const effective=enforceCompanyPolicy(role,baseline,target.managed.map(x=>x.id),old.department_id);
+      const next=readPolicy(role,permissions,encoded);
+      const modes=input.policyModes;
+      const allKeys=[...scopedKeys,...switchKeys,...taskKeys];
+      if(allKeys.some(k=>!Object.hasOwn(modes,k))||Object.keys(modes).some(k=>!allKeys.includes(k)||!['inherit','allow','deny'].includes(modes[k])))throw new RequestError(422,'Проверь режимы наследования.');
+      const acl={scopes:{...next.scopes},departmentScopes:{...next.departmentScopes},switches:{...next.switches},actions:actionDefaults(effective)};
+      const pins=[];
+      for(const key of scopedKeys){
+        if(modes[key]==='inherit'){
+          acl.scopes[key]=baseline.scopes[key]==='managed'?'managed':effective.scopes[key];
+          if(role==='manager'&&!baseline.delegated&&effective.scopes[key]==='selected')acl.scopes[key]='managed';
+          acl.departmentScopes[key]=effective.departmentScopes[key]||[];
+        }else{
+          pins.push('acl:override:'+key);
+          if(modes[key]==='deny')acl.scopes[key]='none';
+          else if(acl.scopes[key]==='none')throw new RequestError(422,'Выбери область разрешения.');
+        }
+        if(acl.scopes[key]!=='selected')delete acl.departmentScopes[key];
+      }
+      for(const key of switchKeys){
+        acl.switches[key]=modes[key]==='inherit'?effective.switches[key]:modes[key]==='allow';
+        if(modes[key]!=='inherit')pins.push('acl:override:'+key);
+      }
+      for(const key of taskKeys)if(modes[key]!=='inherit'){
+        acl.actions[key]=modes[key]==='allow';pins.push('acl:pin:'+modes[key]+':'+key);
+      }
+      if(pins.some(x=>x.startsWith('acl:pin:')))pins.push('acl:override:actions');
+      const personalModules=encoded.filter(x=>x.startsWith('acl:module:')||x.startsWith('acl:base-deny:'));
+      encoded=[...new Set([...await encodePolicy(db,acl),...(!baseline.delegated?['acl:partial:v1']:[]),profileMarker,...personalModules,...pins])];
+    }
+  }
+  if(!user.owner){
+    const effective=applyModuleScopePolicy(role,enforceCompanyPolicy(role,readPolicy(role,permissions,encoded),target.managed.map(x=>x.id),old.department_id),encoded);
+    verifyDelegation(user,old,target.effectivePolicy,effective);
+    for(const key of ['quiz.manage','documents.generate','documents.print']){
+      if(input.policy.scopes[key]!=='none'&&effective.scopes[key]==='none')throw new RequestError(403,'Индивидуальный запрет модуля может снять только администратор: '+key);
+    }
+  }
   const before={role:old.role_key,active:!!old.active,presetId:old.role_preset_id,permissions:oldEntries.filter(x=>grants.has(x)),policy:readPolicy(old.role_key,oldEntries.filter(x=>grants.has(x)),oldEntries)};
   const nextPermissions=[...new Set(permissions)];
   const after={role,active,presetId,permissions:nextPermissions,policy:readPolicy(role,nextPermissions,encoded??oldEntries.filter(x=>x.startsWith('acl:')))};
@@ -227,7 +313,7 @@ export async function setEmployeeAccess(db,user,employeeId,input){
     bind(db,`DELETE FROM permission_overrides WHERE account_id=? AND permission_key IN (SELECT value FROM json_each(?))`,old.id,JSON.stringify([...grants])),
     bind(db,'INSERT INTO permission_overrides SELECT ?,value,1 FROM json_each(?)',old.id,JSON.stringify([...new Set(permissions)])),
     ...(encoded===null?[]:[bind(db,"DELETE FROM permission_overrides WHERE account_id=? AND permission_key LIKE 'acl:%'",old.id),bind(db,'INSERT INTO permission_overrides SELECT ?,value,1 FROM json_each(?)',old.id,JSON.stringify(encoded))]),
-    bind(db,'INSERT INTO audit_events(id,actor_id,event_type,entity_id,created_at,detail_json) VALUES (?,?,?,?,?,?)',crypto.randomUUID(),user.id,'employee.access',employeeId,Date.now(),JSON.stringify({actorRole:user.roleKey||(user.rootOwner?'owner':'administrator'),before:{...before,effectivePolicy:target.effectivePolicy},after}))
+    bind(db,'INSERT INTO audit_events(id,actor_id,event_type,entity_id,created_at,detail_json) VALUES (?,?,?,?,?,?)',crypto.randomUUID(),user.id,'employee.access',employeeId,Date.now(),JSON.stringify({actorRole:user.roleKey||(user.rootOwner?'owner':'administrator'),before:{...before,effectivePolicy:target.effectivePolicy,moduleOverrides:oldEntries.filter(x=>x.startsWith('acl:module:'))},after:{...after,moduleOverrides:(encoded??oldEntries).filter(x=>x.startsWith('acl:module:'))}}))
   ]);}catch(e){if(/NOT NULL constraint failed: accounts.role_key/i.test(String(e)))throw new RequestError(409,'Права уже изменились. Открой карточку заново.');throw e;}
   return {ok:true};
 }

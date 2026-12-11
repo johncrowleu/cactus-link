@@ -1,5 +1,5 @@
-import {cardFace} from './casino-table.mjs?v=26.12.65';
-import {playSound} from './play-sounds.mjs?v=26.12.65';
+import {cardFace} from './casino-table.mjs?v=26.12.68';
+import {playSound} from './play-sounds.mjs?v=26.12.68';
 const defaults=[['Сертификат 500 ₽',20],['Кофе',20],['Пицца',20],['Выходной час',20],['Сюрприз',20]];
 const names=['Кактус','Вейп','ЭСДН','Снюс','Сигареты'];
 const paths=['<path d="M12 21V4a2 2 0 0 0-4 0v7H6V7a2 2 0 0 0-4 0v5a3 3 0 0 0 3 3h3v6m4-8h4a4 4 0 0 0 4-4V5a2 2 0 0 0-4 0v4h-4"/>','<rect x="7" y="6" width="10" height="15" rx="3"/><path d="M10 6V3h4v3M10 16h4"/>','<rect x="8" y="3" width="8" height="18" rx="3"/><path d="m13 8-3 5h4l-3 4"/>','<ellipse cx="12" cy="8" rx="9" ry="4"/><path d="M3 8v8c0 5 18 5 18 0V8M7 14h10"/>','<rect x="3" y="9" width="18" height="5" rx="1"/><path d="M8 9v5M3 6h3"/>'];

@@ -1,25 +1,26 @@
-import {aiChatView,aiPersonalView} from './views/ai-chat.mjs?v=26.12.65';
-import {aiSettingsView} from './views/ai-settings.mjs?v=26.12.65';
-import {companyCoursesView} from './views/company-courses.mjs?v=26.12.65';
-import {warehouseSpaceView} from './views/warehouse-space.mjs?v=26.12.65';
+import {renderCue} from './sound-cues.mjs?v=26.12.68';
+import {aiChatView,aiPersonalView} from './views/ai-chat.mjs?v=26.12.68';
+import {aiSettingsView} from './views/ai-settings.mjs?v=26.12.68';
+import {companyCoursesView} from './views/company-courses.mjs?v=26.12.68';
+import {warehouseSpaceView} from './views/warehouse-space.mjs?v=26.12.68';
 import {bindCompactNavigation} from './compact-navigation.mjs?v=26.12.20';
 import {revisionTabs} from './revision-tabs.mjs?v=26.12.20';
-import {applyGraphics} from './hd-graphics.mjs?v=26.12.65';
-import {transportView} from './views/transport.mjs?v=26.12.65';
+import {applyGraphics} from './hd-graphics.mjs?v=26.12.68';
+import {transportView} from './views/transport.mjs?v=26.12.68';
 import {passkeysAvailable,createPasskey,loginPasskey} from './passkeys.mjs?v=26.12.20';
 import {revisionAnalyticsView,revisionPricesView,revisionStockView} from './views/revision-analytics.mjs?v=26.12.20';
 import {announcementsView} from './views/announcements.mjs?v=26.12.20';
-import {createNavigation,routeKey,routeLabel,parentRoute} from './navigation.mjs?v=26.12.65';
+import {createNavigation,routeKey,routeLabel,parentRoute} from './navigation.mjs?v=26.12.68';
 import {providers as integrationProviders,integrationIcon,credentialFields,centerMarkup,cabinetMarkup,historyMarkup,resultMarkup,keysMarkup} from './views/integrations.mjs?v=26.11.36';
 import {analyticsControls,analyticsMarkup,analyticsCSV,previousMonth} from './views/analytics.mjs?v=26.11.04';
 import {noticeCategories,noticeStates,noticeMarkup,noticeRows,noticeDate} from './views/notifications.mjs?v=0.3.5';
 import {homeMarkup} from './views/home.mjs?v=26.11.36';
 import {guideSteps,guideWelcome,guideHelp,createGuide} from './onboarding.mjs?v=0.2.5';
-import {createRevisionsViews} from './views/revisions.mjs?v=26.12.65';
+import {createRevisionsViews} from './views/revisions.mjs?v=26.12.68';
 import {createTasksViews} from './views/tasks.mjs?v=26.12.20';
 import {createAccountingViews} from './views/accounting.mjs?v=26.12.20';
 import {createMessengerViews} from './views/messenger.mjs?v=26.12.20';
-import {createAdministrationViews} from './views/administration.mjs?v=26.12.65';
+import {createAdministrationViews} from './views/administration.mjs?v=26.12.68';
 import {createDocumentsViews} from './views/documents.mjs?v=26.12.20';
 import {createHrWorkflowViews} from './views/hr-workflow.mjs?v=26.12.20';
 import {createEducationViews} from './views/education.mjs?v=0.1.5';
@@ -36,8 +37,8 @@ import {installControls} from './ui-controls.mjs?v=26.11.36';
 import {installMobileUI} from './mobile-ui.mjs?v=26.12.20';
 import {watchRefresh,refreshIntervals} from './network-refresh.mjs?v=26.12.20';
 import {installPrimitives} from './ui-primitives.mjs?v=26.11.36';
-import {createWorkspaceBrowser} from './workspace-browser.mjs?v=26.12.65';
-import {createSplitController,embeddedWorkspace,memoryStorage} from './workspace-split.mjs?v=26.12.65';
+import {createWorkspaceBrowser} from './workspace-browser.mjs?v=26.12.68';
+import {createSplitController,embeddedWorkspace,memoryStorage} from './workspace-split.mjs?v=26.12.68';
 
 const $=id=>document.getElementById(id);
 function signedPayNumber(value){if(value===''||value==null)return 0;const text=String(value).trim(),negative=/^[-−–]/.test(text),r=arithmetic(negative?text.slice(1):text);if(!r)throw Error('Проверь арифметическое выражение: '+value);return negative?-r.value:r.value;}
@@ -125,11 +126,6 @@ function bindAppearance(){
  if(sound)sound.onchange=()=>{soundsEnabled=sound.checked;try{localStorage.setItem('cactus-motion-sound',soundsEnabled?'on':'off');}catch{}};
 }
 let audioContext;
-function actionSound(){
- if(!soundsEnabled)return;
- try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;audioContext??=new A();const play=()=>{const t=audioContext.currentTime,o=audioContext.createOscillator(),v=audioContext.createGain();o.type='sine';o.frequency.setValueAtTime(560,t);o.frequency.exponentialRampToValueAtTime(760,t+.055);v.gain.setValueAtTime(.023,t);v.gain.exponentialRampToValueAtTime(.0001,t+.085);o.connect(v);v.connect(audioContext.destination);o.start(t);o.stop(t+.09);};if(audioContext.state==='suspended')audioContext.resume().then(play).catch(()=>{});else play();}catch{}
-}
-document.addEventListener('click',e=>{const b=e.target.closest('button:not(:disabled),a.btn,a.action-tile,a.kpi,summary');if(b&&!b.closest('#calcModal'))actionSound();});
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||!user||(!e.ctrlKey&&!e.metaKey)||a.dataset.notify!==undefined)return;e.preventDefault();openWorkspaceTab(a.getAttribute('href'));});
 document.addEventListener('auxclick',e=>{const a=e.target.closest('a[href^="#"]');if(e.button!==1||!a||!user||a.dataset.notify!==undefined)return;e.preventDefault();openWorkspaceTab(a.getAttribute('href'));});
 const flags={draft:'Подготовка',active:'В работе',closed:'Завершена',count:'Подсчёт',check:'Проверка',arb:'Арбитраж',done:'Сдано'};
@@ -199,6 +195,7 @@ function goBack(){if(!user)return;const form=$('newTaskBox');if(form&&!form.hidd
 function navigationBar(){if(!user)return '';const route=location.hash||'#home',id=navigation.commit(route);history.replaceState({...history.state,cactusNavigation:id},'');const parent=navigationParent(),prev=navigation.previous(),items=choices();const label=routeLabel(route,items);const button=$('workspaceBack');button.hidden=!parent&&!prev;button.title=prev?'Назад: '+routeLabel(prev.route,items):'Назад';button.onclick=goBack;if(routeKey(route)==='home')return '';return `<nav class="workspace-crumbs" aria-label="Путь раздела"><button type="button" id="pageBack" class="workspace-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>Назад</button><div class="workspace-path"><a href="#home">Главная</a>${parent&&parent!=='#home'?`<span aria-hidden="true">/</span><a href="${esc(parent)}">${esc(routeLabel(parent,items))}</a>`:''}<span aria-hidden="true">/</span><span aria-current="page">${esc(label)}</span></div></nav>`;}
 function layout(html,options={}){if(user){workspaceBrowser.sync(location.hash||'#home');if(isEmbeddedWorkspace)window.parent.postMessage({type:'cactus-pane-route',route:location.hash||'#home'},location.origin);}renderWorkspaceTabs();nav();renderTop();const path=location.hash.slice(1),query=new URLSearchParams(path.split('?')[1]||'');const isolated=options.isolated??(/^revisionCabinet(?:\/|$)/.test(path)||path==='archive'&&user?.role==='employee'||/^s\//.test(path)&&(query.get('from')==='cabinet'||user?.role==='employee')||/^r\//.test(path)&&user?.role==='employee');document.body.classList.toggle('cl-isolated-cabinet',!!isolated);$('globalSearch').hidden=!user||!!isolated;if(isolated){$('searchDialog').hidden=true;$('searchInput').blur();$('searchInput').setAttribute('aria-expanded','false');}const breadcrumb=navigationBar(),current=location.hash.slice(1).split('?')[0],accountNav=accountingAccess()&&['accounting','month-closing','payroll','payroll-summary','payroll-staff','timesheet','payments','accountable','salary','timecalendar'].includes(current)?accountingTabs():'';root.innerHTML=`<div class="page" data-route="${esc(routeKey(location.hash))}">${breadcrumb}${accountNav}<div id="error" class="error" role="alert"></div>${html}</div>`;if($('pageBack'))$('pageBack').onclick=goBack;const crumbLinks=new Set([...root.querySelectorAll('.workspace-path a')].map(a=>a.getAttribute('href')));for(const a of root.querySelectorAll('.page > a.btn:not([id]),.page > .section-links > a.btn:not([id])')){if(crumbLinks.has(a.getAttribute('href'))&&/^(?:←\s*)?К\s/iu.test(a.textContent.trim()))a.hidden=true;}if($('accountOther'))$('accountOther').onchange=()=>{const value=$('accountOther').value;if(value)location.hash=value;};installMonths(root);bindPeoplePickers(root);}
 function error(err){if(err?.name==='AbortError')return;const el=document.getElementById('error');if(!el)return;
+ alertSound(err?.status===409||err?.status===422?'warning':'error');
  const previous=el.previousElementSibling,anchor=previous?.getBoundingClientRect().bottom??el.parentElement.getBoundingClientRect().top;const floating=anchor<0||anchor>window.innerHeight-100;
  el.classList.toggle('cl-error-floating',floating);el.textContent=err?.message||String(err);
  if(floating){const close=document.createElement('button');close.type='button';close.className='cl-error-dismiss';close.setAttribute('aria-label','Закрыть сообщение об ошибке');close.textContent='×';close.onclick=()=>{el.replaceChildren();el.classList.remove('cl-error-floating');};el.append(close);}
@@ -219,6 +216,8 @@ async function api(path,data,expected=user?.id){
   if(!res.ok){if(res.status===401&&user&&path!=='/login'){endLocalSession();throw new DOMException('Сессия истекла','AbortError');}throw Object.assign(Error((out.error||'Ошибка загрузки.')+(res.status>=500&&out.stage?' Этап: '+out.stage+'.':'')+(res.status>=500&&requestId?' Код: '+requestId:'')),{status:res.status,requestId});}
   if(!read){writeEpoch++;pendingReads.clear();} // also invalidate reads overlapping a completed mutation
   if(snapshot&&data!==undefined){const group=path.split('/')[1];if(['sections','revisions'].includes(group))delete snapshot.revisions;else if(group==='quizzes')delete snapshot.quizzes;else if(group==='chat'){delete snapshot.chat;delete snapshot.chatGroups;}else if(group==='hr')delete snapshot.hr;else if(group==='tasks')delete snapshot.tasks;else if(group==='events')delete snapshot.events;else if(group==='profile'&&path!=='/profile/onboarding')delete snapshot.profile;else if(group==='directory'){delete snapshot.staffDirectory;delete snapshot.hr;}else if(group==='admin'){delete snapshot.staffDirectory;delete snapshot.hr;delete snapshot.revisions;delete snapshot.profile;delete snapshot.adminDocuments;} if(group==='plus'){delete snapshot.hr;delete snapshot.library;delete snapshot.adminDocuments;}if(['events','tasks','hr','quizzes','notifications'].includes(group))delete snapshot.notifications;if(['events','tasks','hr','quizzes','notifications','chat','revisions','sections'].includes(group))alertWatcher?.request();}
+  if(!read&&((path==='/chat'&&data?.message!==undefined)||/^\/chat\/groups\/[^/]+\/messages$/.test(path)))alertSound('sent');
+  else if(!read&&(path==='/quizzes'||path.endsWith('/access')||data?.action==='edit'&&path.endsWith('/manage')))alertSound('success');
   return out;
   })();
   if(read)pendingReads.set(path,task);
@@ -261,7 +260,7 @@ async function enter(expected) {
 function login(){
  const canPasskey=passkeysAvailable();
  const inviteCode=location.hash.match(/^#invite\/([a-f0-9]{64})$/i)?.[1]||'';
- layout(`<section class="panel login"><div class="auth-logo" aria-hidden="true"><svg><use href="#i-cactus"/></svg></div><h1 id="authHeading">${inviteCode?'Создай пароль':'Вход в Линк'}</h1><p class="muted">${inviteCode?'Тебе открыт доступ к CACTUS LINK. Установи пароль для входа.':'CACTUS LINK · 26.12.65'}</p>${canPasskey&&!inviteCode?'<div class="passkey-entry"><button id="passkeyLogin" type="button" class="primary">Войти по Face ID / отпечатку</button><button id="passwordLogin" type="button">Войти с паролем</button></div>':''}<form id="login" ${inviteCode||canPasskey?'hidden':''}>
+ layout(`<section class="panel login"><div class="auth-logo" aria-hidden="true"><svg><use href="#i-cactus"/></svg></div><h1 id="authHeading">${inviteCode?'Создай пароль':'Вход в Линк'}</h1><p class="muted">${inviteCode?'Тебе открыт доступ к CACTUS LINK. Установи пароль для входа.':'CACTUS LINK · 26.12.68'}</p>${canPasskey&&!inviteCode?'<div class="passkey-entry"><button id="passkeyLogin" type="button" class="primary">Войти по Face ID / отпечатку</button><button id="passwordLogin" type="button">Войти с паролем</button></div>':''}<form id="login" ${inviteCode||canPasskey?'hidden':''}>
  ${field('Логин или почта','name="email" autocomplete="username" required')}
  ${field('Пароль','name="password" type="password" autocomplete="current-password" required')}
  <button type="submit" class="primary actions">Войти</button></form>
@@ -553,7 +552,7 @@ function bindGlobalSearch(){
  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&user&&!trigger.hidden&&!document.body.classList.contains('cl-isolated-cabinet')){e.preventDefault();input.focus();input.select();}else if(e.key==='Escape'&&(!dialog.hidden||document.activeElement===input)){close();input.blur();}else if(e.key==='Enter'&&document.activeElement===input&&!dialog.hidden){e.preventDefault();results.querySelector('a')?.click();}else if(e.key==='ArrowDown'&&document.activeElement===input&&!dialog.hidden){e.preventDefault();results.querySelector('a')?.focus();}});
 }
 
-const release='26.12.65';
+const release='26.12.68';
 const monthNow=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Vladivostok',year:'numeric',month:'2-digit'}).format(new Date());
 const currencyFormat=new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB'});const rub=c=>c==null?'—':currencyFormat.format(c/100);
 const dateLabel=s=>s?new Date(s).toLocaleString('ru-RU',{timeZone:'Asia/Vladivostok'}):'Не зафиксировано';
@@ -589,7 +588,21 @@ async function claimAlertEvents(events,employee){const k=`cactus-alert-seen:${em
 function alertVibration(kind){if(!alertOn(kind,'vibrate')||!matchMedia('(pointer:coarse)').matches)return;try{navigator.vibrate?.(({task:[80,50,100],message:[45],notification:[70,70,70]})[kind]||[50]);}catch{}}
 
 function haptic(pattern){if(localGet('cactus-haptic','on')!=='off'&&matchMedia('(pointer:coarse)').matches)try{navigator.vibrate?.(pattern);}catch{}}
-function alertSound(kind,preview=false){if(!preview&&!alertOn(kind,'sound'))return;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;audioContext??=new A();const notes={task:[440,660,880],notification:[620,820],message:[980,740]}[kind];if(!notes)return;const play=()=>{const volume=Math.max(0,Math.min(100,Number(localGet('cactus-alert-volume','80'))||0));if(!volume)return;const start=audioContext.currentTime;notes.forEach((freq,i)=>{const t=start+i*.13,o=audioContext.createOscillator(),v=audioContext.createGain();o.type='sine';o.frequency.value=freq;v.gain.setValueAtTime(.001,t);v.gain.linearRampToValueAtTime(.24*volume/100,t+.015);v.gain.exponentialRampToValueAtTime(.001,t+.115);o.connect(v);v.connect(audioContext.destination);o.start(t);o.stop(t+.12);});};if(audioContext.state==='suspended'){if(preview)audioContext.resume().then(play).catch(()=>{});}else play();}catch{}}
+const cueLabels={message:'Входящее сообщение',sent:'Исходящее сообщение',task:'Новая задача',updated:'Изменение задачи',notification:'Уведомление',success:'Сохранение',error:'Ошибка',warning:'Предупреждение',reminder:'Напоминание'};
+const volumeKey=()=>`cactus-alert-volume:${user?.id??'guest'}`;
+const alertVolume=()=>localGet(volumeKey(),localGet('cactus-alert-volume','80'));
+function alertSound(kind,preview=false){
+ const channel=({sent:'message',updated:'task',reminder:'notification',error:'notification',success:'notification',warning:'notification'})[kind]||kind;
+ if(!preview&&(!soundsEnabled||!alertOn(channel,'sound')))return;
+ try{
+   const Audio=window.AudioContext||window.webkitAudioContext;
+   if(!Audio)return;
+   audioContext??=new Audio();
+   const play=()=>renderCue(audioContext,kind,Number(alertVolume())/100);
+   if(audioContext.state==='running')play();
+   else if(preview)audioContext.resume().then(play).catch(()=>{});
+ }catch{}
+}
 document.addEventListener('pointerdown',()=>{try{const A=window.AudioContext||window.webkitAudioContext;if(A){audioContext??=new A();if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});}}catch{}},{passive:true});
 function toastAlert(kind,path){let area=$('alertToasts');if(!area){area=document.createElement('div');area.id='alertToasts';area.className='alert-toasts';area.setAttribute('role','status');document.body.append(area);}const a=document.createElement('a');a.className='alert-toast';const safe=typeof path==='string'&&((kind==='notification'&&/^\/#announcements\?id=[a-f0-9-]{36}$/.test(path))||(kind==='task'&&/^\/#tasks\/task_[a-f0-9-]{36}$/.test(path))||(kind==='message'&&(/^\/#messages\/[-_a-zA-Z0-9]{1,128}$/.test(path)||/^\/#groups\/group_[a-f0-9-]{36}$/.test(path))));a.href=safe?path:'#'+({task:'tasks',message:'messages',notification:'notifications'})[kind];a.textContent=({task:'Изменения в задачах',message:'Новое сообщение',notification:'Новое уведомление'})[kind];area.append(a);while(area.children.length>3)area.firstChild.remove();setTimeout(()=>a.remove(),4800);}
 let presenceWatcher=null;
@@ -598,7 +611,7 @@ async function pollAlerts(){if(!user||document.hidden||navigator.onLine===false|
  const old=alertCursor,epoch=writeEpoch,r=await api('/push/feed?badges=1'+(old===null?'':'&after='+old));if(g!==sessionGen)return;alertCursor=r.cursor;
  const fresh=await claimAlertEvents(r.events,employee);if(g!==sessionGen)return;
  const kinds=[...new Set(fresh.map(x=>x.kind))].filter(k=>Object.hasOwn(alertKinds,k));
- for(const kind of kinds){const list=fresh.filter(x=>x.kind===kind),last=list.at(-1);if(list.some(x=>!systemAlerts.has(x.cursor))){alertSound(kind);alertVibration(kind);toastAlert(kind,last?.path);if(last?.path?.startsWith('/#announcements?id=')){const id=last.path.split('=')[1];api('/notifications/announcements').then(r=>{if(g!==sessionGen)return;const a=r.received.find(x=>x.id===id);if(!a)return;const area=$('alertToasts'),link=area?.lastElementChild;if(link?.getAttribute('href')===last.path){link.textContent=a.title+' — '+a.message;link.classList.add('ann-toast');}}).catch(()=>{});}}}
+ for(const kind of kinds){const list=fresh.filter(x=>x.kind===kind),last=list.at(-1);if(list.some(x=>!systemAlerts.has(x.cursor))){alertSound(list.filter(x=>!systemAlerts.has(x.cursor)).at(-1)?.cue||kind);alertVibration(kind);toastAlert(kind,last?.path);if(last?.path?.startsWith('/#announcements?id=')){const id=last.path.split('=')[1];api('/notifications/announcements').then(r=>{if(g!==sessionGen)return;const a=r.received.find(x=>x.id===id);if(!a)return;const area=$('alertToasts'),link=area?.lastElementChild;if(link?.getAttribute('href')===last.path){link.textContent=a.title+' — '+a.message;link.classList.add('ann-toast');}}).catch(()=>{});}}}
  const n=r.badges;if(g===sessionGen&&epoch===writeEpoch&&n){const previous=snapshot.notifications?.unread;if(Number.isInteger(n.unread)){snapshot.notifications={...snapshot.notifications,unread:n.unread};noticeAvailability(false);renderTop();}if(Number.isInteger(n.chatUnread))setChatUnread(n.chatUnread);if(topMode==='inbox'&&(r.events.length||Number.isInteger(n.unread)&&n.unread!==previous))showInbox(true);if(location.hash==='#notifications'&&(r.events.length||Number.isInteger(n.unread)&&n.unread!==previous))$('refreshNotifications')?.classList.add('notice-focus');}
  }catch{}finally{if(g===sessionGen)alertBusy=false;}}
 const pushSupported=()=>isSecureContext&&'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
@@ -653,8 +666,8 @@ async function testPush(){
 }
 function startAlerts(){stopAlerts();const g=sessionGen;presenceWatcher=watchRefresh(()=>api('/presence'),{interval:60000,alive:()=>!!user&&g===sessionGen,initial:true});alertWatcher=watchRefresh(pollAlerts,{interval:refreshIntervals.alerts,alive:()=>!!user&&g===sessionGen,initial:true});if(pushSupported()&&localGet(pushKey(),'auto')!=='off'&&Notification.permission==='granted')enablePush({ask:false}).catch(e=>{console.warn('Push:',e.message);});}
 if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='cactus-push'){if(Number.isSafeInteger(e.data.cursor)){systemAlerts.add(e.data.cursor);if(systemAlerts.size>300)systemAlerts.delete(systemAlerts.values().next().value);}if(!e.data.test)alertWatcher?.request();}});
-function alertSettings(){return `<section class="panel section" id="notificationSettings"><h2>Уведомления и отклик</h2><details class="cl-context-info"><summary>Информация</summary><p>Настройки действуют на этом устройстве. Звук и вибрация внутри Линка независимы от системных push. На iPhone добавь Линк на экран «Домой».</p></details><div class="notice-settings-grid"><div class="notice-setting-columns"><span>Тип сигнала</span><small>Звук</small><small>Вибрация</small><small>Push</small></div>${Object.entries(alertKinds).map(([k,t])=>`<div class="notice-setting-columns"><span>${t}</span>${['sound','vibrate','push'].map(channel=>`<input type="checkbox" data-alert-kind="${k}" data-alert-channel="${channel}" aria-label="${t}: ${{sound:'звук',vibrate:'вибрация',push:'системный push'}[channel]}" ${alertOn(k,channel)?'checked':''}>`).join('')}</div>`).join('')}</div><div class="row form-buttons">${Object.entries(alertKinds).map(([k,t])=>`<button type="button" data-alert-preview="${k}"><span class="sound-preview-icon" aria-hidden="true">▶</span> Звук: ${t.toLowerCase()}</button>`).join('')}</div><label class="sound-setting"><input type="checkbox" id="hapticEnabled" ${localGet('cactus-haptic','on')==='on'?'checked':''}> Виброотклик калькулятора и подтверждений</label><label class="sound-setting"><input type="checkbox" id="pushVibrate" ${pushPrefs().vibrate?'checked':''}> Вибрация системных push (если поддерживается)</label><label class="lab">Громкость сигналов <input type="range" id="alertVolume" min="0" max="100" value="${esc(localGet('cactus-alert-volume','80'))}"></label><div class="row form-buttons"><button type="button" id="pushSave">Сохранить настройки push</button><button type="button" id="pushTest">Проверить системный push</button><button type="button" class="primary" id="pushOn">Включить push на этом устройстве</button><button type="button" id="pushOff">Отключить push</button></div><p id="pushStatus" class="muted" aria-live="polite">${localGet(pushKey(),'off')==='on'?'Подписка сохранена на этом устройстве':'Подписка ещё не подтверждена'}.</p><details class="cl-context-info"><summary>Информация</summary><p class="muted">Системные звуки выбирает ОС; при изменении категорий push старые накопленные сигналы не доставляются повторно. Сами записи остаются в центре уведомлений.</p></details></section>`;}
-function bindAlertSettings(){const status=$('pushStatus'),volume=$('alertVolume');if(volume)volume.oninput=()=>localSet('cactus-alert-volume',volume.value);const g=sessionGen;let statusTouched=false;
+function alertSettings(){return `<section class="panel section" id="notificationSettings"><h2>Уведомления и отклик</h2><details class="cl-context-info"><summary>Информация</summary><p>Настройки действуют на этом устройстве. Звук и вибрация внутри Линка независимы от системных push. На iPhone добавь Линк на экран «Домой».</p></details><div class="notice-settings-grid"><div class="notice-setting-columns"><span>Тип сигнала</span><small>Звук</small><small>Вибрация</small><small>Push</small></div>${Object.entries(alertKinds).map(([k,t])=>`<div class="notice-setting-columns"><span>${t}</span>${['sound','vibrate','push'].map(channel=>`<input type="checkbox" data-alert-kind="${k}" data-alert-channel="${channel}" aria-label="${t}: ${{sound:'звук',vibrate:'вибрация',push:'системный push'}[channel]}" ${alertOn(k,channel)?'checked':''}>`).join('')}</div>`).join('')}</div><div class="row form-buttons">${Object.entries(cueLabels).map(([k,t])=>`<button type="button" data-alert-preview="${k}"><span class="sound-preview-icon" aria-hidden="true">▶</span> Звук: ${t.toLowerCase()}</button>`).join('')}</div><label class="sound-setting"><input type="checkbox" id="hapticEnabled" ${localGet('cactus-haptic','on')==='on'?'checked':''}> Виброотклик калькулятора и подтверждений</label><label class="sound-setting"><input type="checkbox" id="pushVibrate" ${pushPrefs().vibrate?'checked':''}> Вибрация системных push (если поддерживается)</label><label class="lab">Громкость сигналов <input type="range" id="alertVolume" min="0" max="100" value="${esc(alertVolume())}"></label><div class="row form-buttons"><button type="button" id="pushSave">Сохранить настройки push</button><button type="button" id="pushTest">Проверить системный push</button><button type="button" class="primary" id="pushOn">Включить push на этом устройстве</button><button type="button" id="pushOff">Отключить push</button></div><p id="pushStatus" class="muted" aria-live="polite">${localGet(pushKey(),'off')==='on'?'Подписка сохранена на этом устройстве':'Подписка ещё не подтверждена'}.</p><details class="cl-context-info"><summary>Информация</summary><p class="muted">Системные звуки выбирает ОС; при изменении категорий push старые накопленные сигналы не доставляются повторно. Сами записи остаются в центре уведомлений.</p></details></section>`;}
+function bindAlertSettings(){const status=$('pushStatus'),volume=$('alertVolume');if(volume)volume.oninput=()=>localSet(volumeKey(),volume.value);const g=sessionGen;let statusTouched=false;
  const say=txt=>{if(g===sessionGen&&status.isConnected)status.textContent=pushSetupHint()||txt;},actionSay=txt=>{statusTouched=true;say(txt);};
  const hint=pushSetupHint();if(hint){say(hint);$('pushOn').disabled=true;$('pushTest').disabled=true;}else if(appleMobile()){const on=$('pushOn'),test=$('pushTest');on.disabled=test.disabled=true;say('Подготавливаю устройство…');prepareApplePush().catch(e=>actionSay(e.message)).finally(()=>{if(g===sessionGen&&on.isConnected)on.disabled=test.disabled=false;});}
  api('/push/status').then(r=>{if(g!==sessionGen||!status.isConnected||statusTouched)return;const d=r.devices?.[0],delivery=['404','410'].includes(d?.delivery_status)?'подписка истекла — нажми «Включить push» для восстановления':d?.delivery_status==='network_error'?'последняя доставка не удалась: нет связи с push-сервисом':d?.delivery_status==='preparation_error'?'последняя доставка не удалась: проверь VAPID-ключи':d?.delivery_status||'ожидает проверки';say(!r.available?'Серверные ключи push не настроены.':d?'Подписка активна. Последний ответ: '+delivery:'Включи системные уведомления на этом устройстве.');}).catch(()=>{});

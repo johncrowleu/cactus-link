@@ -1,0 +1,56 @@
+<!doctype html><html data-theme="night" lang="ru"><meta charset="utf-8"><title>Проверка редактора</title>
+<link rel="stylesheet" href="/public/cactus-bundle.css"><body class="signed-in"><main><div id="root"><div class="page"></div></div></main>
+<script type="module">
+const result=[];
+const check=(value,label)=>{if(!value)throw Error(label);result.push(label)};
+try{
+ const {createEducationViews}=await import('/public/views/education.mjs');
+ const root=document.querySelector('.page'), $=id=>document.getElementById(id);
+ const esc=v=>String(v??'').replace(/[<>&"]/g,ch=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[ch]));
+ const layout=html=>root.innerHTML=html;let saved;
+ const ctx={root,$,esc,layout,viewNo:1,view:async()=>{},api:async(path,data)=>{saved=data;return {ok:true}},run:(b,fn)=>async e=>{e.preventDefault();await fn(e)},field:(l,s)=>`<label class="lab">${l}<input ${s}></label>`};
+ for(const theme of ['night','mint','ocean','dusk','glass']){
+  document.documentElement.dataset.theme=theme;
+  layout('<section class="panel"><div class="directory-toolbar"><label class="lab">Поиск<input type="search"></label><label class="lab">Подразделение<div class="cl-select-wrap"><button class="cl-select-trigger">Все подразделения</button></div></label><label class="lab">Состояние<div class="cl-select-wrap"><button class="cl-select-trigger">Все сотрудники</button></div></label><output>3 из 3</output></div></section>');
+  const boxes=[...root.querySelectorAll('input,button')].map(e=>e.getBoundingClientRect());
+  check(Math.max(...boxes.map(b=>b.height))-Math.min(...boxes.map(b=>b.height))<=1,theme+' высота');
+  if(innerWidth>=1100)check(Math.max(...boxes.map(b=>b.y))-Math.min(...boxes.map(b=>b.y))<=1,theme+' выравнивание');
+ }
+ const {renderCue}=await import('/public/sound-cues.mjs');
+ for(const kind of ['message','sent','task','updated','notification','success','error','warning','reminder']){
+   const context=new OfflineAudioContext(1,44100,44100);
+   renderCue(context,kind,1);
+   const sound=(await context.startRendering()).getChannelData(0);
+   const peak=sound.reduce((p,x)=>Math.max(p,Math.abs(x)),0);
+   check(peak>.02&&peak<.5&&Math.abs(sound.at(-1))<.001,'Звук '+kind);
+ }
+ createEducationViews(ctx).quizBuilder();
+ const question=i=>({title:'Контроль '+i,options:['Да','Нет'],type:'single',correct:[1],points:1});
+ async function load(name,contents){
+  const files=new DataTransfer();files.items.add(new File([contents],name));$('quizImport').files=files.files;
+  await $('quizImportAdd').onclick(new Event('click'));return $('quizImportNote').textContent;
+ }
+ await load('Ошибка.csv','Вопрос;Ответ 1;Ответ 2;Правильные ответы\n\nСтрока;Да;Нет;4');
+ check(!$('quizRepair').hidden&&$('quizImportNote').textContent.includes('Строка 3'),'Диагностика строки');
+ $('quizRepairText').value=$('quizRepairText').value.replace(';4',';2');await $('quizImportAdd').onclick(new Event('click'));
+ check(root.querySelector('[name=question]').value==='Строка','Исправление файла в форме');
+ createEducationViews(ctx).quizBuilder();
+ const spreadsheet=await fetch('/test67.xlsx');check(spreadsheet.ok,'Файл Excel доступен');
+ await load('Проверка.xlsx',await spreadsheet.arrayBuffer());check(root.querySelector('[name=question]').value==='Из Excel','Разбор XLSX');
+ await load('Проверка.csv','Вопрос;Ответ 1;Ответ 2;Правильные ответы\nИз CSV;Первый;Второй;1');
+ check(root.querySelectorAll('.question-editor').length===2,'Разбор CSV');
+ const content=JSON.stringify(Array.from({length:98},(_,i)=>question(i)));
+ await load('Проверка.json',content);check(root.querySelectorAll('.question-editor').length===100,'100 вопросов в редакторе');
+ await load('Проверка.json',content);check(root.querySelectorAll('.question-editor').length===100&&$('quizImportNote').textContent.includes('уже'),'Повтор файла');
+ root.querySelectorAll('[data-before]')[1].click();check(root.querySelector('[name=question]').value==='Из CSV','Перемещение вопроса');
+ $('builder').elements.attempts.value='3';await $('builder').onsubmit(new Event('submit'));
+ check(saved.questions.length===100&&saved.questions[1].correct[0]===1&&saved.attempts===3,'Сохранение');
+ check(document.documentElement.scrollWidth<=innerWidth+1,'Ширина редактора '+innerWidth);
+ createEducationViews(ctx).quizBuilder();
+ const large=await fetch('/large67.xlsx');
+ await load('Готовый тест.xlsx',await large.arrayBuffer());
+ await $('builder').onsubmit(new Event('submit'));
+ check(saved.questions.length===100&&saved.questions[99].title==='Вопрос 100'&&saved.questions.every(q=>q.correct.join(',')==='0,1'),'100 вопросов с несколькими ответами из одного XLSX');
+ await fetch('/result',{method:'POST',body:JSON.stringify({result,width:innerWidth})});
+}catch(error){await fetch('/result',{method:'POST',body:JSON.stringify({result,error:String(error),stack:error.stack})});}
+</script></html>

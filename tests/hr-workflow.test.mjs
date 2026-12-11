@@ -32,6 +32,11 @@ async function scan(own,id,version,bytes=png,name='scan.png'){
 
 test('HR catalogue has nine ready forms and complete vacation document cycle with PDF scan, routing, comments, notifications and archive',async t=>{
  const {c,req,own,activate,objects}=await fixture(t),reqWith=(cookie,path,data)=>req(path,data,cookie),deputy=await activate('deputy'),vacationId=await approvedVacation(own);
+ const managerId='demo-v24-operator';
+ c.prepare("UPDATE accounts SET role_key='manager' WHERE employee_id=?").run(managerId);
+ c.prepare("UPDATE departments SET leader_id=? WHERE id=(SELECT department_id FROM employees WHERE id='demo-v24-picker')").run(managerId);
+ c.prepare("INSERT OR REPLACE INTO permission_overrides SELECT id,'documents.use',1 FROM accounts WHERE employee_id=?").run(managerId);
+ const manager=await activate('operator');
  const catalogue=await own('/documents');assert.equal(catalogue.status,200);assert.equal(catalogue.body.templates.length,9);assert.equal(catalogue.body.canManage,true);
  const bodies=c.prepare("SELECT body_text FROM document_templates WHERE id LIKE 'hr-%'").all();assert.equal(bodies.length,9);for(const row of bodies){assert(!row.body_text.includes('\\n'),'Built-in forms must not expose literal newline escapes');assert(row.body_text.includes('\n'));}
  const pre=await own('/documents/prefill?employeeId=demo-v24-picker&kind=vacation&vacationId='+vacationId);assert.equal(pre.status,200,JSON.stringify(pre));assert.equal(pre.body.fields['ДНЕЙ'],'7');assert.equal(pre.body.remaining,29);
@@ -43,11 +48,19 @@ test('HR catalogue has nine ready forms and complete vacation document cycle wit
  const list=await own('/documents/cases');assert.equal(list.body.counts.outgoing,1);assert.equal(list.body.counts.unchecked,1);
  const incoming=await reqWith(deputy,'/documents/cases');assert.equal(incoming.body.counts.incoming,1);assert.equal(incoming.body.documents[0].id,id);
  const comment=await reqWith(deputy,'/documents/cases/'+id+'/comment',{body:'Реквизиты совпадают'});assert.equal(comment.status,201,JSON.stringify(comment));
- const signed=await reqWith(deputy,'/documents/cases/'+id+'/action',{version:3,action:'sign',note:'Подписано'});assert.equal(signed.status,200,JSON.stringify(signed));
+ const path='/documents/cases/'+id;
+ assert.equal((await reqWith(deputy,path)).body.document.canApprove,false);
+ const denied=await reqWith(deputy,path+'/action',{version:3,action:'sign'});assert.equal(denied.status,403,JSON.stringify(denied));
+ const checked=await reqWith(deputy,path+'/action',{version:3,action:'check'});assert.equal(checked.status,200,JSON.stringify(checked));
+ const handedOff=await reqWith(deputy,path+'/send',{version:checked.body.version,recipientId:managerId});assert.equal(handedOff.status,200,JSON.stringify(handedOff));
+ assert.equal((await reqWith(manager,path)).body.document.canApprove,true);
+ const approved=await reqWith(manager,path+'/action',{version:handedOff.body.version,action:'approve'});assert.equal(approved.status,200,JSON.stringify(approved));
+ const signed=await reqWith(manager,path+'/action',{version:approved.body.version,action:'sign',note:'Подписано'});assert.equal(signed.status,200,JSON.stringify(signed));
+ assert.equal(c.prepare('SELECT status FROM vacations WHERE id=?').get(vacationId).status,'approved');
  card=await reqWith(deputy,'/documents/cases/'+id);assert.equal(card.body.document.status,'signed');assert.ok(card.body.versions[0].id);assert.ok(card.body.comments.length);assert.ok(card.body.events.some(e=>e.action==='sent'));
  const file=await reqWith(deputy,'/documents/cases/'+id+'/versions/'+card.body.versions[0].id);assert.equal(file.status,200);assert.equal(file.body.subarray(0,5).toString(),'%PDF-');
  const notices=await reqWith(deputy,'/notifications?category=documents&state=all');assert.equal(notices.status,200,JSON.stringify(notices));assert.ok(notices.body.items.some(x=>x.destination==='paperwork/'+id));
- const archived=await own('/documents/cases/'+id+'/action',{version:4,action:'archive'});assert.equal(archived.status,200,JSON.stringify(archived));assert.equal((await own('/documents/cases')).body.counts.archived,1);
+ const archived=await own('/documents/cases/'+id+'/action',{version:signed.body.version,action:'archive'});assert.equal(archived.status,200,JSON.stringify(archived));assert.equal((await own('/documents/cases')).body.counts.archived,1);
  assert.deepEqual(c.prepare('PRAGMA foreign_key_check').all(),[]);
 
 });

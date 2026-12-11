@@ -2,7 +2,7 @@
 // Keep the stored wording and placeholders; no automatic approval or signature.
 const header=['Генеральному директору','ООО «ПРИМЕР»','______________________'];
 export function companyPaper(doc,fields){
- const lines=String(doc.body_text||'').split('\n'),kind=doc.kind;
+ const lines=String(doc.body_text||'').split(/\r?\n/),kind=doc.kind;
  if(!['vacation','transfer','dayoff','dismissal','advance','position_transfer','hire','memo'].includes(kind)||!header.every((line,i)=>lines[i]===line)||lines[3]!=='от {ДОЛЖНОСТЬ}'||lines[4]!=='{ФИО}')return null;
  const titleIndex=lines.findIndex((s,i)=>i>4&&['Заявление','Служебная записка'].includes(s)),signatureIndex=lines.findIndex((s,i)=>i>titleIndex&&s.startsWith('«___»'));
  if(titleIndex<0||signatureIndex<0||!lines.slice(signatureIndex).some(s=>s.startsWith('Согласовано:')))return null;

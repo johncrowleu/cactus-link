@@ -19,6 +19,14 @@ async function getCase(db,u,caseId){
 }
 function requireVersion(input,c){if(!Number.isSafeInteger(input.version)||input.version!==c.version)throw new RequestError(409,'Документ уже изменился. Обнови карточку.');}
 function canHandle(u,c){return u.owner||c.current_holder===u.id||c.created_by===u.id;}
+async function canApproveDocument(db,u,c){
+ if(u.owner)return true;
+ if(c.current_holder!==u.id)return false;
+ if(!['transfer','vacation','dayoff'].includes(c.kind))return true;
+ if(!canApproveVacation(u)||c.employee_id===u.id)return false;
+ const scope=vacationApprovalScope(u,'id');
+ return !!await q(db,`SELECT 1 FROM employees WHERE id=? AND ${scope.sql}`,c.employee_id,...scope.args).first();
+}
 
 export async function documentCases(db,u){
  if(!u.canDocs)throw new RequestError(403,'Документооборот недоступен.');const a=access(u);
@@ -57,7 +65,7 @@ export async function documentCaseDetails(db,u,caseId){
   q(db,peopleQuery)
  ]);
  const {template_fields,layout_json,docx,pdf_base,body_text,...document}=c;
- return {document:{...document,fields:JSON.parse(c.fields_json),canHandle:canHandle(u,c),canDecide:u.owner||c.current_holder===u.id},versions:versions.results,comments:comments.results,events:events.results,people:people.results};
+ return {document:{...document,fields:JSON.parse(c.fields_json),canHandle:canHandle(u,c),canDecide:u.owner||c.current_holder===u.id,canApprove:await canApproveDocument(db,u,c)},versions:versions.results,comments:comments.results,events:events.results,people:people.results};
 }
 
 export async function printDocumentCase(db,u,caseId,format){
@@ -113,7 +121,7 @@ export async function documentCaseAction(db,u,caseId,input){
  if(action!=='archive'&&c.current_holder!==u.id&&!u.owner)throw new RequestError(403,'Действие доступно текущему получателю.');
  if(action!=='archive'&&!await q(db,'SELECT id FROM hr_document_versions WHERE case_id=? LIMIT 1',c.id).first())throw new RequestError(422,'Сначала добавь подписанный скан или PDF.');
  if(!u.owner&&['draft','rejected'].includes(c.status)&&c.current_holder===c.created_by&&action!=='archive')throw new RequestError(409,'Сначала исправь скан и передай документ на проверку.');
- if(['approve','sign','reject'].includes(action)&&['transfer','vacation','dayoff'].includes(c.kind)){const scope=vacationApprovalScope(u,'id');if(!canApproveVacation(u)||(!u.owner&&c.employee_id===u.id)||!await q(db,`SELECT 1 FROM employees WHERE id=? AND ${scope.sql}`,c.employee_id,...scope.args).first())throw new RequestError(403,'Перенос согласует руководитель подразделения.');}
+ if(['approve','sign','reject'].includes(action)&&!await canApproveDocument(db,u,c))throw new RequestError(403,'Решение по документу принимает руководитель с правом согласования для этого сотрудника.');
  if(action==='approve'&&c.status==='approved'||action==='sign'&&c.status==='signed')return {version:c.version};
  const now=Date.now();let status=c.status,checkedBy=c.checked_by,checkedAt=c.checked_at,holder=c.current_holder,archivedAt=c.archived_at;
  if(action==='check'){status='checked';checkedBy=u.id;checkedAt=now;}
@@ -125,7 +133,6 @@ export async function documentCaseAction(db,u,caseId,input){
  if(c.kind==='transfer'&&c.vacation_id&&['approve','sign','reject'].includes(action)){
   const vacation=await q(db,'SELECT status FROM vacations WHERE id=?',c.vacation_id).first();
   if(vacation?.status==='requested'){
-   if(!canApproveVacation(u))throw new RequestError(403,'Перенос согласует руководитель подразделения.');
    statements.push(documentVacationDecision(db,u,c.vacation_id,{status:action==='reject'?'declined':'approved',note:note||label},{caseId:c.id,version:c.version}));
   }else if(action!=='reject'&&vacation?.status!=='approved')throw new RequestError(409,'Связанный перенос отпуска уже не ожидает согласования.');
  }

@@ -1,10 +1,10 @@
-import {mountCasinoBots} from './casino-bots.mjs?v=26.12.65';
-import {pokerTable,diceTable} from './casino-table.mjs?v=26.12.65';
-import {mountBot,botKinds,difficultyOptions} from './play-bots.mjs?v=26.12.65';
-import {mountTyping} from './play-typing.mjs?v=26.12.65';
-import {playSound,soundControls,bindSoundControls} from './play-sounds.mjs?v=26.12.65';
+import {mountCasinoBots} from './casino-bots.mjs?v=26.12.68';
+import {pokerTable,diceTable} from './casino-table.mjs?v=26.12.68';
+import {mountBot,botKinds,difficultyOptions} from './play-bots.mjs?v=26.12.68';
+import {mountTyping} from './play-typing.mjs?v=26.12.68';
+import {playSound,soundControls,bindSoundControls} from './play-sounds.mjs?v=26.12.68';
 const gameNames={typing:'Клавиатурные гонки',tic:'Крестики-нолики',sea:'Морской бой',chess:'Шахматы',checkers:'Шашки',mafia:'Мафия',quiz:'Викторина',poker:'Покер без ставок',dice:'Кости'};
-import {arcade,arcadeNames} from './play-arcade.mjs?v=26.12.65';
+import {arcade,arcadeNames} from './play-arcade.mjs?v=26.12.68';
 import {miniGamesView as santaView} from './mini-games.mjs';
 const labels={waiting:'Приглашение',playing:'В процессе',finished:'Завершена',declined:'Отклонена'};
 const icons={santa:'✦',tic:'◩',sea:'◈',chess:'♞',checkers:'◎',mafia:'◉',quiz:'✧',mines:'✹',tetris:'▦',typing:'⌨',wheel:'◌',casino:'◇',poker:'♣',dice:'⚄'};

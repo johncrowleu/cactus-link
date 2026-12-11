@@ -1,5 +1,5 @@
-import {createTetris,shapes} from '../play-engine/tetris.mjs?v=26.12.65';
-import {playSound} from './play-sounds.mjs?v=26.12.65';
+import {createTetris,shapes} from '../play-engine/tetris.mjs?v=26.12.68';
+import {playSound} from './play-sounds.mjs?v=26.12.68';
 export function mountTetris(host,{user,valid,record,r}){
  let game=createTetris(r),timer=null,dead=false,reported=false,best=0;
  const key='cactus-tetris-best:'+user.id;try{best=Math.max(0,Number(localStorage.getItem(key))||0)}catch{}

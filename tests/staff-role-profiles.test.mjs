@@ -7,6 +7,93 @@ async function fixture(){const c=new DatabaseSync(':memory:');c.exec('PRAGMA for
  const o=await req('/login',{email:'exampleowner',password:'Fixture-Owner-Only7'});assert.equal(o.status,200);const own=(path,data)=>req(path,data,o.cookie);async function as(login){const inv=await own('/directory/employees/demo-v24-'+login+'/invite',{});assert.equal(inv.status,201);assert.equal((await req('/activate',{code:inv.body.code,password:'5831'})).status,200);const a=await req('/login',{email:login,password:'5831'});assert.equal(a.status,200);return (path,data)=>req(path,data,a.cookie);}const upload=async (purpose,name,bytes,cookie=o.cookie)=>{const r=await worker.fetch(new Request(origin+'/api/storage/upload?'+new URLSearchParams({purpose,name}),{method:'POST',headers:{origin,cookie,'content-type':'application/octet-stream'},body:bytes}),env);return {status:r.status,body:await r.json()};};return {c,req,own,as,upload,env,objects,cookie:o.cookie};}
 
 const emp=k=>'demo-v24-'+k;
+async function publishedCourse(actor,title){
+ const saved=await actor('/academy/save',{title,catalog:true,blocks:[{id:'p',type:'theory',title:'Текст',content:'Теория'}]});
+ assert.equal(saved.status,200,JSON.stringify(saved.body));
+ const published=await actor('/academy/publish',saved.body);
+ assert.equal(published.status,200,JSON.stringify(published.body));
+ return published.body.id;
+}
+
+test('Company course assignments and catalog follow current active managed departments',async t=>{
+ const {c,own,as}=await fixture();t.after(()=>c.close());
+ await profile(own,'operator','role_manager');
+ const head=await as('operator'),picker=await as('picker'),driver=await as('driver');
+ const headId=emp('operator'), parent='demo-v24-dept';
+ c.prepare('UPDATE departments SET leader_id=? WHERE id=?').run(headId,parent);
+ const department=c.prepare('INSERT INTO departments(id,name,parent_id,active) VALUES(?,?,?,?)');
+ department.run('course-child','Course child',parent,1);
+ department.run('course-archived','Course archived',parent,0);
+ department.run('course-outside','Course outside',null,1);
+ const move=c.prepare('UPDATE employees SET department_id=? WHERE id=?');
+ move.run('course-child',emp('picker'));
+ move.run('course-outside',emp('driver'));
+ move.run('course-archived',emp('controller'));
+ const account=c.prepare('SELECT id FROM accounts WHERE employee_id=?').get(headId).id;
+ const grant=c.prepare('INSERT OR REPLACE INTO permission_overrides VALUES(?,?,1)');
+ for(const key of ['acl:v1','acl:delegation:v1','acl:partial:v1','acl:override:quiz.manage'])grant.run(account,key);
+ const setScope=(mode)=>{
+  c.prepare("DELETE FROM permission_overrides WHERE account_id=? AND permission_key LIKE 'acl:scope:quiz.manage:%'").run(account);
+  grant.run(account,'acl:scope:quiz.manage:'+mode);
+ };
+ setScope('managed');
+ const id=await publishedCourse(head,'Managed scope');
+ const assignment=await head('/academy/assign',{id,scope:'all',automatic:true});
+ assert.equal(assignment.status,200,JSON.stringify(assignment.body));
+ const assigned=()=>c.prepare('SELECT employee_id FROM academy_enrollments WHERE course_id=? ORDER BY employee_id').all(id).map(row=>row.employee_id);
+ const expected=c.prepare("SELECT id FROM employees WHERE active=1 AND department_id IN (?, 'course-child') ORDER BY id").all(parent).map(row=>row.id);
+ assert.ok(expected.includes(emp('picker')));
+ assert.deepEqual(assigned(),expected);
+ const catalogId=await publishedCourse(head,'Managed catalog');
+ assert.ok((await picker('/academy')).body.catalog.some(row=>row.id===catalogId));
+ assert.ok(!(await driver('/academy')).body.catalog.some(row=>row.id===catalogId));
+
+ setScope('selected');
+ grant.run(account,'acl:dept:quiz.manage:course-child');
+ const selected=await publishedCourse(head,'Selected scope');
+ assert.equal((await head('/academy/assign',{id:selected,scope:'department',target:'course-child'})).status,200);
+ assert.deepEqual(c.prepare('SELECT employee_id FROM academy_enrollments WHERE course_id=?').all(selected).map(row=>row.employee_id),[emp('picker')]);
+
+ setScope('managed');
+ c.prepare('UPDATE departments SET leader_id=? WHERE leader_id=?').run(emp('controller'),headId);
+ move.run('course-child',emp('driver'));
+ const after=await driver('/academy');
+ assert.equal(after.status,200,JSON.stringify(after.body));
+ assert.ok(!after.body.catalog.some(row=>row.id===catalogId));
+ assert.deepEqual(assigned(),expected);
+});
+
+test('A personal training denial stops existing course rules and catalog enrollment without removing past results',async t=>{
+ const {c,own,as}=await fixture();t.after(()=>c.close());
+ await profile(own,'operator','role_manager');
+ const head=await as('operator'),driver=await as('driver');
+ const parent='demo-v24-dept',headId=emp('operator');
+ c.prepare('UPDATE departments SET leader_id=? WHERE id=?').run(headId,parent);
+ c.prepare("INSERT INTO departments(id,name) VALUES('course-transfer','Course transfer')").run();
+ const move=c.prepare('UPDATE employees SET department_id=? WHERE id=?');
+ move.run('course-transfer',emp('driver'));
+ const account=c.prepare('SELECT id FROM accounts WHERE employee_id=?').get(headId).id;
+ const grant=c.prepare('INSERT OR REPLACE INTO permission_overrides VALUES(?,?,1)');
+ for(const key of ['acl:v1','acl:delegation:v1','acl:partial:v1','acl:override:quiz.manage','acl:scope:quiz.manage:selected','acl:dept:quiz.manage:'+parent,'acl:base-deny:quiz.manage']){
+  if(key.startsWith('acl:scope:quiz.manage:'))c.prepare("DELETE FROM permission_overrides WHERE account_id=? AND permission_key LIKE 'acl:scope:quiz.manage:%'").run(account);
+  grant.run(account,key);
+ }
+ const assignedId=await publishedCourse(head,'Automatic course');
+ const catalogId=await publishedCourse(head,'Catalog course');
+ assert.equal((await head('/academy/assign',{id:assignedId,scope:'department',target:parent,automatic:true})).status,200);
+ const previous=c.prepare('SELECT id FROM academy_enrollments WHERE course_id=? AND employee_id=?').get(assignedId,emp('picker'));
+ assert.ok(previous);
+ c.prepare('UPDATE academy_enrollments SET completed=1 WHERE id=?').run(previous.id);
+ grant.run(account,'acl:module:deny:quiz.manage');
+ move.run(parent,emp('driver'));
+ const catalog=await driver('/academy');
+ assert.equal(catalog.status,200,JSON.stringify(catalog.body));
+ assert.ok(!catalog.body.catalog.some(row=>row.id===catalogId));
+ assert.equal((await driver('/academy/enroll',{id:catalogId})).status,404);
+ assert.equal(c.prepare('SELECT count(*) n FROM academy_enrollments WHERE course_id=? AND employee_id=?').get(assignedId,emp('driver')).n,0);
+ assert.equal(c.prepare('SELECT completed FROM academy_enrollments WHERE id=?').get(previous.id).completed,1);
+});
+
 async function profile(own,key,id){const cat=await own('/admin/roles');assert.equal(cat.status,200);const p=cat.body.roles.find(x=>x.id===id);assert.ok(p,id);const a=await own('/directory/employees/'+emp(key)+'/access',{role:p.base_role,active:true,permissions:p.permissions,presetId:id,policy:p.policy});assert.equal(a.status,200,JSON.stringify(a.body));return p;}
 test('Four warehouse presets have only self HR and documents, assigned tasks, chat and revisions; senior scoped to department',async t=>{
  const {c,own,as}=await fixture();t.after(()=>c.close());
@@ -112,4 +199,79 @@ test('Delegated training and access management stay inside selected departments;
  assert.equal((await senior('/directory/employees/'+emp('driver')+'/access')).status,404);
  c.prepare('UPDATE employees SET department_id=? WHERE id=?').run('outside',emp('deputy'));
  const moved=(await own(path)).body.effectivePolicy;assert.deepEqual(moved.departmentScopes['vacation.read'],['outside']);assert.deepEqual(moved.departmentScopes['quiz.manage'],['demo-v24-dept']);
+});
+
+test('66: position auto-inherits and changes propagate while personal exceptions survive',async t=>{
+ const {c,own}=await fixture();t.after(()=>c.close());const cat=(await own('/admin/roles')).body,base=cat.roles.find(r=>r.id==='role_picker');const policy=structuredClone(base.policy);policy.scopes['salary.read']='self';const input={name:'Профиль 66',base_role:'picker',permissions:base.permissions,policy,active:true,position:{title:'Профиль 66',genitive:'профиля 66'}};const created=await own('/admin/roles',input);assert.equal(created.status,200,JSON.stringify(created.body));const {id,positionId}=created.body;
+ const result=await own('/directory/employees',{name:'Сотрудник 66',username:'position66',warehouse:'Учебный склад',departmentId:'demo-v24-dept',position:'профиля 66',personnel:{position_title:'Профиль 66'},positionId});assert.ok(result.status<300,JSON.stringify(result.body));const employee=result.body.id,path='/directory/employees/'+employee+'/access';let access=(await own(path)).body;assert.equal(access.presetId,id);assert.equal(access.effectivePolicy.scopes['salary.read'],'self');const personal=structuredClone(access.effectivePolicy);personal.scopes['salary.read']='selected';personal.departmentScopes['salary.read']=['demo-v24-dept'];assert.equal((await own(path,{version:access.version,role:access.role,presetId:id,active:true,permissions:access.permissions,policy:personal})).status,200);
+ policy.scopes['quiz.manage']='department';const update=await own('/admin/roles',{...input,id,position:{...input.position,id:positionId}});assert.ok(update.status<300,JSON.stringify(update.body));access=(await own(path)).body;assert.equal(access.effectivePolicy.scopes['quiz.manage'],'department');assert.equal(access.effectivePolicy.scopes['salary.read'],'selected');assert.deepEqual(access.effectivePolicy.departmentScopes['salary.read'],['demo-v24-dept']);
+ const policyModes=Object.fromEntries([...Object.keys(access.basePolicy.scopes),...Object.keys(access.basePolicy.switches),...Object.keys(access.basePolicy.actions)].map(k=>[k,access.policyModes[k]||'inherit']));
+ policyModes['task.copy']='deny';policyModes['reports.read']='allow';
+ const pinned=await own(path,{version:access.version,role:access.role,presetId:id,active:true,permissions:access.permissions,policy:access.effectivePolicy,policyModes,moduleModes:{'events.read':'deny','documents.use':'allow'}});
+ assert.equal(pinned.status,200,JSON.stringify(pinned.body));
+ const changed=await own('/admin/roles',{...input,id,permissions:[...new Set([...input.permissions,'events.read'])],position:{...input.position,id:positionId}});
+ assert.equal(changed.status,200);access=(await own(path)).body;
+ assert.equal(access.policyModes['task.copy'],'deny');assert.equal(access.effectivePolicy.actions['task.copy'],false);assert.equal(access.effectivePolicy.switches['reports.read'],true);assert.equal(access.moduleModes['events.read'],'deny');assert.ok(!access.permissions.includes('events.read'));assert.ok(access.permissions.includes('documents.use'));
+ const reset=await own(path,{version:access.version,resetPositionProfile:true});assert.equal(reset.status,200,JSON.stringify(reset.body));access=(await own(path)).body;assert.equal(access.effectivePolicy.scopes['salary.read'],'self');assert.equal(access.effectivePolicy.scopes['quiz.manage'],'department');
+});
+test('66: standalone quiz edit, immutable assignment, bulk, review, archive and scope',async t=>{
+ const {c,own,as}=await fixture();t.after(()=>c.close());const example={title:'Тест 66',description:'',questions:[{type:'single',title:'Старый вопрос',points:1,options:['Да','Нет'],correct:[0]}]};const create=await own('/quizzes',example);assert.equal(create.status,201,JSON.stringify(create.body));const path='/quizzes/'+create.body.id;let d=(await own(path+'/manage')).body;assert.ok(d.revision);const employees=[emp('picker'),emp('driver')];const assign=await own(path+'/assign',{employees});assert.equal(assign.status,200,JSON.stringify(assign.body));assert.equal(assign.body.assigned,2);assert.equal((await own(path+'/assign',{employees})).body.skipped,2);
+ const picker=await as('picker');assert.equal((await picker(path+'/manage')).status,403);const job=(await picker('/quizzes')).body.assigned.find(x=>x.title==='Тест 66');assert.ok(job);const updated={...example,questions:[{...example.questions[0],title:'Новый вопрос',correct:[1]}]};assert.equal((await own(path+'/manage',{...updated,action:'edit',revision:d.revision})).status,200);assert.equal((await own(path+'/manage',{...updated,action:'edit',revision:d.revision})).status,409);assert.equal((await picker('/quizzes/'+job.id+'/play')).body.question.title,'Старый вопрос');assert.equal((await picker('/quizzes/'+job.id+'/answer',{version:job.version,index:0,action:'pick',option:0})).body.score,1);const review=await own(path+'/review?job='+job.id);assert.equal(review.status,200,JSON.stringify(review.body));assert.equal(review.body.review[0].title,'Старый вопрос');d=(await own(path+'/manage')).body;assert.equal(d.test.questions[0].title,'Новый вопрос');const revoke=d.results.find(x=>x.employee===emp('driver'));assert.equal((await own(path+'/revoke',{job:revoke.id})).status,200);assert.equal((await own(path+'/revoke',{job:job.id})).status,409);assert.equal((await own(path+'/manage',{action:'delete'})).status,409);assert.equal((await own(path+'/manage',{action:'archive'})).status,200);assert.equal((await own(path+'/assign',{employees:[emp('driver')]})).status,409);const copy=await own(path+'/manage',{action:'duplicate'});assert.equal(copy.status,200);assert.equal((await own('/quizzes/'+copy.body.id+'/manage',{action:'delete'})).status,200);
+});
+
+test('67: answers remain available during a retry and the attempt limit is enforced',async t=>{
+ const {c,own,as}=await fixture();t.after(()=>c.close());
+ const quiz={title:'Повторная попытка',passPercent:80,attempts:2,required:false,questions:[{title:'Проверка',type:'single',points:1,options:['Да','Нет'],correct:[0]}]};
+ const created=await own('/quizzes',quiz),path='/quizzes/'+created.body.id;
+ assert.equal(created.status,201);await own(path+'/assign',{employees:[emp('picker')]});
+ const employee=await as('picker'),job=(await employee('/quizzes')).body.assigned.find(x=>x.title===quiz.title);
+ assert.equal(job.required,false);assert.equal(job.passPercent,80);
+ const answer='/quizzes/'+job.id+'/answer';
+ const first=await employee(answer,{version:job.version,index:0,action:'pick',option:1});assert.equal(first.body.score,0);
+ const retry=await employee(answer,{version:first.body.version,action:'retry'});assert.equal(retry.body.attempt,2);
+ assert.equal((await employee(answer,{version:first.body.version,action:'retry'})).status,409);
+ const review=path+'/review?job='+job.id+'&attempt=';
+ assert.equal((await own(review+'1')).body.review[0].answer,1);
+ assert.equal((await own(review+'2')).status,404);
+ const second=await employee(answer,{version:retry.body.version,index:0,action:'pick',option:0});assert.equal(second.body.score,1);
+ assert.equal((await employee(answer,{version:second.body.version,action:'retry'})).status,409);
+ assert.equal((await own(review+'2')).body.review[0].answer,0);
+ assert.equal((await own(review+'1')).body.review[0].answer,1);
+});
+
+test('68: position module defaults yield to scoped delegation; explicit personal denial and scope boundaries remain enforced',async t=>{
+ const {c,own,as,req}=await fixture();t.after(()=>c.close());await profile(own,'operator','role_manager');
+ c.exec(`INSERT INTO departments(id,name) VALUES('outside68','Чужой отдел 68'); UPDATE departments SET leader_id='${emp('operator')}' WHERE id='demo-v24-dept'; UPDATE employees SET department_id='outside68' WHERE id='${emp('driver')}';`);
+ const base=(await own('/admin/roles')).body.roles.find(r=>r.id==='role_picker');
+ const policy=structuredClone(base.policy);policy.scopes['quiz.manage']='none';policy.scopes['documents.generate']='none';policy.scopes['documents.print']='none';
+ const input={name:'Должность 68',base_role:'picker',permissions:base.permissions.filter(x=>!['quiz.manage','documents.use'].includes(x)),policy,moduleRules:true,active:true,position:{title:'Должность 68',genitive:'должности 68'}};
+ const created=await own('/admin/roles',input);assert.equal(created.status,200,JSON.stringify(created.body));const {id,positionId}=created.body;
+ const employee=await own('/directory/employees',{name:'Сотрудник 68',username:'position68',warehouse:'Учебный склад',departmentId:'demo-v24-dept',position:'должности 68',personnel:{position_title:'Должность 68'},positionId});assert.ok(employee.status<300,JSON.stringify(employee.body));
+ const path='/directory/employees/'+employee.body.id+'/access';const head=await as('operator');
+ let a=(await head(path)).body;assert.equal(a.effectivePolicy.scopes['quiz.manage'],'none');
+ const payload=()=>({version:a.version,role:a.role,active:a.active,permissions:a.permissions,presetId:a.presetId,policy:structuredClone(a.effectivePolicy)});
+ let p=payload();p.policy.scopes['quiz.manage']='selected';p.policy.departmentScopes['quiz.manage']=['outside68'];assert.equal((await head(path,p)).status,403);
+ p=payload();p.policy.scopes['quiz.manage']='selected';p.policy.departmentScopes['quiz.manage']=['demo-v24-dept'];p.policy.scopes['documents.generate']='selected';p.policy.departmentScopes['documents.generate']=['demo-v24-dept'];assert.equal((await head(path,p)).status,200);
+ a=(await own(path)).body;assert.equal(a.effectivePolicy.scopes['quiz.manage'],'selected');assert.equal(a.policyModes['quiz.manage'],'allow');assert.equal(a.effectivePolicy.scopes['documents.generate'],'selected');assert.equal(a.effectivePolicy.scopes['documents.print'],'none');
+ const account=c.prepare('SELECT id FROM accounts WHERE employee_id=?').get(employee.body.id).id;
+ const inv=await own('/directory/employees/'+employee.body.id+'/invite',{});assert.equal(inv.status,201);
+ assert.equal((await req('/activate',{code:inv.body.code,password:'5831'})).status,200);
+ const logged=await req('/login',{email:'position68',password:'5831'});assert.equal(logged.status,200);
+ const quiz=await req('/quizzes',{title:'Делегирование 68',questions:[{title:'Один?',type:'single',points:1,options:['Да','Нет'],correct:[0]}]},logged.cookie);assert.equal(quiz.status,201,JSON.stringify(quiz.body));
+ assert.equal((await req('/quizzes/'+quiz.body.id+'/assign',{employees:[emp('driver')]},logged.cookie)).status,422);
+ assert.equal((await req('/quizzes/'+quiz.body.id+'/assign',{employees:[emp('picker')]},logged.cookie)).status,200);
+ const docs=await req('/documents',undefined,logged.cookie);assert.equal(docs.status,200);assert.ok(docs.body.generateIds.includes(emp('picker')));assert.ok(!docs.body.generateIds.includes(emp('driver')));assert.deepEqual(docs.body.printIds,[]);
+ const entries=()=>c.prepare('SELECT permission_key FROM permission_overrides WHERE account_id=?').all(account).map(x=>x.permission_key);
+ assert.ok(entries().includes('acl:base-deny:quiz.manage'));assert.ok(entries().includes('acl:override:quiz.manage'));
+ const {principal:build}=await import('../src/auth.mjs');
+ const buildPrincipal=()=>build({role_key:'picker',employee_id:employee.body.id,department_id:'demo-v24-dept',acl_entries:JSON.stringify(entries()),managed_departments:'[]'});
+ assert.equal(buildPrincipal().canQuizManage,true);
+ // Position update must not erase the personal permission.
+ assert.equal((await own('/admin/roles',{...input,id,position:{...input.position,id:positionId}})).status,200);a=(await own(path)).body;assert.equal(a.effectivePolicy.scopes['quiz.manage'],'selected');assert.equal(buildPrincipal().canQuizManage,true);
+ const modes=Object.fromEntries([...Object.keys(a.basePolicy.scopes),...Object.keys(a.basePolicy.switches),...Object.keys(a.basePolicy.actions)].map(k=>[k,a.policyModes[k]||'inherit']));
+ assert.equal((await own(path,{...payload(),policyModes:modes,moduleModes:{'quiz.manage':'deny'}})).status,200);
+ assert.equal(buildPrincipal().canQuizManage,false);a=(await own(path)).body;assert.equal(a.effectivePolicy.scopes['quiz.manage'],'none');
+ const forbidden=payload();forbidden.policy.scopes['quiz.manage']='selected';forbidden.policy.departmentScopes['quiz.manage']=['demo-v24-dept'];assert.equal((await head(path,forbidden)).status,403);
+ assert.equal((await req('/quizzes',undefined,logged.cookie)).status,401);
+ assert.equal((await own(path,{version:a.version,resetPositionProfile:true})).status,200);assert.equal(buildPrincipal().canQuizManage,false);
 });

@@ -8,7 +8,7 @@ export const HYBRID_DIR=process.env.CACTUS_HYBRID_DIR?resolve(process.env.CACTUS
 export const CONFIG_FILE=resolve(HYBRID_DIR,'config.json');
 export const TOKEN_FILE=resolve(HYBRID_DIR,'gcore-api-key.txt');
 export const CONTRACT='cactus-link-hybrid-v1';
-export const RELEASE='26.12.65';
+export const RELEASE='26.12.68';
 export const GROUP_NAME='cactus-link-hybrid-v1-cactus-link-v24-manual-test';
 export const RESOURCE_DESCRIPTION='CACTUS LINK hybrid-v1; managed only by 10_HOME_START.bat and 04_PUBLISH_TEST.bat';
 export const FAILOVER_CONDITIONS=['error','timeout','invalid_header','http_500','http_502','http_503','http_504'];
@@ -28,7 +28,7 @@ export function writePrivate(file,data){
 export function readConfig(){
   if(!existsSync(CONFIG_FILE))return null;
   const value=JSON.parse(readFileSync(CONFIG_FILE,'utf8'));
-  if(value.contract!==CONTRACT||![RELEASE,'26.11.48','26.11.47','26.11.46'].includes(value.release))throw Error('Unknown hybrid configuration version; no CDN records changed.');
+  if(value.contract!==CONTRACT||![RELEASE,'26.12.67','26.11.48','26.11.47','26.11.46'].includes(value.release))throw Error('Unknown hybrid configuration version; no CDN records changed.');
   // The managed contract and identifiers are stable across application releases.
   // Normalize the previous release only after validating its exact known version.
   value.release=RELEASE;

@@ -1,4 +1,4 @@
-import {legalMoves,searchSuccessor,isChessCheck,random} from './play-engine.mjs?v=26.12.65';
+import {legalMoves,searchSuccessor,isChessCheck,random} from './play-engine.mjs?v=26.12.68';
 const values={p:100,n:320,b:335,r:500,q:900,k:0};
 const center=i=>7-Math.abs(i%8-3.5)-Math.abs(Math.floor(i/8)-3.5);
 function evaluate(kind,s){if(s.done)return s.winner===-1?0:s.winner===0?100000:-100000;if(kind==='tic')return 0;let score=0;s.board.forEach((p,i)=>{if(!p||p==='.')return;let white=kind==='chess'?p===p.toUpperCase():p.toLowerCase()==='w',k=p.toLowerCase(),row=Math.floor(i/8),v=kind==='chess'?values[k]+(k==='k'?0:center(i)*4)+(k==='p'?(white?6-row:row-1)*9:0):(p===p.toUpperCase()?330:100+(white?7-row:row)*8)+center(i)*3;score+=(white?1:-1)*v});return score;}

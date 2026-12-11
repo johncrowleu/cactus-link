@@ -4,7 +4,7 @@ export async function warehouseSpaceView({layout,user,alive}){
  layout('<section class="warehouse-space-shell"><div class="warehouse-space-loading" role="status">Загрузка конструктора склада…</div></section>');
  const host=document.querySelector('.warehouse-space-shell');
  try{
-  const response=await fetch('/warehouse-space.html?v=26.12.65',{cache:'no-cache'});
+  const response=await fetch('/warehouse-space.html?v=26.12.68',{cache:'no-cache'});
   if(!response.ok)throw Error('Не удалось загрузить конструктор.');
   const source=await response.text();if(!alive()||!host?.isConnected)return;
   const frame=document.createElement('iframe');frame.title='Конструктор склада CACTUS SPACE';frame.className='warehouse-space-frame';

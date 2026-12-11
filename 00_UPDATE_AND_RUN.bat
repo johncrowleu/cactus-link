@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-echo CACTUS LINK 26.12.65 - update the existing Cloudflare TEST from a connected computer.
+echo CACTUS LINK 26.12.68 - update the existing Cloudflare TEST from a connected computer.
 echo No Gcore is used. Do not publish from two computers at the same time.
 set "STAGE=Existing Cloudflare-only recovery configuration"
 if not exist "wrangler.manual.jsonc" goto connect

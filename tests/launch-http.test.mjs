@@ -20,7 +20,7 @@ test('Launch smoke: real HTTP login, owner sections, role boundaries, logout and
  for(const p of ['/analytics','/integrations','/admin/backups','/admin/diagnostics','/admin/control','/directory','/plus/payments'])await get(p,picker,403);
  assert.equal((await req('/api/storage/probe',picker,{})).status,403);const probe=await req('/api/storage/probe',owner,{});assert.equal(probe.status,200,await probe.clone().text());assert.equal((await probe.json()).ok,true);assert.equal((await get('/storage/stats',owner)).objects,0);
  const hr=await get('/hr',picker);assert.ok(hr.employees.length);assert.ok(hr.salary.length);assert.ok(hr.employees.every(x=>x.id==='demo-v24-picker'));assert.ok(hr.salary.every(x=>x.employee_id==='demo-v24-picker'),JSON.stringify(hr.salary));assert.ok(hr.time.every(x=>x.employee_id==='demo-v24-picker'));
- const d=await get('/hr',deputy);assert.equal(d.employees.length,6);assert.equal(d.salary.length,6);
+ const d=await get('/hr',deputy);assert.deepEqual(d.salary.map(row=>row.employee_id),['demo-v24-deputy']);assert.equal(d.employees.length,6);
  assert.equal((await req('/api/logout',owner,{}, {origin:'https://untrusted.invalid'})).status,403);assert.equal((await req('/api/logout',picker,{}, {'x-cactus-employee':'demo-v24-owner'})).status,401);
  assert.equal((await req('/api/logout',picker,{})).status,200);await get('/bootstrap?compact=1',picker,401);await get('/bootstrap?compact=1',owner);
 });
