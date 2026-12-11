@@ -1,4 +1,4 @@
-import {employeeScope,requireEmployee} from './access-policy.mjs';
+import {employeeScope,managedDepartmentIdsSql,requireEmployee} from './access-policy.mjs';
 import {readContext,trackedAI} from './ai-context.mjs';
 import {certificateTemplates} from '../public/course-certificates.mjs';
 import {all,first,stmt,body,json,fail} from './core/http.mjs';
@@ -14,21 +14,47 @@ const manager=u=>{if(!u.canQuizManage)fail(403,'Управление обуче�
 const global=u=>u.role==='admin';
 const staffScope=(u,col)=>global(u)?{sql:'1',args:[]}:Array.isArray(u.managedDepartments)?employeeScope(u,u.policy?'quiz.manage':'directory.read',col):{sql:`${col} IN (SELECT id FROM employees WHERE warehouse=?)`,args:[u.warehouse]};
 const courseScope=(u,col)=>{if(global(u)||!Array.isArray(u.managedDepartments))return staffScope(u,col);return {sql:`(${col}=? OR (EXISTS(SELECT 1 FROM accounts a WHERE a.employee_id=${col} AND a.role_key='manager' AND a.active=1) AND EXISTS(SELECT 1 FROM departments d WHERE d.active=1 AND d.leader_id=${col} AND d.id IN (SELECT value FROM json_each(?))) AND NOT EXISTS(SELECT 1 FROM (WITH RECURSIVE managed(id) AS (SELECT id FROM departments WHERE active=1 AND leader_id=${col} UNION SELECT d.id FROM departments d JOIN managed m ON d.parent_id=m.id WHERE d.active=1) SELECT id FROM managed) WHERE id NOT IN (SELECT value FROM json_each(?)))))`,args:[u.id,JSON.stringify(u.managedDepartments),JSON.stringify(u.managedDepartments)]};};
-// Automatic rules and public catalog must follow the author's current authority. No stale warehouse-wide grant.
-const courseAudience=(c,e)=>`EXISTS(
- SELECT 1 FROM accounts aa JOIN employees ae ON ae.id=aa.employee_id
- WHERE aa.employee_id=${c}.owner_id AND aa.active=1 AND ae.active=1 AND (
- aa.role_key IN ('owner','administrator')
- OR ((EXISTS(SELECT 1 FROM permission_overrides po WHERE po.account_id=aa.id AND po.allowed=1 AND po.permission_key='acl:delegation:v1') AND (NOT EXISTS(SELECT 1 FROM permission_overrides px WHERE px.account_id=aa.id AND px.allowed=1 AND px.permission_key='acl:partial:v1') OR EXISTS(SELECT 1 FROM permission_overrides px WHERE px.account_id=aa.id AND px.allowed=1 AND px.permission_key='acl:override:quiz.manage')))
- AND EXISTS(SELECT 1 FROM permission_overrides po WHERE po.account_id=aa.id AND po.allowed=1 AND (
- po.permission_key='acl:scope:quiz.manage:all'
- OR (po.permission_key='acl:scope:quiz.manage:self' AND ${e}.id=ae.id)
- OR (po.permission_key='acl:scope:quiz.manage:department' AND ${e}.department_id=ae.department_id AND EXISTS(SELECT 1 FROM departments d WHERE d.id=ae.department_id AND d.active=1))
- OR (po.permission_key='acl:scope:quiz.manage:selected' AND EXISTS(SELECT 1 FROM permission_overrides pd JOIN departments d ON d.id=${e}.department_id AND d.active=1 WHERE pd.account_id=aa.id AND pd.allowed=1 AND pd.permission_key='acl:dept:quiz.manage:'||d.id))
- )))
- OR (NOT (EXISTS(SELECT 1 FROM permission_overrides po WHERE po.account_id=aa.id AND po.allowed=1 AND po.permission_key='acl:delegation:v1') AND (NOT EXISTS(SELECT 1 FROM permission_overrides px WHERE px.account_id=aa.id AND px.allowed=1 AND px.permission_key='acl:partial:v1') OR EXISTS(SELECT 1 FROM permission_overrides px WHERE px.account_id=aa.id AND px.allowed=1 AND px.permission_key='acl:override:quiz.manage'))) AND aa.role_key='manager'
- AND ${e}.department_id IN (WITH RECURSIVE managed(id) AS (SELECT id FROM departments WHERE active=1 AND leader_id=${c}.owner_id UNION SELECT d.id FROM departments d JOIN managed m ON d.parent_id=m.id WHERE d.active=1) SELECT id FROM managed))
+// Keep the author's quiz.manage check in the statement that publishes the audience
+// or writes enrollments, so permission changes take effect without a stale snapshot.
+function courseAudience(c,e){
+ const has=key=>`EXISTS(SELECT 1 FROM permission_overrides p
+  WHERE p.account_id=author.id AND p.allowed=1 AND p.permission_key=${key})`;
+ const flag=key=>has(`'${key}'`);
+ const delegated=`(${flag('acl:v1')} AND ${flag('acl:delegation:v1')})`;
+ const override=flag('acl:override:quiz.manage');
+ const managed=`(author.role_key='manager' AND ${e}.department_id IN (${managedDepartmentIdsSql('author.employee_id')}))`;
+ const departmentPrefix='acl:dept:quiz.manage:';
+ const departmentId=`substr(p.permission_key,${departmentPrefix.length+1})`;
+ const specificDepartments=`EXISTS(SELECT 1 FROM permission_overrides p
+  WHERE p.account_id=author.id AND p.allowed=1
+    AND p.permission_key GLOB '${departmentPrefix}*'
+    AND length(${departmentId}) BETWEEN 1 AND 128
+    AND ${departmentId} NOT GLOB '*[^A-Za-z0-9_-]*')`;
+ const selected=`EXISTS(SELECT 1 FROM departments d WHERE d.id=${e}.department_id AND d.active=1 AND (
+  length(d.id) BETWEEN 1 AND 128 AND d.id NOT GLOB '*[^A-Za-z0-9_-]*' AND (
+  ${has(`'${departmentPrefix}'||d.id`)}
+  OR (NOT ${specificDepartments} AND ${has("'acl:dept:'||d.id")})
+  )
  ))`;
+ return `EXISTS(
+  SELECT 1 FROM accounts author JOIN employees owner_employee ON owner_employee.id=author.employee_id
+  WHERE author.employee_id=${c}.owner_id AND author.active=1 AND owner_employee.active=1 AND (
+   author.role_key IN ('owner','administrator')
+   OR (NOT ${flag('acl:module:deny:quiz.manage')} AND (
+    NOT ${flag('acl:base-deny:quiz.manage')} OR ${flag('acl:module:allow:quiz.manage')} OR (${delegated} AND ${override})
+   ) AND CASE WHEN ${delegated} AND (NOT ${flag('acl:partial:v1')} OR ${override}) THEN (
+    ${flag('acl:scope:quiz.manage:all')}
+    OR (${flag('acl:scope:quiz.manage:self')} AND ${e}.id=owner_employee.id)
+    OR (${flag('acl:scope:quiz.manage:department')} AND (
+     ${e}.id=owner_employee.id OR (${e}.department_id=owner_employee.department_id
+       AND EXISTS(SELECT 1 FROM departments d WHERE d.id=${e}.department_id AND d.active=1))
+    ))
+    OR (${flag('acl:scope:quiz.manage:selected')} AND ${selected})
+    OR (${flag('acl:scope:quiz.manage:managed')} AND ${managed})
+   ) ELSE ${managed} END)
+  )
+ )`;
+}
 async function allowedLearner(db,u,id){if(!global(u)&&Array.isArray(u.managedDepartments))await requireEmployee(db,u,u.policy?'quiz.manage':'directory.read',id);}
 
 const safeLink=v=>{if(!v)return '';let url;try{url=new URL(v);}catch{fail(422,'Укажи корректную HTTPS-ссылку.');}if(url.protocol!=='https:'||url.username||url.password||v.length>2000)fail(422,'Допустима только HTTPS-ссылка.');return url.href;};

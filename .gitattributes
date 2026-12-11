@@ -1,0 +1,8 @@
+# The browser build checks raw bytes and serves gzip probes for these assets.
+/package.json text eol=lf
+/package-lock.json text eol=lf
+/src/inventory-import.mjs text eol=lf
+/public/inventory-import.mjs text eol=lf
+/public/licenses/SheetJS.txt text eol=lf
+/public/cactus-bundle.css text eol=lf
+/public/app-fast.mjs text eol=lf

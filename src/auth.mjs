@@ -1,5 +1,5 @@
 import {deviceLabel} from './session-management.mjs';
-import {readPolicy,enabled,enforceCompanyPolicy,applyModuleScopePolicy} from './access-policy.mjs';
+import {readPolicy,enabled,enforceCompanyPolicy,applyModuleScopePolicy,managedDepartmentIdsSql} from './access-policy.mjs';
 import {verifyPasswordRecord} from './password-modern.mjs';
 import {hex,sha256} from './legacy-password.mjs';
 
@@ -68,14 +68,11 @@ export const accessProjection = `
   coalesce((SELECT allowed FROM permission_overrides WHERE account_id=a.id AND permission_key='quiz.use'),0) AS can_quiz,
   coalesce((SELECT allowed FROM permission_overrides WHERE account_id=a.id AND permission_key='quiz.manage'),0) AS can_quiz_manage,
   coalesce((SELECT allowed FROM permission_overrides WHERE account_id=a.id AND permission_key='revision.manage'),0) AS can_revision,
-  (WITH RECURSIVE children(id) AS (SELECT id FROM departments WHERE active=1 AND leader_id=e.id UNION SELECT d.id FROM departments d JOIN children c ON d.parent_id=c.id WHERE d.active=1) SELECT json_group_array(id) FROM children) AS managed_departments,
-  CASE WHEN a.role_key='manager' THEN (WITH RECURSIVE children(id) AS (
-      SELECT id FROM departments WHERE active=1 AND leader_id=e.id
-      UNION SELECT d.id FROM departments d JOIN children c ON d.parent_id=c.id WHERE d.active=1
-    ), warehouse_set(warehouse) AS (
-      SELECT subordinate.warehouse FROM employees subordinate JOIN children c ON c.id=subordinate.department_id
-        WHERE subordinate.active=1 AND subordinate.warehouse<>''
-    ) SELECT json_group_array(warehouse) FROM warehouse_set) END AS revision_warehouses,
+  (SELECT json_group_array(id) FROM (${managedDepartmentIdsSql('e.id')})) AS managed_departments,
+  CASE WHEN a.role_key='manager' THEN (
+    SELECT json_group_array(subordinate.warehouse) FROM employees subordinate
+    WHERE subordinate.active=1 AND subordinate.warehouse<>'' AND subordinate.department_id IN (${managedDepartmentIdsSql('e.id')})
+  ) END AS revision_warehouses,
   coalesce((SELECT allowed FROM permission_overrides WHERE account_id=a.id AND permission_key='revision.check'),0) AS can_check_revision,
   coalesce((SELECT allowed FROM permission_overrides WHERE account_id=a.id AND permission_key='tasks.read'),0) AS can_tasks_read,
   coalesce((SELECT allowed FROM permission_overrides WHERE account_id=a.id AND permission_key='tasks.write'),0) AS can_tasks_write,

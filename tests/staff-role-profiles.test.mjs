@@ -7,6 +7,93 @@ async function fixture(){const c=new DatabaseSync(':memory:');c.exec('PRAGMA for
  const o=await req('/login',{email:'exampleowner',password:'Fixture-Owner-Only7'});assert.equal(o.status,200);const own=(path,data)=>req(path,data,o.cookie);async function as(login){const inv=await own('/directory/employees/demo-v24-'+login+'/invite',{});assert.equal(inv.status,201);assert.equal((await req('/activate',{code:inv.body.code,password:'5831'})).status,200);const a=await req('/login',{email:login,password:'5831'});assert.equal(a.status,200);return (path,data)=>req(path,data,a.cookie);}const upload=async (purpose,name,bytes,cookie=o.cookie)=>{const r=await worker.fetch(new Request(origin+'/api/storage/upload?'+new URLSearchParams({purpose,name}),{method:'POST',headers:{origin,cookie,'content-type':'application/octet-stream'},body:bytes}),env);return {status:r.status,body:await r.json()};};return {c,req,own,as,upload,env,objects,cookie:o.cookie};}
 
 const emp=k=>'demo-v24-'+k;
+async function publishedCourse(actor,title){
+ const saved=await actor('/academy/save',{title,catalog:true,blocks:[{id:'p',type:'theory',title:'Текст',content:'Теория'}]});
+ assert.equal(saved.status,200,JSON.stringify(saved.body));
+ const published=await actor('/academy/publish',saved.body);
+ assert.equal(published.status,200,JSON.stringify(published.body));
+ return published.body.id;
+}
+
+test('Company course assignments and catalog follow current active managed departments',async t=>{
+ const {c,own,as}=await fixture();t.after(()=>c.close());
+ await profile(own,'operator','role_manager');
+ const head=await as('operator'),picker=await as('picker'),driver=await as('driver');
+ const headId=emp('operator'), parent='demo-v24-dept';
+ c.prepare('UPDATE departments SET leader_id=? WHERE id=?').run(headId,parent);
+ const department=c.prepare('INSERT INTO departments(id,name,parent_id,active) VALUES(?,?,?,?)');
+ department.run('course-child','Course child',parent,1);
+ department.run('course-archived','Course archived',parent,0);
+ department.run('course-outside','Course outside',null,1);
+ const move=c.prepare('UPDATE employees SET department_id=? WHERE id=?');
+ move.run('course-child',emp('picker'));
+ move.run('course-outside',emp('driver'));
+ move.run('course-archived',emp('controller'));
+ const account=c.prepare('SELECT id FROM accounts WHERE employee_id=?').get(headId).id;
+ const grant=c.prepare('INSERT OR REPLACE INTO permission_overrides VALUES(?,?,1)');
+ for(const key of ['acl:v1','acl:delegation:v1','acl:partial:v1','acl:override:quiz.manage'])grant.run(account,key);
+ const setScope=(mode)=>{
+  c.prepare("DELETE FROM permission_overrides WHERE account_id=? AND permission_key LIKE 'acl:scope:quiz.manage:%'").run(account);
+  grant.run(account,'acl:scope:quiz.manage:'+mode);
+ };
+ setScope('managed');
+ const id=await publishedCourse(head,'Managed scope');
+ const assignment=await head('/academy/assign',{id,scope:'all',automatic:true});
+ assert.equal(assignment.status,200,JSON.stringify(assignment.body));
+ const assigned=()=>c.prepare('SELECT employee_id FROM academy_enrollments WHERE course_id=? ORDER BY employee_id').all(id).map(row=>row.employee_id);
+ const expected=c.prepare("SELECT id FROM employees WHERE active=1 AND department_id IN (?, 'course-child') ORDER BY id").all(parent).map(row=>row.id);
+ assert.ok(expected.includes(emp('picker')));
+ assert.deepEqual(assigned(),expected);
+ const catalogId=await publishedCourse(head,'Managed catalog');
+ assert.ok((await picker('/academy')).body.catalog.some(row=>row.id===catalogId));
+ assert.ok(!(await driver('/academy')).body.catalog.some(row=>row.id===catalogId));
+
+ setScope('selected');
+ grant.run(account,'acl:dept:quiz.manage:course-child');
+ const selected=await publishedCourse(head,'Selected scope');
+ assert.equal((await head('/academy/assign',{id:selected,scope:'department',target:'course-child'})).status,200);
+ assert.deepEqual(c.prepare('SELECT employee_id FROM academy_enrollments WHERE course_id=?').all(selected).map(row=>row.employee_id),[emp('picker')]);
+
+ setScope('managed');
+ c.prepare('UPDATE departments SET leader_id=? WHERE leader_id=?').run(emp('controller'),headId);
+ move.run('course-child',emp('driver'));
+ const after=await driver('/academy');
+ assert.equal(after.status,200,JSON.stringify(after.body));
+ assert.ok(!after.body.catalog.some(row=>row.id===catalogId));
+ assert.deepEqual(assigned(),expected);
+});
+
+test('A personal training denial stops existing course rules and catalog enrollment without removing past results',async t=>{
+ const {c,own,as}=await fixture();t.after(()=>c.close());
+ await profile(own,'operator','role_manager');
+ const head=await as('operator'),driver=await as('driver');
+ const parent='demo-v24-dept',headId=emp('operator');
+ c.prepare('UPDATE departments SET leader_id=? WHERE id=?').run(headId,parent);
+ c.prepare("INSERT INTO departments(id,name) VALUES('course-transfer','Course transfer')").run();
+ const move=c.prepare('UPDATE employees SET department_id=? WHERE id=?');
+ move.run('course-transfer',emp('driver'));
+ const account=c.prepare('SELECT id FROM accounts WHERE employee_id=?').get(headId).id;
+ const grant=c.prepare('INSERT OR REPLACE INTO permission_overrides VALUES(?,?,1)');
+ for(const key of ['acl:v1','acl:delegation:v1','acl:partial:v1','acl:override:quiz.manage','acl:scope:quiz.manage:selected','acl:dept:quiz.manage:'+parent,'acl:base-deny:quiz.manage']){
+  if(key.startsWith('acl:scope:quiz.manage:'))c.prepare("DELETE FROM permission_overrides WHERE account_id=? AND permission_key LIKE 'acl:scope:quiz.manage:%'").run(account);
+  grant.run(account,key);
+ }
+ const assignedId=await publishedCourse(head,'Automatic course');
+ const catalogId=await publishedCourse(head,'Catalog course');
+ assert.equal((await head('/academy/assign',{id:assignedId,scope:'department',target:parent,automatic:true})).status,200);
+ const previous=c.prepare('SELECT id FROM academy_enrollments WHERE course_id=? AND employee_id=?').get(assignedId,emp('picker'));
+ assert.ok(previous);
+ c.prepare('UPDATE academy_enrollments SET completed=1 WHERE id=?').run(previous.id);
+ grant.run(account,'acl:module:deny:quiz.manage');
+ move.run(parent,emp('driver'));
+ const catalog=await driver('/academy');
+ assert.equal(catalog.status,200,JSON.stringify(catalog.body));
+ assert.ok(!catalog.body.catalog.some(row=>row.id===catalogId));
+ assert.equal((await driver('/academy/enroll',{id:catalogId})).status,404);
+ assert.equal(c.prepare('SELECT count(*) n FROM academy_enrollments WHERE course_id=? AND employee_id=?').get(assignedId,emp('driver')).n,0);
+ assert.equal(c.prepare('SELECT completed FROM academy_enrollments WHERE id=?').get(previous.id).completed,1);
+});
+
 async function profile(own,key,id){const cat=await own('/admin/roles');assert.equal(cat.status,200);const p=cat.body.roles.find(x=>x.id===id);assert.ok(p,id);const a=await own('/directory/employees/'+emp(key)+'/access',{role:p.base_role,active:true,permissions:p.permissions,presetId:id,policy:p.policy});assert.equal(a.status,200,JSON.stringify(a.body));return p;}
 test('Four warehouse presets have only self HR and documents, assigned tasks, chat and revisions; senior scoped to department',async t=>{
  const {c,own,as}=await fixture();t.after(()=>c.close());

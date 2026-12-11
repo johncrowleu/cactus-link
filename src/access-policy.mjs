@@ -8,6 +8,13 @@ export const scopedKeys=[...transportKeys,'salary.read','time.read','time.write'
 export const switchKeys=['library.read','reports.read'];
 const modes=new Set(['none','self','department','selected','all','managed']);
 const prefix='acl:';
+// leader is an internal SQL expression, never request data.
+export const managedDepartmentIdsSql=leader=>`
+ WITH RECURSIVE managed(id) AS (
+  SELECT id FROM departments WHERE active=1 AND leader_id=${leader}
+  UNION SELECT d.id FROM departments d JOIN managed m ON d.parent_id=m.id WHERE d.active=1
+ )
+ SELECT id FROM managed`;
 const defaults=(role,grants=[])=>{
  const admin=role==='administrator'||role==='owner', deputy=role==='deputy', own=admin?'all':deputy?'department':'self', docs=admin?'all':deputy||grants.includes('documents.use')?'self':'none';
  return {scopes:{...transportDefaults(role),'salary.read':own,'time.read':own,'time.write':admin?'all':'none','vacation.read':own,'summary.read':own,'payroll.manage':admin?'all':'none','directory.read':admin?'all':deputy?'department':'none','documents.generate':docs,'documents.print':docs,'tasks.scope':admin?'all':deputy?'department':'self','payments.read':admin?'all':'none','payments.write':admin?'all':'none','accountable.read':admin?'all':deputy||role==='manager'||grants.includes('revision.manage')?'self':'none','accountable.write':admin?'all':deputy||role==='manager'||grants.includes('revision.manage')?'self':'none'},switches:{'library.read':true,'reports.read':true},departments:[],departmentScopes:{}};
